@@ -1,22 +1,20 @@
 #!/usr/bin/env bash
-# Deploy theme lên 2 web, chạy trên máy anh Sơn bằng Git Bash, trong thư mục repo.
-# Dùng khóa SSH sẵn có qua mục Host trong ~/.ssh/config (mặc định: homeviet, khóa homeviet_deploy). Không cần deploy key riêng.
+# Deploy theme nha88 lên nha88.com. Chạy trên máy anh Sơn bằng Git Bash, trong thư mục repo.
+# Dùng khóa SSH riêng qua mục Host "nha88" trong ~/.ssh/config (cổng 2210, user qsvxsqnn, khóa nha88_deploy).
 #
 #   bash tools/deploy.sh --so-sanh   so sánh code trên server với bản main, không ghi gì
-#   bash tools/deploy.sh             sao lưu theme trên server rồi chép bản main lên cả 2 web
+#   bash tools/deploy.sh             sao lưu theme trên server rồi chép bản main lên
 #
-# Chỉ chép file Git quản lý (git archive). File có export-ignore trong .gitattributes
-# (.claude, docs, tools, CLAUDE.md, .github) không lên server. Không xoá file thừa trên server.
+# Chỉ chép file Git quản lý (git archive). Đường dẫn có export-ignore trong .gitattributes
+# (prototype, docs, tools, .claude, CLAUDE.md...) không lên server. Không xoá file thừa trên server.
 set -euo pipefail
-export LC_ALL=C   # sort và join cùng một thứ tự
+export LC_ALL=C
 
-HOST="${DEPLOY_HOST:-homeviet}"
-SITES=(
-	"homeviet.net|/home/qsvxsqnn/public_html/wp-content/themes/homeviet-v2"
-	"transonarchi.com|/home/qsvxsqnn/transonarchi.com/wp-content/themes/homeviet-v2"
-)
+HOST="${DEPLOY_HOST:-nha88}"
+NAME="nha88.com"
+THEME_DIR="/home/qsvxsqnn/nha88.com/wp-content/themes/nha88"
 BACKUP_DIR='~/theme-backups'
-KEEP=5   # giữ 5 bản sao lưu gần nhất mỗi web
+KEEP=5   # giữ 5 bản sao lưu gần nhất
 
 MODE="${1:-deploy}"
 cd "$(git rev-parse --show-toplevel)"
@@ -32,42 +30,38 @@ fi
 REV="$(git rev-parse --short HEAD)"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
-# Bản sạch của main (đúng nội dung trong Git, không bị đổi xuống dòng CRLF)
+# Bản sạch của main, giữ xuống dòng LF (không để Windows đổi sang CRLF)
 TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
-git archive --format=tar HEAD | tar -x -C "$TMP"
+trap 'rm -rf "$TMP" "$TMP".*' EXIT
+git -c core.autocrlf=false -c core.eol=lf archive --format=tar HEAD | tar -x -C "$TMP"
 
 if [ "$MODE" = "--so-sanh" ]; then
-	# md5 của nội dung đã bỏ ký tự CR: file trên server có thể xuống dòng CRLF, Git lưu LF,
-	# nên chỉ khác xuống dòng thì không tính là khác. In "md5<TAB>đường/dẫn" (không có "*" hay "./"), chịu được tên file có dấu cách.
+	if ! ssh "$HOST" "test -d '$THEME_DIR'"; then
+		echo "Chưa có thư mục theme trên server ($THEME_DIR): lần deploy đầu sẽ tạo mới."; exit 0
+	fi
 	TAB=$'\t'
-	HASHER='find . -type f ! -name .deployed-rev ! -name .git ! -path "./.git/*" -print0 | while IFS= read -r -d "" f; do printf "%s\t%s\n" "$(tr -d "\r" < "$f" | md5sum | cut -d" " -f1)" "${f#./}"; done'
+	HASHER='find . -type f ! -name .deployed-rev ! -path "./.git/*" -print0 | while IFS= read -r -d "" f; do printf "%s\t%s\n" "$(tr -d "\r" < "$f" | md5sum | cut -d" " -f1)" "${f#./}"; done'
 	(cd "$TMP" && bash -c "$HASHER") | sort -t"$TAB" -k2,2 > "$TMP.local"
-	for s in "${SITES[@]}"; do
-		name="${s%%|*}"; path="${s#*|}"
-		echo "== $name ($path)"
-		ssh "$HOST" "cd '$path' && bash -c '$HASHER'" | sort -t"$TAB" -k2,2 > "$TMP.remote"
-		join -t "$TAB" -1 2 -2 2 -a1 -a2 -e MISSING -o 0,1.1,2.1 "$TMP.local" "$TMP.remote" | awk -F"$TAB" '
-			$2=="MISSING" {print "  chỉ có trên server: " $1; next}
-			$3=="MISSING" {print "  mới, chưa có trên server: " $1; next}
-			$2!=$3        {print "  khác nội dung: " $1}' > "$TMP.diff"
-		# Không dùng "| head" trực tiếp: với pipefail, head đóng ống sớm làm script dừng (exit 141)
-		sed -n '1,200p' "$TMP.diff"
-		echo "  Tổng: $(wc -l < "$TMP.diff") file khác (không tính khác xuống dòng)"
-		ssh "$HOST" "test -e '$path/.git'" && echo "  Lưu ý: thư mục theme trên server có .git (đang được quản lý bằng git riêng)" || true
-	done
-	rm -f "$TMP.local" "$TMP.remote" "$TMP.diff"
+	ssh "$HOST" "cd '$THEME_DIR' && bash -c '$HASHER'" | sort -t"$TAB" -k2,2 > "$TMP.remote"
+	join -t "$TAB" -1 2 -2 2 -a1 -a2 -e MISSING -o 0,1.1,2.1 "$TMP.local" "$TMP.remote" | awk -F"$TAB" '
+		$2=="MISSING" {print "  chỉ có trên server: " $1; next}
+		$3=="MISSING" {print "  mới, chưa có trên server: " $1; next}
+		$2!=$3        {print "  khác nội dung: " $1}' > "$TMP.diff"
+	echo "== $NAME ($THEME_DIR)"
+	sed -n '1,200p' "$TMP.diff"
+	echo "  Tổng: $(wc -l < "$TMP.diff") file khác (không tính khác xuống dòng)"
 	exit 0
 fi
 
-for s in "${SITES[@]}"; do
-	name="${s%%|*}"; path="${s#*|}"
-	echo "== $name: sao lưu"
-	ssh "$HOST" "set -e; test -d '$path'; mkdir -p $BACKUP_DIR; \
-		tar -czf $BACKUP_DIR/$name-$STAMP.tgz -C \"\$(dirname '$path')\" \"\$(basename '$path')\"; \
-		ls -1t $BACKUP_DIR/$name-*.tgz | tail -n +$((KEEP+1)) | xargs -r rm -f"
-	echo "== $name: chép bản $REV"
-	(cd "$TMP" && tar -cf - .) | ssh "$HOST" "tar -xf - -C '$path' && echo '$REV $STAMP' > '$path/.deployed-rev'"
-	echo "   xong. Sao lưu: $BACKUP_DIR/$name-$STAMP.tgz"
-done
-echo "Đã deploy bản $REV lên ${#SITES[@]} web."
+echo "== $NAME: sao lưu"
+ssh "$HOST" "set -e; mkdir -p $BACKUP_DIR; \
+	if [ -d '$THEME_DIR' ]; then \
+		tar -czf $BACKUP_DIR/$NAME-$STAMP.tgz -C \"\$(dirname '$THEME_DIR')\" \"\$(basename '$THEME_DIR')\"; \
+		ls -1t $BACKUP_DIR/$NAME-*.tgz | tail -n +$((KEEP+1)) | xargs -r rm -f; \
+		echo '   sao lưu: $BACKUP_DIR/$NAME-$STAMP.tgz'; \
+	else \
+		mkdir -p '$THEME_DIR'; echo '   lần đầu: đã tạo thư mục theme, không có gì để sao lưu'; \
+	fi"
+echo "== $NAME: chép bản $REV"
+(cd "$TMP" && tar -cf - .) | ssh "$HOST" "tar -xf - -C '$THEME_DIR' && echo '$REV $STAMP' > '$THEME_DIR/.deployed-rev'"
+echo "Đã deploy bản $REV lên $NAME ($THEME_DIR)."

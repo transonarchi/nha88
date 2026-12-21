@@ -1,0 +1,9 @@
+# Không đưa lên server khi deploy (git archive)
+/prototype       export-ignore
+/docs            export-ignore
+/tools           export-ignore
+/.claude         export-ignore
+/CLAUDE.md       export-ignore
+/.github         export-ignore
+/.gitattributes  export-ignore
+/.gitignore      export-ignore
