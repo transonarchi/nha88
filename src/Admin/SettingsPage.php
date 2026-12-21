@@ -11,7 +11,6 @@ use Nha88\Admin\Field\Text;
 use Nha88\Admin\Field\Textarea;
 use Nha88\Admin\Field\Url;
 use Nha88\Core\Settings;
-use Nha88\Lead\Recaptcha;
 
 /**
  * Trang "Nha88 > Cài đặt theme" (Settings API). Mọi tab nằm trong một form, lưu một option nha88_settings.
@@ -24,7 +23,6 @@ final class SettingsPage extends AdminService {
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'menu' ], 9 );
 		add_action( 'admin_init', [ $this, 'register_setting' ] );
-		add_action( 'admin_notices', [ $this, 'recaptcha_notice' ] );
 	}
 
 	public function menu(): void {
@@ -87,12 +85,9 @@ final class SettingsPage extends AdminService {
 				],
 			],
 			'form'    => [
-				'title'  => 'Form & chống spam',
+				'title'  => 'Form tư vấn',
 				'fields' => [
 					new Textarea( 'lead_emails', 'Email nhận yêu cầu tư vấn', [ 'desc' => 'Mỗi dòng một email. Để trống thì gửi về email quản trị.', 'sanitize' => [ $this, 'sanitize_emails' ] ] ),
-					new Text( 'recaptcha_site', 'reCAPTCHA v3 – Site key' ),
-					new Text( 'recaptcha_secret', 'reCAPTCHA v3 – Secret key', [ 'desc' => 'Tạo tại google.com/recaptcha (chọn v3, thêm tên miền nha88.com). Chưa nhập thì form từ chối mọi yêu cầu để tránh spam.' ] ),
-					new Number( 'recaptcha_score', 'Điểm tối thiểu', [ 'step' => '0.1', 'min' => 0, 'max' => 1, 'desc' => 'Mặc định 0.5. Tăng lên nếu vẫn nhận spam.' ] ),
 					new Text( 'form_success', 'Thông báo gửi thành công' ),
 				],
 			],
@@ -169,14 +164,4 @@ final class SettingsPage extends AdminService {
 		return implode( "\n", array_values( array_filter( array_map( 'sanitize_email', $lines ), 'is_email' ) ) );
 	}
 
-	public function recaptcha_notice(): void {
-		if ( Recaptcha::is_configured() || ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		printf(
-			'<div class="notice notice-warning"><p><b>Form tư vấn chưa nhận được yêu cầu:</b> chưa nhập khoá reCAPTCHA v3. <a href="%s">Nhập ở Cài đặt theme &gt; Form &amp; chống spam</a>.</p></div>',
-			esc_url( admin_url( 'admin.php?page=' . self::SLUG . '#form' ) )
-		);
-	}
 }

@@ -110,7 +110,7 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   │   └── Conditional.php         interface: static is_needed(): bool (vd. chỉ trong admin)
 │   ├── Core/
 │   │   ├── Setup.php               theme support, menu, cỡ ảnh, tắt phần thừa (emoji, oEmbed…)
-│   │   ├── Assets.php              nạp CSS/JS theo trang, version theo filemtime, reCAPTCHA tải lười
+│   │   ├── Assets.php              nạp CSS/JS theo trang, version theo filemtime
 │   │   ├── Rewrite.php             flush rewrite một lần khi đổi phiên bản / kích hoạt theme
 │   │   └── Settings.php            đọc Cài đặt theme (get('hotline')…), có mặc định
 │   ├── Content/
@@ -135,7 +135,6 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   │   ├── LeadController.php      REST POST nha88/v1/leads
 │   │   ├── LeadRequest.php         kiểm tra + làm sạch dữ liệu vào
 │   │   ├── SpamGuard.php           honeypot, giới hạn theo IP, chống gửi trùng
-│   │   ├── Recaptcha.php           xác minh token v3 (score, action)
 │   │   ├── LeadRepository.php      bảng {prefix}nha88_leads, tạo/nâng cấp bằng dbDelta
 │   │   └── LeadMailer.php          gửi mail (qua WP Mail SMTP đang có) + do_action('nha88/lead/created')
 │   ├── Admin/
@@ -143,7 +142,7 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   │   │                           Image, Gallery, Repeater, PostSelect
 │   │   ├── MetaBox/                MetaBox (abstract: render + save có nonce/quyền),
 │   │   │                           ProjectMetaBox, DesignMetaBox
-│   │   ├── SettingsPage.php        Cài đặt theme: các tab Thông tin chung · Trang chủ · Báo giá · Form & chống spam · Mã chèn
+│   │   ├── SettingsPage.php        Cài đặt theme: các tab Thông tin chung · Trang chủ · Báo giá · Form tư vấn · Mã chèn
 │   │   ├── TermFields.php          trường của term (ảnh + mô tả ngắn phong cách)
 │   │   ├── Columns.php             cột quản trị (dự án, tòa, loại căn, ảnh) + lọc theo dự án/tòa
 │   │   ├── LeadsPage.php           menu "Yêu cầu tư vấn"
@@ -271,11 +270,10 @@ Giá trị lạ bị bỏ qua (không báo lỗi). Trang có lọc thêm `noinde
 Theo luồng module Nhà phố đã chạy ổn, viết lại thành các class nhỏ:
 ```
 POST /wp-json/nha88/v1/leads
-  { name, phone, project_id|"khac", unit, design_id, context, page_url, estimate, website (honeypot), token }
+  { name, phone, project_id|"khac", unit, design_id, context, page_url, estimate, website (honeypot) }
 
 LeadController::create()
   → SpamGuard::is_bot()          ô honeypot có giá trị → trả "thành công" giả, không lưu
-  → Recaptcha::verify(token, 'lead', 0.5)   chưa cấu hình key → từ chối + cảnh báo trong admin
   → SpamGuard::rate_limited(ip)  tối đa 5 lần/giờ/IP (transient)
   → LeadRequest::from()          SĐT VN hợp lệ, cắt độ dài, tên dự án/thiết kế server tự lấy theo ID
   → SpamGuard::is_duplicate()    cùng SĐT + cùng ngữ cảnh trong 5 phút → không lưu thêm
@@ -283,7 +281,7 @@ LeadController::create()
   → LeadMailer::send()           gửi tới danh sách email trong Cài đặt
   → do_action( 'nha88/lead/created', $lead_id, $lead )   chỗ nối Zalo/Telegram sau này
 ```
-Không dùng nonce vì trang công khai có cache (lý do giống theme cũ). reCAPTCHA chỉ tải khi khách chạm vào form (giữ kỹ thuật tải lười của `Assets::recaptcha_lazy_js`). Key reCAPTCHA nhập trong Cài đặt theme (theme cũ lấy từ plugin CF7, nha88 không có CF7).
+Không dùng nonce vì trang công khai có cache (lý do giống theme cũ). **Không dùng reCAPTCHA** (21/12/2026 anh Sơn chốt bỏ: Google đã chuyển reCAPTCHA cũ sang Google Cloud Fraud Defense). Chống spam chỉ bằng honeypot + giới hạn theo IP + chống gửi trùng; nếu spam nhiều sẽ bàn thêm.
 
 ### 5.6 Trường quản trị (`Admin\Field`)
 Mỗi field là một class nhỏ có `render( $value )` và `sanitize( $raw )`. MetaBox khai báo danh sách field, phần lưu (nonce, quyền, autosave) viết **một lần** ở lớp cha:
@@ -314,7 +312,7 @@ final class DesignMetaBox extends MetaBox {
 | Thông tin chung | Tên thương hiệu, khẩu hiệu, logo, hotline, Zalo, email, địa chỉ, mạng xã hội |
 | Trang chủ | Ảnh hero, tiêu đề, 3 số liệu, 5 bước quy trình, ý kiến khách hàng (lặp) |
 | Báo giá | Các gói: tên, ghi chú, đơn giá min/max /m² (lặp) |
-| Form & chống spam | Email nhận yêu cầu (nhiều), reCAPTCHA site/secret key, ngưỡng điểm, chữ nút/thông báo |
+| Form tư vấn | Email nhận yêu cầu (nhiều), chữ nút/thông báo |
 | Mã chèn | Mã `<head>` và cuối trang (Google Analytics, Pixel…) |
 
 ### 5.8 Dữ liệu mẫu (giống bản dựng tĩnh)
@@ -343,10 +341,8 @@ Cách làm:
 
 | Giữ (viết lại theo cấu trúc mới) | Từ file cũ |
 |---|---|
-| Luồng form: REST + honeypot + reCAPTCHA v3 + rate limit + chống trùng + lưu bảng + mail | `class-townhouse.php`, `class-townhouse-lead-store.php`, `admin/class-townhouse-lead-list-table.php` |
-| Xác minh reCAPTCHA chặt (timeout, kiểm action, thiếu key thì từ chối) | `class-common.php::recaptcha_verify` |
+| Luồng form: REST + honeypot + rate limit + chống trùng + lưu bảng + mail | `class-townhouse.php`, `class-townhouse-lead-store.php`, `admin/class-townhouse-lead-list-table.php` |
 | Lấy IP khách, nhận nguồn truy cập (UTM/referrer) | `class-common.php`, `class-townhouse.php::detect_source` |
-| Tải reCAPTCHA lười | `class-assets.php::recaptcha_lazy_js` |
 | Nạp trước cache ảnh | `class-performance.php` |
 | Một số thiết lập: cho phép giao thức `zalo:`, tắt giới hạn ảnh lớn, cỡ ảnh | `class-setup.php` |
 | PhotoSwipe 5.4.3 | `libs/PhotoSwipe/` |

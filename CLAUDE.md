@@ -23,7 +23,7 @@ Website giới thiệu dịch vụ thiết kế nội thất chung cư (nha88.co
 - Tách lớp: Model + Repository (dữ liệu) / Service (xử lý) / template (hiển thị). **Template trong `templates/` không chứa `WP_Query`**, chỉ nhận Model qua tham số.
 - **Không Unyson, không page builder.** Trường nhập là meta box + bộ `Admin\Field` tự viết, `register_post_meta`/`register_term_meta`; Cài đặt theme dùng Settings API. Khoá meta có prefix `_nha88_`, tên khoá để trong hằng số của `Content\Meta`.
 - Lọc, đếm, gom tòa làm **phía server** (link chia sẻ và SEO chạy khi chưa có JS); JS chỉ làm mượt.
-- Bảo mật: làm sạch mọi dữ liệu vào, escape mọi dữ liệu ra (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`); meta box kiểm tra nonce + quyền. Form công khai: REST `nha88/v1/leads` + honeypot + reCAPTCHA v3 + giới hạn theo IP, không dùng nonce (trang có cache).
+- Bảo mật: làm sạch mọi dữ liệu vào, escape mọi dữ liệu ra (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`); meta box kiểm tra nonce + quyền. Form công khai: REST `nha88/v1/leads` + honeypot + giới hạn theo IP + chống gửi trùng (không dùng reCAPTCHA), không dùng nonce (trang có cache).
 - Định dạng theo WordPress Coding Standards (tab, khoảng trắng trong ngoặc). Comment ngắn bằng tiếng Việt khi lý do không hiển nhiên.
 
 ## Giao diện
