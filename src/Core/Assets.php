@@ -10,7 +10,6 @@ use Nha88\Contracts\Service;
 
 /**
  * CSS/JS phía khách. JS thuần, nạp kiểu defer; trang nào chỉ nạp JS của trang đó.
- * reCAPTCHA không nạp ở đây: main.js chỉ tải khi khách bắt đầu điền form.
  */
 final class Assets implements Service {
 
@@ -31,8 +30,6 @@ final class Assets implements Service {
 			'NHA88',
 			[
 				'restUrl'   => esc_url_raw( rest_url( 'nha88/v1/leads' ) ),
-				'siteKey'   => Settings::text( 'recaptcha_site' ),
-				'action'    => 'lead',
 				'success'   => Settings::text( 'form_success' ),
 				'errorText' => 'Chưa gửi được, anh/chị vui lòng thử lại hoặc gọi hotline.',
 			]

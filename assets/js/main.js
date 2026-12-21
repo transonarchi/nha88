@@ -1,6 +1,6 @@
 /*
- * Nha88 – phần dùng chung mọi trang: menu điện thoại, modal tư vấn, gửi form (REST + reCAPTCHA v3 tải lười).
- * Cấu hình từ PHP: window.NHA88 = { restUrl, siteKey, action, success, errorText }.
+ * Nha88 – phần dùng chung mọi trang: menu điện thoại, modal tư vấn, gửi form (REST).
+ * Cấu hình từ PHP: window.NHA88 = { restUrl, success, errorText }.
  * Trang khác đặt ngữ cảnh form qua window.Nha88.setContext({ projectId, unit, designId }).
  */
 (function () {
@@ -19,29 +19,6 @@
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   }
-
-  /* ---------- reCAPTCHA v3: chỉ tải khi khách bắt đầu điền form ---------- */
-  let recaptchaPromise = null;
-  function loadRecaptcha() {
-    if (!CFG.siteKey) return Promise.resolve(null);
-    if (!recaptchaPromise) {
-      recaptchaPromise = new Promise((resolve) => {
-        const s = document.createElement('script');
-        s.src = 'https://www.google.com/recaptcha/api.js?render=' + encodeURIComponent(CFG.siteKey);
-        s.async = true;
-        s.onload = () => window.grecaptcha.ready(() => resolve(window.grecaptcha));
-        s.onerror = () => resolve(null);
-        document.head.appendChild(s);
-      });
-    }
-    return recaptchaPromise;
-  }
-  async function recaptchaToken() {
-    const g = await loadRecaptcha();
-    if (!g) return '';
-    try { return await g.execute(CFG.siteKey, { action: CFG.action || 'lead' }); } catch (e) { return ''; }
-  }
-  document.addEventListener('focusin', (e) => { if (e.target.closest('.consult-form')) loadRecaptcha(); });
 
   /* ---------- Modal tư vấn ---------- */
   const modal = $('#consult-modal');
@@ -126,7 +103,6 @@
 
     form.classList.add('sending');
     try {
-      data.token = await recaptchaToken();
       const res = await fetch(CFG.restUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.message || CFG.errorText);

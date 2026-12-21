@@ -56,7 +56,7 @@ Trang dự án lấy mọi `thiet_ke` của dự án → gom theo giá trị `to
 Đường dẫn chia sẻ được: `/du-an/vinhomes-smart-city/?toa=S1.03`.
 
 ### 1.5 Phần khác
-- **Yêu cầu tư vấn**: dùng lại cách của form Nhà phố, gồm REST `theme-api/v1/...`, honeypot, reCAPTCHA v3, giới hạn theo IP và lưu vào quản trị (giống `Townhouse_Lead_Store`). Form tự gửi kèm dự án, tòa/mã căn và thiết kế đang xem.
+- **Yêu cầu tư vấn**: dùng lại cách của form Nhà phố, gồm REST `theme-api/v1/...`, honeypot, giới hạn theo IP và lưu vào quản trị (giống `Townhouse_Lead_Store`). Form tự gửi kèm dự án, tòa/mã căn và thiết kế đang xem.
 - **Báo giá**: các gói và đơn giá/m² lưu trong Theme Settings (Unyson), để trang báo giá tự tính.
 - **Bài viết**: Cẩm nang (Post mặc định).
 

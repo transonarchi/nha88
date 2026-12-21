@@ -8,11 +8,9 @@ use Nha88\Contracts\Service;
 /**
  * REST POST /wp-json/nha88/v1/leads — form tư vấn công khai.
  * Không dùng nonce vì trang có cache (nonce trong HTML cache sẽ hết hạn, khách thật bị chặn);
- * bảo vệ bằng honeypot + reCAPTCHA v3 + giới hạn theo IP + chống gửi trùng.
+ * bảo vệ bằng honeypot + giới hạn theo IP + chống gửi trùng.
  */
 final class LeadController implements Service {
-
-	public const RECAPTCHA_ACTION = 'lead';
 
 	public function register(): void {
 		add_action( 'rest_api_init', [ $this, 'routes' ] );
@@ -34,10 +32,6 @@ final class LeadController implements Service {
 		// Bot dính honeypot: trả "thành công" giả để bot không thử cách khác.
 		if ( SpamGuard::is_bot( (string) $request->get_param( 'website' ) ) ) {
 			return $this->ok();
-		}
-
-		if ( ! Recaptcha::verify( (string) $request->get_param( 'token' ), self::RECAPTCHA_ACTION ) ) {
-			return $this->error( 'Không xác minh được, anh/chị tải lại trang rồi gửi lại giúp em.', 403 );
 		}
 
 		$ip = \Nha88\Support\Request::ip();

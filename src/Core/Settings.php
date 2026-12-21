@@ -44,9 +44,6 @@ final class Settings {
 			'quote_note'      => 'Đơn giá tham khảo, chưa gồm thiết bị điện tử và đồ trang trí rời.',
 			// Form & chống spam
 			'lead_emails'     => '',
-			'recaptcha_site'  => '',
-			'recaptcha_secret' => '',
-			'recaptcha_score' => 0.5,
 			'form_success'    => 'Đã nhận yêu cầu. Chúng tôi sẽ liên hệ lại sớm nhất!',
 			// Mã chèn
 			'head_code'       => '',
