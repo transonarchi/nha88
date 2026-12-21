@@ -1,6 +1,13 @@
 /*
-Theme Name:		Home Việt - V2
-Author:         qqngoc
-Author URI:     https://qqngoc.net/
-Description:    Wordpress Theme theo yêu cầu của kiến trúc sư Trần Sơn - Công ty Cổ phần thiết kế Home Việt
-Version:        16.7.5
+Theme Name:        Nha88
+Theme URI:         https://nha88.com/
+Author:            Home Việt
+Description:       Theme giới thiệu dịch vụ thiết kế nội thất chung cư: dự án → tòa → căn hộ. Tông tối.
+Version:           1.0.0
+Requires at least: 6.4
+Requires PHP:      8.1
+Text Domain:       nha88
+License:           Proprietary
+*/
+
+/* CSS giao diện nằm trong assets/css/main.css. */

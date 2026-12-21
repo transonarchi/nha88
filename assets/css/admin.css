@@ -1,0 +1,33 @@
+/* Ô nhập của theme Nha88 trong admin (meta box, trang cài đặt, term). */
+.nha88-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
+.nha88-field { padding: 10px 0; }
+.nha88-field.is-wide, .nha88-field--repeater, .nha88-field--textarea { grid-column: 1 / -1; }
+.nha88-field__label { display: block; font-weight: 600; margin-bottom: 6px; }
+.nha88-field__label .required { color: #b32d2e; }
+.nha88-field input[type=text], .nha88-field input[type=url], .nha88-field select { width: 100%; max-width: 100%; }
+.nha88-field .description { margin-top: 4px; }
+
+.nha88-media__preview img { display: block; max-width: 150px; height: auto; margin-bottom: 8px; border-radius: 4px; }
+.nha88-media__remove { color: #b32d2e; margin-left: 8px; }
+.nha88-gallery { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
+.nha88-gallery li { position: relative; width: 90px; height: 90px; margin: 0; cursor: move; border-radius: 4px; overflow: hidden; background: #f0f0f1; }
+.nha88-gallery li.is-dragging { opacity: .4; }
+.nha88-gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.nha88-gallery__remove { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border: 0; border-radius: 50%; background: rgba(0,0,0,.65); color: #fff; cursor: pointer; line-height: 20px; padding: 0; }
+
+.nha88-repeater__rows { display: grid; gap: 10px; margin-bottom: 10px; }
+.nha88-repeater__row { border: 1px solid #dcdcde; border-radius: 6px; background: #fff; }
+.nha88-repeater__head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: #f6f7f7; border-bottom: 1px solid #dcdcde; border-radius: 6px 6px 0 0; cursor: pointer; }
+.nha88-repeater__title { font-weight: 600; }
+.nha88-repeater__tools { display: flex; gap: 10px; }
+.nha88-repeater__delete { color: #b32d2e !important; }
+.nha88-repeater__body { padding: 4px 14px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.nha88-repeater__body .nha88-field--gallery, .nha88-repeater__body .nha88-field--textarea { grid-column: 1 / -1; }
+.nha88-repeater__row.is-collapsed .nha88-repeater__body { display: none; }
+
+.nha88-settings .nha88-tab { display: none; background: #fff; border: 1px solid #c3c4c7; border-top: 0; padding: 12px 20px; max-width: 1000px; }
+.nha88-settings .nha88-tab.is-active { display: grid; }
+.nha88-settings textarea.code { font-family: Menlo, Consolas, monospace; font-size: 12px; }
+
+.form-field .nha88-field { padding: 0; }
+@media (max-width: 782px) { .nha88-fields, .nha88-repeater__body { grid-template-columns: 1fr; } }
