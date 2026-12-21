@@ -1,9 +1,9 @@
 # Theme Nha88: phân tích chức năng và kiến trúc code mới
 
-> Phiên bản 0.2 · 21/12/2026 · Trạng thái: **bản nháp chờ anh Sơn duyệt** (chưa code)
+> Phiên bản 0.3 · 21/12/2026 · Trạng thái: **bản nháp chờ anh Sơn duyệt** (chưa code)
 > Đi kèm `docs/THIET-KE.md` v0.3 (mô hình nội dung, bố cục) và bản dựng tĩnh `prototype/`.
 > Tài liệu này **thay mục 3 "Áp vào theme hiện có"** của THIET-KE.md: không vá theme Home Việt V2 nữa mà viết lại theme mới tên **Nha88**, namespace PHP `Nha88`, hướng OOP.
-> Thay đổi so với 0.1: anh đã chọn **giữ Unyson cho trường nhập và Cài đặt theme**; vẫn bỏ page builder và toàn bộ shortcode cũ.
+> Thay đổi: v0.2 giữ Unyson cho trường nhập; **v0.3 anh đã chốt bỏ hẳn Unyson** và các thư viện JS cũ, phần xem ảnh dùng **PhotoSwipe 5** (đã có sẵn trong theme cũ).
 
 ---
 
@@ -29,7 +29,7 @@ nha88.com hiện chạy theme `ipsum`, **chưa có dữ liệu** của theme cũ
 |---|---|---|
 | `SITE.projects` | CPT `du_an` | Quản trị viên nhập |
 | `SITE.designs` | CPT `thiet_ke` | Quản trị viên nhập |
-| `SITE.styles` | taxonomy `phong_cach` (có ảnh đại diện + mô tả) | Term + Unyson taxonomy options `anh` |
+| `SITE.styles` | taxonomy `phong_cach` (có ảnh đại diện + mô tả) | Term + term meta `anh` |
 | `bedrooms` (0–3) | taxonomy `loai_can` (Studio, 1PN, 2PN, 3PN, 4PN) | Xem câu hỏi Q2 |
 | `kind` mau/thuc-te | meta `loai` | |
 | `rooms[]` (tên + ảnh) | meta `cac_phong` (lặp: tên phòng + danh sách ID ảnh) | |
@@ -43,7 +43,7 @@ nha88.com hiện chạy theme `ipsum`, **chưa có dữ liệu** của theme cũ
 | F1 | Khung chung | Header dính, menu (5 mục), hotline, nút "Nhận tư vấn"; menu mobile; footer 4 cột (dự án, phong cách, liên hệ); thanh đáy mobile Gọi/Zalo/Báo giá | Server (menu WP + Cài đặt); JS: mở menu |
 | F2 | Form tư vấn | Họ tên, SĐT*, Dự án, Tòa/mã căn, ngữ cảnh ẩn; 4 biến thể (modal, trang chủ, dự án gọn, báo giá); trạng thái gửi thành công | 1 template part + REST |
 | F3 | Modal tư vấn | Mở từ mọi nút `data-open-form`, hiện "Bạn đang quan tâm: …", tự điền dự án/tòa của trang | JS |
-| F4 | Lightbox | Xem ảnh lớn, trước/sau, Esc để đóng | JS |
+| F4 | Lightbox | Xem ảnh lớn, trước/sau, Esc để đóng | PhotoSwipe 5 |
 | F5 | Trang chủ | Hero + ô tìm **Dự án ▸ Tòa** (tòa nạp theo dự án) + số liệu; dự án nổi bật; 8 phương án mới (loại mẫu); phong cách; quy trình 5 bước; 3 công trình thực tế; ý kiến khách; khối form | Server render; JS: đổi danh sách tòa |
 | F6 | Danh sách dự án | Lọc theo khu vực (chip), tìm theo tên, đếm số dự án | Server render tất cả (ít dự án), JS lọc tức thì; không JS vẫn xem đủ |
 | F7 | Chi tiết dự án | Ảnh + tên + phân khu + 4 số liệu (khu vực, bàn giao, số tòa, số phương án); **tab tòa** có đếm, sắp tự nhiên, tab "Khác"; lọc nhanh loại căn trong tòa; `?toa=` chia sẻ được; "Chưa thấy căn của bạn?"; giới thiệu + form gọn; dự án khác | Server gom theo tòa, render đủ các tab; JS chuyển tab + lọc + cập nhật URL. Không JS: tab là link `?toa=` |
@@ -62,16 +62,35 @@ nha88.com hiện chạy theme `ipsum`, **chưa có dữ liệu** của theme cũ
 
 ## 3. Định hướng kỹ thuật
 
-1. **Giữ Unyson, chỉ phần options** (anh đã chốt). Trường của `du_an`, `thiet_ke`, term `phong_cach` và trang Cài đặt theme khai báo bằng Unyson options trong `framework-customizations/theme/options/`. **Bỏ** hai extension `builder` và `shortcodes` (page builder + 65 shortcode). Trang chủ là template cố định `front-page.php` theo đúng prototype, nội dung chữ/ảnh lấy từ Cài đặt theme.
-   - Code theme **không gọi thẳng** `fw_get_db_*` rải rác: mọi lần đọc đi qua một lớp `Nha88\Unyson\Options`, để sau này đổi/bỏ Unyson chỉ sửa một chỗ.
-   - Trường cần **lọc/sắp xếp** (dự án, tòa, diện tích, loại ảnh, nổi bật) khai `fw-storage` kiểu `post-meta` để Unyson lưu thêm thành meta riêng (`_nha88_*`), `WP_Query` truy vấn được. Trường chỉ để hiển thị (các phòng, mặt bằng…) để Unyson lưu mặc định.
-   - Bước 1 sẽ kiểm tra Unyson 2.7.31 trên PHP 8.5; lỗi tương thích nào sửa ngay trong bản Unyson nhúng (ghi chú lại các chỗ đã vá).
+1. **Bỏ hẳn Unyson** (anh đã chốt). Trường dữ liệu dùng meta box tự viết (một lớp `Field` nhỏ) + `register_post_meta`/`register_term_meta`, cài đặt theme dùng một trang riêng viết bằng Settings API của WordPress. Trang chủ là template cố định `front-page.php` theo đúng prototype, nội dung chữ/ảnh lấy từ Cài đặt theme, không cần page builder.
 2. **PHP ≥ 8.1**, `declare(strict_types=1)`, class `final`, kiểu dữ liệu đầy đủ. Chạy tốt trên PHP 8.5 của server.
 3. **Autoload PSR-4** tự viết (~20 dòng) cho `Nha88\` → `src/`. Không cần Composer trên server (deploy bằng `git archive` vẫn giữ nguyên).
 4. **Không singleton, không hàm toàn cục.** Một lớp `Theme` khởi tạo danh sách service; mỗi service tự đăng ký hook trong `register()`.
 5. **Tách lớp**: dữ liệu (Model + Repository) / xử lý (Service) / hiển thị (template PHP thuần, chỉ gọi hàm in). Template không chứa `WP_Query`.
-6. **JS thuần, không jQuery, không thư viện ngoài.** CSS lấy từ `prototype/assets/css/style.css` (biến `:root`). Chỉ nạp JS của trang nào ở trang đó.
+6. **JS thuần, không jQuery.** Thư viện ngoài duy nhất là **PhotoSwipe 5.4.3** (~60 KB, không cần jQuery) cho xem ảnh phóng to, chỉ nạp ở trang chi tiết thiết kế. CSS lấy từ `prototype/assets/css/style.css` (biến `:root`). Chỉ nạp JS của trang nào ở trang đó.
 7. Lọc, đếm, gom tòa đều làm phía server để **SEO và link chia sẻ** chạy đúng khi chưa có JS; JS chỉ làm mượt.
+
+### 3.1 Bỏ Unyson thì thay bằng gì
+| Trước (Unyson) | Thay bằng | Công sức |
+|---|---|---|
+| Trang Theme Settings có tab | `Admin\SettingsPage` (Settings API), các tab như mục 5.7, dùng chung bộ field bên dưới | Viết một lần |
+| Post options (`du_an`, `thiet_ke`) | Meta box khai báo danh sách field (mục 5.6), phần lưu có nonce/quyền viết ở lớp cha | Ngang Unyson khi đã có bộ field |
+| Term options (ảnh phong cách) | `Admin\TermFields` + `register_term_meta` trên form thêm/sửa term | Ít |
+| `upload`, `multi-upload` | Field `Image`, `Gallery` dùng hộp chọn ảnh `wp.media` có sẵn của WordPress | Khoảng 100 dòng JS |
+| `addable-popup` (ảnh theo phòng, gói báo giá, ý kiến khách) | Field `Repeater` (thêm, xoá, kéo thả sắp xếp) | Phần tốn công nhất, khoảng 150 dòng JS, viết một lần dùng cho cả 3 chỗ |
+| Không thấy trong REST/Gutenberg | Meta đăng ký `show_in_rest`, truy vấn và nhập bằng WP-CLI được | Lợi thêm |
+
+Đổi lại: không phụ thuộc framework đã ngừng phát triển (rủi ro trên PHP 8.5), bớt ~17 MB, admin nhanh hơn.
+
+### 3.2 Bỏ các thư viện JS
+| Thư viện cũ | Thay bằng | Có bị hạn chế? |
+|---|---|---|
+| Bootstrap | CSS Grid/Flex tự viết (prototype đã làm sẵn) | Không |
+| jQuery | JS thuần | Không. wp-admin và vài plugin vẫn tự nạp jQuery riêng, không ảnh hưởng |
+| Select2 | Ô chọn thường và nút chip như prototype | Không, danh sách dự án ngắn |
+| Owl / Slick / Swiper | Dải thẻ cuộn ngang bằng CSS `scroll-snap` + 2 nút trước/sau | Không có tự chạy. Nếu sau này cần slider tự chạy thì thêm Swiper 12 (đã có trong theme cũ) chỉ cho khối đó |
+| PhotoSwipe | **Giữ PhotoSwipe 5.4.3** cho lightbox (vuốt, phóng to, chụm 2 ngón trên điện thoại) | Không |
+| Isotope, Three.js, Photo Sphere Viewer… | Bỏ | Không dùng trong thiết kế |
 
 ---
 
@@ -92,12 +111,8 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   ├── Core/
 │   │   ├── Setup.php               theme support, menu, cỡ ảnh, tắt phần thừa (emoji, oEmbed…)
 │   │   ├── Assets.php              nạp CSS/JS theo trang, version theo filemtime, reCAPTCHA tải lười
-│   │   └── Rewrite.php             flush rewrite một lần khi đổi phiên bản / kích hoạt theme
-│   ├── Unyson/
-│   │   ├── Loader.php              nạp unyson/framework, tắt extension, ẩn thông báo thừa, CSS admin
-│   │   ├── Options.php             lớp đọc duy nhất: post(), term(), setting() + giá trị mặc định
-│   │   ├── Settings.php            đọc Cài đặt theme theo tên (hotline(), zalo(), packages()…)
-│   │   └── Choices.php             danh sách chọn cho options (vd. projects() cho ô Dự án)
+│   │   ├── Rewrite.php             flush rewrite một lần khi đổi phiên bản / kích hoạt theme
+│   │   └── Settings.php            đọc Cài đặt theme (get('hotline')…), có mặc định
 │   ├── Content/
 │   │   ├── PostType/Project.php    đăng ký du_an (/du-an/)
 │   │   ├── PostType/Design.php     đăng ký thiet_ke (/thiet-ke/)
@@ -124,8 +139,13 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   │   ├── LeadRepository.php      bảng {prefix}nha88_leads, tạo/nâng cấp bằng dbDelta
 │   │   └── LeadMailer.php          gửi mail (qua WP Mail SMTP đang có) + do_action('nha88/lead/created')
 │   ├── Admin/
+│   │   ├── Field/                  Field (abstract), Text, Number, Textarea, Select, Toggle, Url,
+│   │   │                           Image, Gallery, Repeater, PostSelect
+│   │   ├── MetaBox/                MetaBox (abstract: render + save có nonce/quyền),
+│   │   │                           ProjectMetaBox, DesignMetaBox
+│   │   ├── SettingsPage.php        Cài đặt theme: các tab Thông tin chung · Trang chủ · Báo giá · Form & chống spam · Mã chèn
+│   │   ├── TermFields.php          trường của term (ảnh + mô tả ngắn phong cách)
 │   │   ├── Columns.php             cột quản trị (dự án, tòa, loại căn, ảnh) + lọc theo dự án/tòa
-│   │   ├── DesignValidator.php     bắt buộc chọn dự án, chuẩn hoá tên tòa khi lưu (bỏ khoảng trắng thừa)
 │   │   ├── LeadsPage.php           menu "Yêu cầu tư vấn"
 │   │   └── LeadListTable.php       WP_List_Table: tìm, lọc, xuất CSV
 │   ├── Frontend/
@@ -138,15 +158,6 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │       ├── Phone.php               chuẩn hoá SĐT VN
 │       ├── Money.php               định dạng "260 triệu", "1,2 tỷ"
 │       └── Request.php             IP khách (sau proxy/LiteSpeed), UTM, referrer
-│
-├── unyson/framework/               Unyson 2.7.31 nhúng sẵn, XOÁ extensions/builder và extensions/shortcodes
-├── framework-customizations/
-│   └── theme/
-│       ├── manifest.php · config.php
-│       └── options/
-│           ├── settings.php        Cài đặt theme (các tab ở mục 5.7)
-│           ├── posts/du_an.php · posts/thiet_ke.php
-│           └── taxonomies/phong_cach.php
 │
 ├── templates/                      template part (không chứa truy vấn)
 │   ├── layout/   header-bar.php · footer-main.php · mobile-bar.php · consult-modal.php · lightbox.php · breadcrumbs.php
@@ -170,14 +181,16 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │
 ├── assets/
 │   ├── css/  main.css (từ prototype) · admin.css
-│   ├── js/   main.js (menu, modal, form, lightbox) · project.js · library.js · design.js · quote.js · home.js
+│   ├── js/   main.js (menu, modal, form, dải thẻ cuộn) · project.js · library.js · design.js (gallery phòng + PhotoSwipe) · quote.js · home.js
+│   │         admin/fields.js (chọn ảnh bằng wp.media, thêm/xoá/kéo thả phòng)
+│   ├── vendor/photoswipe/  photoswipe.umd.min.js · photoswipe-lightbox.umd.min.js · photoswipe.css (5.4.3)
 │   └── img/  logo, icon
 │
 ├── docs/ · prototype/ · tools/     không deploy (export-ignore, giữ như hiện tại)
 └── composer.json (chỉ dev)         PHPCS (WordPress Coding Standards) + PHPStan; không deploy
 ```
 
-Code theme khoảng **70 file**, cộng phần lõi Unyson (~13 MB, không tính 2 extension bị xoá), thay cho ~2.600 file / 50 MB.
+Khoảng **70–80 file** thay cho ~2.600 file.
 
 ---
 
@@ -199,14 +212,14 @@ Nha88\Autoloader::register( 'Nha88\\', NHA88_DIR . '/src' );
 // src/Theme.php
 final class Theme {
 	private const SERVICES = [
-		Unyson\Loader::class,
 		Core\Setup::class, Core\Assets::class, Core\Rewrite::class,
 		Content\PostType\Project::class, Content\PostType\Design::class,
 		Content\Taxonomy\Style::class, Content\Taxonomy\UnitType::class, Content\Meta::class,
 		Query\DesignArchiveQuery::class,
 		Lead\LeadController::class,
 		Frontend\Seo::class, Frontend\Menu::class,
-		Admin\Columns::class, Admin\DesignValidator::class, Admin\LeadsPage::class,
+		Admin\SettingsPage::class, Admin\MetaBox\ProjectMetaBox::class, Admin\MetaBox\DesignMetaBox::class,
+		Admin\Columns::class, Admin\LeadsPage::class,
 	];
 
 	public function boot(): void {
@@ -221,27 +234,25 @@ final class Theme {
 ```
 
 ### 5.2 Model và Repository
-- `Model\Design::from( $post )` đọc options **một lần** qua `Unyson\Options::post()`, trả giá trị đã có kiểu: `area(): ?float`, `tower(): string` (trống thì "Khác"), `rooms(): Room[]`, `project(): ?Project`, `unit_type(): ?\WP_Term`.
+- `Model\Design::from( $post )` đọc meta **một lần**, trả giá trị đã có kiểu: `area(): ?float`, `tower(): string` (trống thì "Khác"), `rooms(): Room[]`, `project(): ?Project`, `unit_type(): ?\WP_Term`.
 - Template chỉ nhận Model: `Template::partial( 'card/design', [ 'design' => $design, 'hide_project' => true ] )`.
 - `DesignRepository::by_project_grouped_by_tower( $project_id )` trả `[ 'S1.03' => Design[], … ]` đã sắp bằng `TowerSorter`, dùng cho tab tòa và số liệu "Tòa có thiết kế".
 - `towers_map()` (dự án → danh sách tòa) lưu cache transient, xoá khi lưu/xoá một `thiet_ke`.
 - Ảnh: nạp trước cache attachment cho cả trang (giữ ý tưởng `Performance::prime_gallery_attachments` của theme cũ) để không truy vấn từng ảnh.
 
-### 5.3 Trường dữ liệu và cách lưu
-Cột "Meta riêng" là các trường khai `'fw-storage' => [ 'type' => 'post-meta', 'post-meta' => '_nha88_…' ]` để truy vấn được; trường còn lại Unyson lưu chung trong `fw_options`.
-
-| Loại | Khoá (meta riêng / option Unyson) | Kiểu lưu |
+### 5.3 Khoá meta (prefix `_nha88_`, ẩn khỏi Custom Fields)
+| Loại | Khoá | Kiểu lưu |
 |---|---|---|
-| du_an | `phan_khu`, `dia_chi`, `ban_giao` (option) · `_nha88_khu_vuc` (meta, để lọc) | chuỗi |
+| du_an | `_nha88_phan_khu`, `_nha88_dia_chi`, `_nha88_khu_vuc`, `_nha88_ban_giao` | chuỗi |
 | du_an | `_nha88_noi_bat` | 0/1 |
 | thiet_ke | `_nha88_du_an` | ID bài (số) — dùng `meta_query` |
-| thiet_ke | `_nha88_toa` (meta) · `ma_can`, `ngan_sach`, `video` (option) | chuỗi |
+| thiet_ke | `_nha88_toa`, `_nha88_ma_can`, `_nha88_ngan_sach`, `_nha88_video` | chuỗi |
 | thiet_ke | `_nha88_dien_tich` | số thập phân (sắp xếp `meta_value_num`) |
 | thiet_ke | `_nha88_loai` | `mau` / `thuc-te` |
-| thiet_ke | `mat_bang` (option, `upload`) | ảnh |
-| thiet_ke | `cac_phong` (option, `addable-popup`: `ten_phong`, `mo_ta`, `anh` multi-upload) | danh sách phòng |
-| phong_cach (term) | `anh`, `mo_ta_ngan` (Unyson taxonomy options) | ảnh, chuỗi |
-| loai_can (term) | thứ tự theo slug cố định Studio → 4PN trong `UnitType` | |
+| thiet_ke | `_nha88_mat_bang` | ID ảnh |
+| thiet_ke | `_nha88_cac_phong` | mảng `[ {ten, mo_ta, anh: [ID…]} ]` |
+| phong_cach (term) | `_nha88_anh`, `_nha88_mo_ta_ngan` | ID ảnh, chuỗi |
+| loai_can (term) | `_nha88_thu_tu` | số |
 
 ### 5.4 Lọc thư viện (`Query\DesignFilter`)
 | Tham số URL | Ý nghĩa | Áp vào WP_Query |
@@ -273,37 +284,30 @@ LeadController::create()
 ```
 Không dùng nonce vì trang công khai có cache (lý do giống theme cũ). reCAPTCHA chỉ tải khi khách chạm vào form (giữ kỹ thuật tải lười của `Assets::recaptcha_lazy_js`). Key reCAPTCHA nhập trong Cài đặt theme (theme cũ lấy từ plugin CF7, nha88 không có CF7).
 
-### 5.6 Trường quản trị (Unyson options)
-`framework-customizations/theme/options/posts/thiet_ke.php` khai báo đúng các trường ở THIET-KE.md mục 1.2 (bỏ `so_phong_ngu`, xem Q2), thêm `mo_ta` cho từng phòng:
+### 5.6 Trường quản trị (`Admin\Field`)
+Mỗi field là một class nhỏ có `render( $value )` và `sanitize( $raw )`. MetaBox khai báo danh sách field, phần lưu (nonce, quyền, autosave) viết **một lần** ở lớp cha:
 ```php
-$options = [
-	'thong_tin' => [ 'type' => 'box', 'title' => 'Thông tin thiết kế', 'options' => [
-		'du_an'     => [ 'type' => 'select', 'label' => 'Dự án *', 'choices' => Nha88\Unyson\Choices::projects(),
-		                 'fw-storage' => [ 'type' => 'post-meta', 'post-meta' => '_nha88_du_an' ] ],
-		'toa'       => [ 'type' => 'text', 'label' => 'Tòa', 'desc' => 'Viết giống nhau trong cùng dự án, vd. S1.03',
-		                 'fw-storage' => [ 'type' => 'post-meta', 'post-meta' => '_nha88_toa' ] ],
-		'dien_tich' => [ 'type' => 'text', 'label' => 'Diện tích (m²)',
-		                 'fw-storage' => [ 'type' => 'post-meta', 'post-meta' => '_nha88_dien_tich' ] ],
-		'loai'      => [ 'type' => 'radio', 'label' => 'Loại ảnh', 'value' => 'mau',
-		                 'choices' => [ 'mau' => 'Phối cảnh 3D', 'thuc-te' => 'Ảnh thực tế' ],
-		                 'fw-storage' => [ 'type' => 'post-meta', 'post-meta' => '_nha88_loai' ] ],
-		'ma_can' => [ 'type' => 'text', 'label' => 'Mã căn' ],
-		'ngan_sach' => [ 'type' => 'text', 'label' => 'Ngân sách' ],
-		'mat_bang' => [ 'type' => 'upload', 'label' => 'Mặt bằng bố trí' ],
-		'video' => [ 'type' => 'text', 'label' => 'Video YouTube' ],
-	] ],
-	'phong' => [ 'type' => 'box', 'title' => 'Ảnh theo phòng', 'options' => [
-		'cac_phong' => [ 'type' => 'addable-popup', 'template' => '{{- ten_phong }}', 'popup-options' => [
-			'ten_phong' => [ 'type' => 'text', 'label' => 'Tên phòng' ],
-			'mo_ta'     => [ 'type' => 'textarea', 'label' => 'Mô tả' ],
-			'anh'       => [ 'type' => 'multi-upload', 'label' => 'Ảnh', 'images_only' => true ],
-		] ],
-	] ],
-];
+final class DesignMetaBox extends MetaBox {
+	protected function fields(): array {
+		return [
+			new PostSelect( Meta::DU_AN, 'Dự án', post_type: 'du_an', required: true ),
+			new Text( Meta::TOA, 'Tòa', placeholder: 'S1.03', datalist: 'towers' ), // gợi ý tòa đã nhập, tránh gõ lệch
+			new Text( Meta::MA_CAN, 'Mã căn' ),
+			new Number( Meta::DIEN_TICH, 'Diện tích (m²)', step: 0.1 ),
+			new Text( Meta::NGAN_SACH, 'Ngân sách', placeholder: '260 – 320 triệu' ),
+			new Select( Meta::LOAI, 'Loại ảnh', [ 'mau' => 'Phối cảnh 3D', 'thuc-te' => 'Ảnh thực tế' ] ),
+			new Image( Meta::MAT_BANG, 'Mặt bằng bố trí' ),
+			new Url( Meta::VIDEO, 'Video YouTube' ),
+			new Repeater( Meta::CAC_PHONG, 'Các phòng', [
+				new Text( 'ten', 'Tên phòng' ), new Textarea( 'mo_ta', 'Mô tả' ), new Gallery( 'anh', 'Ảnh' ),
+			] ),
+		];
+	}
+}
 ```
-`Admin\DesignValidator` (hook `save_post_thiet_ke`, chạy sau Unyson) chuẩn hoá tên tòa (cắt khoảng trắng, viết hoa) để "s1.03 " và "S1.03" không tách thành 2 tab, và báo lỗi trong admin nếu chưa chọn dự án.
+Ô Tòa có gợi ý các tòa đã nhập của cùng dự án, để "S1.03" không bị gõ thành "S1-03" làm tách tab.
 
-### 5.7 Cài đặt theme (Unyson `options/settings.php`, đọc qua `Unyson\Settings`)
+### 5.7 Cài đặt theme (`Admin\SettingsPage`, lưu một option `nha88_settings`)
 | Tab | Nội dung |
 |---|---|
 | Thông tin chung | Tên thương hiệu, khẩu hiệu, logo, hotline, Zalo, email, địa chỉ, mạng xã hội |
@@ -318,16 +322,16 @@ $options = [
 
 | Giữ (viết lại theo cấu trúc mới) | Từ file cũ |
 |---|---|
-| Unyson (lõi framework + option types) cho trường nhập và Cài đặt theme; cách nạp và tuỳ biến option type | `unyson/`, `inc/unyson/class-unyson.php` |
 | Luồng form: REST + honeypot + reCAPTCHA v3 + rate limit + chống trùng + lưu bảng + mail | `class-townhouse.php`, `class-townhouse-lead-store.php`, `admin/class-townhouse-lead-list-table.php` |
 | Xác minh reCAPTCHA chặt (timeout, kiểm action, thiếu key thì từ chối) | `class-common.php::recaptcha_verify` |
 | Lấy IP khách, nhận nguồn truy cập (UTM/referrer) | `class-common.php`, `class-townhouse.php::detect_source` |
 | Tải reCAPTCHA lười | `class-assets.php::recaptcha_lazy_js` |
 | Nạp trước cache ảnh | `class-performance.php` |
 | Một số thiết lập: cho phép giao thức `zalo:`, tắt giới hạn ảnh lớn, cỡ ảnh | `class-setup.php` |
+| PhotoSwipe 5.4.3 | `libs/PhotoSwipe/` |
 | Font Inter (thêm Lora cho tiêu đề) | `header.php` |
 
-**Bỏ hoàn toàn**: extension `builder` và `shortcodes` của Unyson (page builder + 65 shortcode), các file options cũ trong `framework-customizations/` (giữ cấu trúc thư mục, viết file mới), 12 CPT cũ và toàn bộ template `*-loop.php`, `single-*.php`, `taxonomy-*.php`; đơn hàng/sản phẩm/báo giá sofa; khảo sát, link popup; FB Conversion API và tracking; tích hợp FileBird, CF7, WP Statistics, Duplicate Post, Post Type Converter, TikTok; `simplehtmldom`; toàn bộ `libs/` (Bootstrap, Owl, Slick, Swiper, Three.js, PhotoSwipe…); jQuery phía khách; 3 walker menu cũ. Lịch sử Git vẫn giữ code cũ nếu cần tra lại.
+**Bỏ hoàn toàn**: Unyson (framework + 65 shortcode + page builder + `framework-customizations/`), 12 CPT cũ và toàn bộ template `*-loop.php`, `single-*.php`, `taxonomy-*.php`; đơn hàng/sản phẩm/báo giá sofa; khảo sát, link popup; FB Conversion API và tracking; tích hợp FileBird, CF7, WP Statistics, Duplicate Post, Post Type Converter, TikTok; `simplehtmldom`; toàn bộ `libs/` (Bootstrap, Owl, Slick, Swiper, Three.js, Select2, Isotope…) trừ PhotoSwipe 5 chuyển vào `assets/vendor/`; jQuery phía khách; 3 walker menu cũ. Lịch sử Git vẫn giữ code cũ nếu cần tra lại.
 
 ---
 
@@ -336,10 +340,10 @@ Làm trên nhánh riêng, mỗi bước một PR nhỏ để anh xem; không dep
 
 | Bước | Nội dung | Kiểm tra |
 |---|---|---|
-| 1. Khung | Xoá theme cũ (giữ lõi Unyson); `style.css` (Nha88), `functions.php`, autoload, `Theme`, `Unyson\Loader`, `Setup`, `Assets`, header/footer, CSS từ prototype | Kích hoạt trên WordPress local, Unyson chạy trên PHP 8.5 không lỗi/cảnh báo |
-| 2. Dữ liệu | CPT, taxonomy, Unyson options (du_an, thiet_ke, phong_cach), cột quản trị, Model, Repository | Nhập dữ liệu mẫu của prototype bằng WP-CLI |
+| 1. Khung | Xoá theme cũ; `style.css` (Nha88), `functions.php`, autoload, `Theme`, `Setup`, `Assets`, header/footer, CSS từ prototype | Kích hoạt trên WordPress local (Docker/wp-env) không lỗi, không cảnh báo PHP 8.5 |
+| 2. Dữ liệu | CPT, taxonomy, meta, Field/MetaBox, cột quản trị, Model, Repository | Nhập dữ liệu mẫu của prototype bằng WP-CLI |
 | 3. Trang | Dự án (danh sách + chi tiết, tab tòa), Thiết kế (thư viện + lọc, chi tiết + gallery), Báo giá, Trang chủ, Cẩm nang, 404 | So từng trang với prototype ở 1440px và 390px (ảnh chụp) |
-| 4. Form + Cài đặt | Lead\*, Cài đặt theme (Unyson settings), trang Yêu cầu tư vấn, mail | Gửi thử: thành công, honeypot, vượt giới hạn, trùng |
+| 4. Form + Cài đặt | Lead\*, trang Cài đặt, trang Yêu cầu tư vấn, mail | Gửi thử: thành công, honeypot, vượt giới hạn, trùng |
 | 5. Hoàn thiện | SEO (title, OG, JSON-LD), noindex trang lọc, ảnh lazy/srcset, PHPCS + PHPStan sạch | |
 
 Khối lượng ước tính khoảng 2–2,5 tuần làm việc, nằm trong kế hoạch 3–4 tuần của THIET-KE.md (gộp giai đoạn 1–4).
@@ -351,7 +355,7 @@ Lưu ý deploy: `tools/deploy.sh` hiện **không xoá file thừa** trên serve
 ## 8. Câu hỏi cần anh chốt
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
-| Q1 | Có bỏ Unyson không? | **Đã chốt: giữ Unyson cho trường nhập và Cài đặt**, bỏ page builder + shortcode, trang chủ cố định theo prototype |
+| Q1 | Có bỏ Unyson không? | **Đã chốt: bỏ hẳn**, cùng các thư viện JS cũ; giữ PhotoSwipe 5 cho xem ảnh. Muốn sắp xếp lại khối trang chủ thì sửa code (chữ/ảnh vẫn sửa trong Cài đặt) |
 | Q2 | Loại căn chỉ dùng taxonomy `loai_can`, bỏ trường `so_phong_ngu`? | **Có**, một nguồn dữ liệu duy nhất, lọc và đếm dễ |
 | Q3 | Yêu cầu tư vấn lưu bảng riêng (như Nhà phố) hay lưu thành loại bài ẩn? | **Bảng riêng**, giống module đã chạy, có xuất CSV |
 | Q4 | Cẩm nang (blog) có cần trong bản đầu? | Có template đơn giản, chưa đưa lên menu |

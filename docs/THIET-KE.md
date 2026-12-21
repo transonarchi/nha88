@@ -110,7 +110,7 @@ Toàn bộ màu nằm trong biến `:root` của `style.css`; khi chuyển sang 
 
 ## 3. Áp vào theme hiện có
 
-> **Đã thay bằng `docs/KIEN-TRUC.md`** (viết lại theme mới tên Nha88, namespace `Nha88`, giữ Unyson cho trường nhập, bỏ page builder/shortcode). Bảng dưới giữ lại để tham khảo.
+> **Đã thay bằng `docs/KIEN-TRUC.md`** (viết lại theme mới tên Nha88, namespace `Nha88`, bỏ hẳn Unyson). Bảng dưới giữ lại để tham khảo.
 
 | Việc | Cách làm |
 |---|---|
