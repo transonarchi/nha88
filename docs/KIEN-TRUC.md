@@ -252,7 +252,7 @@ final class Theme {
 | thiet_ke | `_nha88_loai` | `mau` / `thuc-te` |
 | thiet_ke | `_nha88_mat_bang` | ID ảnh |
 | thiet_ke | `_nha88_cac_phong` | mảng `[ {ten, mo_ta, anh: [ID…]} ]` |
-| phong_cach (term) | `_nha88_anh`, `_nha88_mo_ta_ngan` | ID ảnh, chuỗi |
+| phong_cach (term) | `_nha88_anh` (mô tả ngắn dùng ô Mô tả có sẵn của term) | ID ảnh |
 | loai_can (term) | `_nha88_thu_tu` | số |
 
 ### 5.4 Lọc thư viện (`Query\DesignFilter`)
