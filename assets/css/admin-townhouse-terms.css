@@ -1,0 +1,9 @@
+/*
+ * Admin > Nhà phố > Phong cách (taxonomy townhouse_style): chỉ dùng Tên.
+ * Ẩn ô Danh mục cha và Mô tả ở form thêm mới (.form-field) và form sửa (tr.form-field).
+ * Taxonomy vẫn là hierarchical (để dùng metabox checkbox của WP) nên chỉ ẩn bằng CSS, không bỏ field.
+ */
+.term-parent-wrap,
+.term-description-wrap {
+	display: none;
+}

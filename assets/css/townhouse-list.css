@@ -1,0 +1,387 @@
+/*
+ * Danh sách Nhà phố: trang /nha-pho/, trang Phong cách, shortcode [townhouses].
+ * Module: inc/class-townhouse-list.php, template-parts/townhouse/card.php, assets/js/townhouse-list.js
+ */
+
+/* ---------- Lưới ---------- */
+.th-list {
+	--th-gold: #e3cd68;
+	--th-gap: 24px;
+	--th-cols: 1;
+}
+.th-list__grid {
+	display: grid;
+	grid-template-columns: repeat(var(--th-cols), minmax(0, 1fr));
+	gap: var(--th-gap);
+}
+.th-list.th-cols-m-1 { --th-cols: 1; }
+.th-list.th-cols-m-2 { --th-cols: 2; --th-gap: 12px; }
+@media (min-width: 768px) {
+	.th-list.th-cols-m-1,
+	.th-list.th-cols-m-2 { --th-cols: 2; --th-gap: 20px; }
+}
+@media (min-width: 992px) {
+	.th-list.th-cols-d-2 { --th-cols: 2; --th-gap: 24px; }
+	.th-list.th-cols-d-3 { --th-cols: 3; --th-gap: 24px; }
+	.th-list.th-cols-d-4 { --th-cols: 4; --th-gap: 20px; }
+}
+.th-list[aria-busy="true"] .th-list__grid {
+	opacity: .5;
+	transition: opacity .2s ease;
+}
+
+/* ---------- Card ---------- */
+.th-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: rgba(255, 255, 255, .04);
+	border: 1px solid rgba(255, 255, 255, .12);
+	overflow: hidden;
+	transition: border-color .25s ease, transform .25s ease;
+}
+.th-card:hover,
+.th-card:focus-within {
+	border-color: var(--th-gold);
+}
+.th-card__media {
+	position: relative;
+	aspect-ratio: 4 / 5;
+	overflow: hidden;
+	background: #262626;
+}
+.th-card__img,
+.th-card__ph {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.th-card__img {
+	transition: transform .6s ease;
+}
+.th-card:hover .th-card__img {
+	transform: scale(1.05);
+}
+/* lớp tối dần từ đáy ảnh khi hover */
+.th-card__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgba(0, 0, 0, .55), rgba(0, 0, 0, 0) 55%);
+	opacity: 0;
+	transition: opacity .3s ease;
+	pointer-events: none;
+}
+.th-card:hover .th-card__media::after,
+.th-card:focus-within .th-card__media::after {
+	opacity: 1;
+}
+.th-card__count {
+	position: absolute;
+	right: 10px;
+	bottom: 10px;
+	z-index: 1;
+	padding: 2px 10px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: #fff;
+	background: rgba(0, 0, 0, .55);
+	border-radius: 999px;
+}
+.th-card__body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	align-items: center;
+	text-align: center;
+	padding: 18px 16px 20px;
+	gap: 6px;
+}
+.th-card__title {
+	margin: 0;
+	font-size: 1.05rem;
+	line-height: 1.4;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+.th-card__link {
+	color: #fff;
+	text-decoration: none;
+}
+/* link ở tiêu đề phủ toàn card: cả card bấm được, chỉ có 1 điểm dừng cho bàn phím */
+.th-card__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+}
+.th-card__link:focus-visible {
+	outline: none;
+}
+.th-card:has(.th-card__link:focus-visible) {
+	outline: 2px solid var(--th-gold);
+	outline-offset: 2px;
+}
+.th-card__specs {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	line-height: 1.5;
+	font-size: .9rem;
+	color: rgba(255, 255, 255, .75);
+}
+.th-card__price {
+	margin: 4px 0 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	line-height: 1.35;
+}
+.th-card__price span {
+	font-size: .8rem;
+	color: rgba(255, 255, 255, .6);
+}
+.th-card__price strong {
+	font-size: 1.1rem;
+	color: var(--th-gold);
+}
+.th-card__more {
+	margin-top: auto;
+	padding: 8px 22px;
+	font-size: .8rem;
+	letter-spacing: 1.5px;
+	text-transform: uppercase;
+	color: var(--th-gold);
+	border: 1px solid var(--th-gold);
+	transition: background .2s ease, color .2s ease;
+}
+.th-card__body > .th-card__price + .th-card__more,
+.th-card__body > .th-card__specs + .th-card__more,
+.th-card__body > .th-card__title + .th-card__more {
+	margin-top: 14px;
+}
+.th-card:hover .th-card__more,
+.th-card:focus-within .th-card__more {
+	background: var(--th-gold);
+	color: #1a1a1a;
+}
+
+/* ---------- Thanh lọc ---------- */
+.th-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 14px 28px;
+	margin: 0 0 24px;
+	padding: 16px 0;
+	border-top: 1px solid rgba(255, 255, 255, .15);
+	border-bottom: 1px solid rgba(255, 255, 255, .15);
+}
+.th-filter__group {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+.th-filter__group > legend,
+.th-filter__group--select > label {
+	float: none;
+	width: auto;
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: .8rem;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: rgba(255, 255, 255, .6);
+}
+.th-filter__group--select > label {
+	display: block;
+}
+.th-filter__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+.th-chip {
+	position: relative;
+	margin: 0;
+	cursor: pointer;
+}
+.th-chip input {
+	position: absolute;
+	opacity: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	cursor: pointer;
+}
+.th-chip span {
+	display: block;
+	padding: 6px 14px;
+	font-size: .9rem;
+	line-height: 1.4;
+	color: #fff;
+	border: 1px solid rgba(255, 255, 255, .3);
+	border-radius: 999px;
+	transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+.th-chip:hover span {
+	border-color: var(--th-gold);
+}
+.th-chip input:checked + span {
+	background: var(--th-gold);
+	border-color: var(--th-gold);
+	color: #1a1a1a;
+	font-weight: 600;
+}
+.th-chip input:focus-visible + span {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+.th-filter select {
+	min-width: 170px;
+	padding: 7px 34px 7px 12px;
+	font-size: .9rem;
+	color: #fff;
+	background-color: #262626;
+	border: 1px solid rgba(255, 255, 255, .3);
+	border-radius: 4px;
+}
+.th-filter select:focus-visible {
+	outline: 2px solid var(--th-gold);
+	outline-offset: 1px;
+}
+.th-filter__actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	min-height: 36px; /* ngang với ô chọn để "Xóa lọc" thẳng hàng với các ô lọc */
+}
+/* Sắp xếp nằm sát lề phải */
+.th-filter__group--sort {
+	margin-left: auto;
+}
+.th-filter__submit {
+	padding: 7px 22px;
+	font-size: .85rem;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	color: #1a1a1a;
+	background: var(--th-gold);
+	border: 1px solid var(--th-gold);
+	cursor: pointer;
+}
+.th-filter__reset {
+	font-size: .9rem;
+	color: rgba(255, 255, 255, .75);
+	text-decoration: underline;
+}
+.th-filter__reset:hover {
+	color: var(--th-gold);
+}
+/* Có JS thì lọc ngay khi đổi lựa chọn, không cần nút Lọc */
+.th-js .th-filter__submit {
+	display: none;
+}
+@media (max-width: 767.98px) {
+	.th-filter { gap: 14px 16px; }
+	.th-filter__group--select { flex: 1 1 calc(50% - 8px); }
+	.th-filter__group--sort { margin-left: 0; }
+	.th-filter select { width: 100%; min-width: 0; }
+	.th-filter__actions { width: 100%; }
+}
+
+/* ---------- Trống / Xem thêm ---------- */
+.th-list__empty {
+	margin: 32px 0;
+	text-align: center;
+	color: rgba(255, 255, 255, .7);
+}
+.th-list__more {
+	margin: 24px 0;
+	border: rgba(255, 255, 255, .2) 1px solid;
+}
+.th-list__more[hidden],
+.th-list__empty[hidden],
+.th-filter__reset[hidden] {
+	display: none;
+}
+.th-list__more .load-bar {
+	height: 3px;
+}
+.th-list__more .load-bar .loaded-bar {
+	height: 100%;
+	background: #e3cd68;
+	position: relative;
+	transition: width .3s ease;
+}
+.th-list__more .load-bar .loaded-num {
+	position: absolute;
+	font-size: 12px;
+	border: #303030 1px solid;
+	bottom: 100%;
+	left: 100%;
+	transform: translate(-50%, -5px);
+}
+.th-list__more .load-bar .loaded-num > div {
+	width: 100%;
+	height: 100%;
+	padding: 2px 5px;
+	position: relative;
+	color: #fff;
+}
+.th-list__more .load-bar .loaded-num > div::after {
+	display: block;
+	content: '';
+	border-top: 5px #303030 solid;
+	border-left: 5px transparent solid;
+	border-right: 5px transparent solid;
+	position: absolute;
+	top: 100%;
+	left: 50%;
+	margin-left: -5px;
+}
+.th-list__more-btn {
+	background: rgba(255, 255, 255, .2);
+	display: block;
+	width: 100%;
+	text-align: center;
+	padding: 15px;
+	border: 0;
+	text-transform: uppercase;
+	font-weight: bold;
+	color: #fff;
+	font-size: 20px;
+	text-shadow: 1px 1px 3px rgba(0, 0, 0, .8);
+	letter-spacing: 3px;
+	transition: color .2s ease;
+}
+.th-list__more-btn:hover,
+.th-list__more-btn:focus {
+	color: #ddd;
+}
+.th-list__more-btn:disabled {
+	opacity: .5;
+	color: #ddd;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.th-card,
+	.th-card__img,
+	.th-card__media::after,
+	.th-card__more,
+	.th-list__more .load-bar .loaded-bar { transition: none; }
+	.th-card:hover .th-card__img { transform: none; }
+}
+
+/* Trang danh sách / Phong cách: chừa khoảng trống với footer */
+.th-archive {
+	padding-bottom: 64px;
+}
+@media (max-width: 767.98px) {
+	.th-archive { padding-bottom: 40px; }
+}

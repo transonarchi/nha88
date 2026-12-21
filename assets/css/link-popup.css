@@ -1,0 +1,93 @@
+/* Popup "LINK ĐIỀU HƯỚNG" - markup: inc/class-link-popup.php, hành vi: assets/js/link-popup.js
+   Nút link dùng CSS của shortcode [hv_link_menu] (hv-link-menu/static/css/styles.css).
+   Khung, tiêu đề, nút TẮT BẢNG lấy cùng màu/kích thước với modal Bảng khảo sát (survey-modal.css). */
+
+#modal-link-popup {
+	--lp-bg: #141414;            /* = --sv-bg */
+	--lp-border: #3a3a3a;        /* = --sv-modal-border */
+	--lp-gray: #808080;          /* = --sv-gray (viền nút TẮT BẢNG) */
+	--lp-accent: #bc9b78;        /* = --sv-accent (hover nút TẮT BẢNG) */
+	--lp-radius: 6px;
+	--lp-pad: 20px;              /* lề 4 cạnh bằng nhau: trên = dưới = trái = phải */
+	--lp-gap: 14px;
+	--bs-modal-zindex: 99999;
+	z-index: 99999;
+	color: #fff;
+}
+
+#modal-link-popup .modal-content {
+	background: var(--lp-bg);
+	border: 1px solid var(--lp-border);
+	color: #fff;
+}
+
+/* Trên + 2 bên = --lp-pad; dưới = 0 vì lề dưới do .lp-footer lo (padding-bottom --lp-pad) */
+#modal-link-popup .modal-body {
+	padding: var(--lp-pad) var(--lp-pad) 0;
+}
+
+/* Tiêu đề: giống .survey-title (ôm chữ, viền mờ, căn giữa) */
+#modal-link-popup .lp-title {
+	display: table;
+	margin: 0 auto var(--lp-gap);
+	padding: 8px 28px;
+	border: 1px solid var(--lp-border);
+	border-radius: var(--lp-radius);
+	text-align: center;
+	font-size: 22px;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: #fff;
+}
+
+/* Nền tối => viền focus bàn phím của nút link đổi sang trắng (giống .hv-lm--framed) */
+#modal-link-popup .hv-lm__item:focus-visible {
+	outline-color: #fff;
+}
+
+/* Đáy: nút TẮT BẢNG căn giữa, nằm ngoài .modal-body nên không cuộn theo danh sách */
+#modal-link-popup .lp-footer {
+	flex-shrink: 0;
+	display: flex;
+	justify-content: center;
+	padding: var(--lp-gap) var(--lp-pad) var(--lp-pad);
+}
+
+/* Nút TẮT BẢNG: giống .survey-close.survey-close-text */
+#modal-link-popup .lp-close {
+	height: 40px;
+	padding: 0 20px;
+	border: 1px solid var(--lp-gray);
+	border-radius: var(--lp-radius);
+	background: var(--lp-bg);
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: .04em;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color .2s ease, color .2s ease;
+}
+
+#modal-link-popup .lp-close:hover,
+#modal-link-popup .lp-close:focus-visible {
+	background: var(--lp-accent);
+	color: #111;
+}
+
+@media (max-width: 767.98px) {
+	#modal-link-popup {
+		--bs-modal-margin: 12px;
+		--lp-pad: 12px;
+		--lp-gap: 10px;
+	}
+	#modal-link-popup .lp-title {
+		padding: 6px 18px;
+		font-size: 18px;
+	}
+	#modal-link-popup .lp-close {
+		height: 36px;
+		font-size: 13px;
+	}
+}

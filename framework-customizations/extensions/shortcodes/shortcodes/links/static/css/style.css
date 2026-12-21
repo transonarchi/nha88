@@ -1,0 +1,22 @@
+.fw-shortcode-links .links {
+    font-size: 18px;
+}
+.fw-shortcode-links .links .link {
+    color: #fff;
+    padding: 2px 10px;
+    margin: 5px;
+    text-align: center;
+    border: rgba(255, 255, 255, .3) 1px solid;
+    border-radius: 6px;
+}
+.fw-shortcode-links .links .link:focus,
+.fw-shortcode-links .links .link:hover {
+    text-decoration: underline;
+}
+@media (min-width: 576px) {
+    .fw-shortcode-links .links .link {
+        padding: 0;
+        margin: 5px 0;
+        border: 0;
+    }
+}

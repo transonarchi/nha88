@@ -1,0 +1,27 @@
+.fw-shortcode-social {
+    background-color: #ddd;
+    background-image: url(../img/bg-home.svg);
+    background-position: 0% 28%;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+.fw-shortcode-social .container-fluid {
+    padding-top: clamp(60px, 3.81vw + 45.14px, 100px);
+    padding-bottom: clamp(100px, 1.90vw + 92.57px, 120px);
+}
+.social-heading {
+    margin-bottom: auto;
+    color: #000;
+}
+.social-item img {
+   
+}
+.social-heading-wrap {
+    gap: 32px;
+}
+.social-body {
+    padding-top: clamp(35px, 0.48vw + 33.14px, 40px);
+}
+.social-button {
+    filter: invert(1);
+}

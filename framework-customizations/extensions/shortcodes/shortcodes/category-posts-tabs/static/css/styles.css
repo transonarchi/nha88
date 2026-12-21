@@ -1,0 +1,115 @@
+/* ===== Shortcode [category_posts_tabs] ===== */
+.hv-cpt {
+	--hv-cpt-accent: #b9ab8f;                 /* màu chữ + gạch chân tab đang chọn */
+	--hv-cpt-color: #fff;                     /* màu chữ tab thường */
+	--hv-cpt-line: rgba(255, 255, 255, .25);  /* đường kẻ dưới thanh tab */
+}
+
+.hv-cpt__nav-wrap {
+	display: flex;
+	justify-content: center;
+	margin-bottom: 3rem;
+}
+
+/* Thanh tab: không xuống dòng, cuộn ngang trên mobile */
+.hv-cpt__nav {
+	position: relative;
+	gap: 0;
+	max-width: 100%;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: none;
+	border-bottom: 1px solid var(--hv-cpt-line);
+	-webkit-overflow-scrolling: touch;
+}
+.hv-cpt__nav::-webkit-scrollbar {
+	display: none;
+}
+
+.hv-cpt__link.nav-link {
+	position: relative;
+	padding: .75rem 1.125rem;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--hv-cpt-color);
+	font-size: .8125rem;
+	font-weight: 600;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	transition: color .2s ease;
+}
+.hv-cpt__link.nav-link::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	background: var(--hv-cpt-accent);
+	transform: scaleX(0);
+	transition: transform .25s ease;
+}
+.hv-cpt__link.nav-link:hover,
+.hv-cpt__link.nav-link:focus-visible {
+	color: var(--hv-cpt-accent);
+}
+.hv-cpt__link.nav-link.active {
+	color: var(--hv-cpt-accent);
+	font-weight: 500;
+}
+.hv-cpt__link.nav-link.active::after {
+	transform: scaleX(1);
+}
+
+@media (max-width: 575.98px) {
+	.hv-cpt__nav-wrap {
+		margin-bottom: 2rem;
+	}
+	.hv-cpt__link.nav-link {
+		padding: .625rem .875rem;
+		font-size: .75rem;
+	}
+}
+
+/* ===== Chuẩn bị tab lần đầu (xem static/js/scripts.js) ===== */
+.hv-cpt__content {
+	position: relative;
+}
+
+/* Pane "hiện tàng hình": có width thật để Isotope/Owl đo, nhưng không thấy, không chiếm chỗ, không click được */
+.hv-cpt__pane.hv-cpt__pane--measuring {
+	display: block !important;
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+/* Chặn mọi transition bên trong pane trong lúc dựng layout (parallax, isotope) – riêng fade của pane vẫn chạy */
+.hv-cpt__pane--no-anim * {
+	transition: none !important;
+}
+
+/* Báo đang tải trên nút tab: gạch chân chạy, tránh cảm giác bấm không ăn */
+.hv-cpt__link.hv-cpt__link--loading {
+	color: var(--hv-cpt-accent);
+	cursor: progress;
+}
+.hv-cpt__link.hv-cpt__link--loading::after {
+	transform: scaleX(1);
+	transform-origin: left center;
+	animation: hv-cpt-loading 1s ease-in-out infinite;
+	opacity: .5;
+}
+@keyframes hv-cpt-loading {
+	0%   { transform: scaleX(0); }
+	60%  { transform: scaleX(1); }
+	100% { transform: scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.hv-cpt__link.hv-cpt__link--loading::after { animation: none; }
+}

@@ -1,0 +1,84 @@
+
+.fw-shortcode-signature .signature-captions-wrap {
+  overflow: visible;
+  bottom: clamp(50px, 38.86px + 2.86vw, 80px);
+}
+.fw-shortcode-signature .signature-header,
+.fw-shortcode-signature .signature-captions-wrap {
+  width: 100%;
+  position: absolute;
+  z-index: 100;
+}
+.fw-shortcode-signature .signature-images-wrap::after {
+  opacity: 0.3;
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  width: 100%;
+  height: 100%;
+  content: "";
+  z-index: 1;
+  background: #000;
+}
+.signature-images .swiper-slide img {
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+}
+
+.signature-captions .signature-caption {
+  color: #fff;
+  font: normal 400 clamp(16px, 0.76vw + 13.03px, 24px) / 1.25 'Inter', sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.signature-captions-wrap {
+  overflow: hidden;
+}
+.signature-captions .swiper-wrapper {
+  align-items: end;
+  will-change: transform;
+}
+.signature-captions .signature-caption {
+  cursor: pointer;
+}
+.signature-captions .swiper-slide-thumb-active .signature-caption {
+  text-decoration: underline !important;
+}
+
+.signature-captions {
+  overflow: visible;
+}
+
+.signature-captions .swiper-slide {
+  width: auto;
+}
+
+@media (max-width: 575.98px) {
+  .signature-header {
+    top: 100px;
+  }
+  .signature-captions-wrap {
+    bottom: 100px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .signature-header {
+    bottom: 50px;
+  }
+  .signature-captions .swiper-slide:not(.swiper-slide-thumb-active) {
+    opacity: .6;
+  }
+}
+
+@media (min-width: 992px) {
+  .fw-shortcode-signature .signature-header {
+    top: clamp(50px, 31.43px + 4.76vw, 100px);
+  }
+  .signature-captions .swiper-slide-thumb-active .signature-caption {
+    font-size: clamp(30px, 1.71vw + 23.31px, 48px);
+    padding-top: 10px!important;
+  }
+}

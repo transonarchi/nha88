@@ -1,0 +1,207 @@
+/* ===== Shortcode [hv_before_after] =====
+ * Vị trí, kích thước cơ bản dùng class Bootstrap trong views/view.php.
+ * File này giữ: clip-path, object-fit (Bootstrap 5.1 chưa có), vạch kéo, nhãn, con trỏ.
+ *
+ * Biến --hv-ba-pos (0%–100%) do JS cập nhật khi kéo; PHP đặt giá trị ban đầu.
+ */
+.hv-ba {
+	--hv-ba-pos: 50%;
+	--hv-ba-line-color: #fff;
+	--hv-ba-line-width: 2px;
+	--hv-ba-label-bg: #fff;
+	--hv-ba-label-color: #111;
+	--hv-ba-label-size: .8125rem;
+	--hv-ba-label-pad: .7rem 1.6rem;
+	--hv-ba-label-gap: 0px;          /* khoảng hở giữa nhãn và vạch */
+	--hv-ba-bg: #ece9e4;             /* nền lúc ảnh lazy chưa tải */
+
+	background: var(--hv-ba-bg);
+	cursor: ew-resize;
+	/* Cho phép cuộn dọc trang bằng tay trên điện thoại; vuốt ngang thì JS nhận để kéo */
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* Trình duyệt cũ không hỗ trợ aspect-ratio → giữ khung 16:9 */
+@supports not (aspect-ratio: 1 / 1) {
+	.hv-ba {
+		height: 0;
+		padding-top: 56.25%;
+	}
+}
+
+.hv-ba__photo {
+	object-fit: cover;
+	object-position: center;
+	-webkit-user-drag: none;
+	pointer-events: none;
+}
+
+/* Ảnh trước: chỉ hiện phần bên trái vạch */
+.hv-ba__layer--before {
+	clip-path: inset(0 calc(100% - var(--hv-ba-pos)) 0 0);
+}
+
+/* ===== Thanh kéo ===== */
+/* Phần tử rộng 0, đặt đúng tại vị trí vạch; vạch và nhãn canh theo nó */
+.hv-ba__handle {
+	left: var(--hv-ba-pos);
+	width: 0;
+	z-index: 2;
+	outline: none;
+}
+
+.hv-ba__line {
+	left: 0;
+	width: var(--hv-ba-line-width);
+	transform: translateX(-50%);
+	background: var(--hv-ba-line-color);
+	box-shadow: 0 0 8px rgba(0, 0, 0, .25);
+}
+
+.hv-ba__label {
+	padding: var(--hv-ba-label-pad);
+	background: var(--hv-ba-label-bg);
+	color: var(--hv-ba-label-color);
+	font-size: var(--hv-ba-label-size);
+	font-weight: 500;
+	line-height: 1;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+	transition: transform .2s ease;
+}
+
+/* Icon tam giác chỉ dùng trên mobile; màn hình ≥ 576px hiện chữ */
+.hv-ba__label-icon {
+	display: none;
+	width: 1em;
+	height: 1em;
+	font-size: var(--hv-ba-icon-size, 1rem);
+	line-height: 1;
+}
+
+/* Nhãn trước nằm sát bên trái vạch, nhãn sau sát bên phải */
+.hv-ba__label--before {
+	right: var(--hv-ba-label-gap);
+	transform: translateY(-50%);
+}
+
+.hv-ba__label--after {
+	left: var(--hv-ba-label-gap);
+	transform: translateY(-50%);
+}
+
+/* Đang kéo: nhãn hơi tách khỏi vạch để thấy rõ đường cắt */
+.hv-ba.is-dragging .hv-ba__label--before {
+	transform: translate(-6px, -50%);
+}
+
+.hv-ba.is-dragging .hv-ba__label--after {
+	transform: translate(6px, -50%);
+}
+
+/* Focus bằng bàn phím (Tab) */
+.hv-ba__handle:focus-visible .hv-ba__label {
+	outline: 2px solid var(--hv-ba-label-bg);
+	outline-offset: 2px;
+}
+
+.hv-ba__caption {
+	color: rgba(255, 255, 255, .7);
+}
+
+/* Nhãn không nhập chữ chỉ dùng cho nút mobile; màn hình lớn thì ẩn */
+@media (min-width: 576px) {
+	.hv-ba__label--no-text {
+		display: none;
+	}
+}
+
+/* ===== Mobile: 2 nhãn ghép thành 1 nút tròn đặt giữa vạch, bên trong 2 tam giác sát nhau =====
+ * Mỗi nhãn là nửa trái / nửa phải của hình tròn (bo góc 1 phía), hai nửa chạm nhau đúng tại vạch.
+ * Bóng đổ vẽ bằng ::before của handle (1 hình tròn liền) để không lộ đường nối giữa 2 nửa.
+ */
+@media (max-width: 575.98px) {
+	.hv-ba {
+		--hv-ba-btn-size: 1.875rem;      /* đường kính nút */
+		--hv-ba-icon-size: .9375rem;     /* = nửa nút → mỗi tam giác chiếm trọn nửa của mình */
+		--hv-ba-icon-pull: .25em;        /* kéo 2 tam giác về sát vạch (glyph dashicons có lề trống 2 bên) */
+	}
+
+	.hv-ba__handle::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: var(--hv-ba-btn-size);
+		height: var(--hv-ba-btn-size);
+		border-radius: 50%;
+		transform: translate(-50%, -50%);
+		box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+		pointer-events: none;
+	}
+
+	.hv-ba__label {
+		display: flex;
+		align-items: center;
+		width: calc(var(--hv-ba-btn-size) / 2);
+		height: var(--hv-ba-btn-size);
+		padding: 0;
+		letter-spacing: 0;
+		box-shadow: none;
+	}
+
+	.hv-ba__label--before {
+		right: 0;
+		justify-content: flex-end;
+		border-radius: var(--hv-ba-btn-size) 0 0 var(--hv-ba-btn-size);
+	}
+
+	.hv-ba__label--after {
+		left: 0;
+		justify-content: flex-start;
+		border-radius: 0 var(--hv-ba-btn-size) var(--hv-ba-btn-size) 0;
+	}
+
+	/* Không tách 2 nửa khi kéo — giữ nguyên là 1 nút */
+	.hv-ba.is-dragging .hv-ba__label--before,
+	.hv-ba.is-dragging .hv-ba__label--after {
+		transform: translateY(-50%);
+	}
+
+	.hv-ba__label-text {
+		display: none;
+	}
+
+	.hv-ba__label-icon {
+		display: block;
+		flex: none;
+	}
+
+	.hv-ba__label--before .hv-ba__label-icon {
+		margin-right: calc(-1 * var(--hv-ba-icon-pull));
+	}
+
+	.hv-ba__label--after .hv-ba__label-icon {
+		margin-left: calc(-1 * var(--hv-ba-icon-pull));
+	}
+
+	/* Focus bàn phím: viền quanh cả nút tròn thay vì từng nửa */
+	.hv-ba__handle:focus-visible .hv-ba__label {
+		outline: none;
+	}
+
+	.hv-ba__handle:focus-visible::before {
+		outline: 2px solid var(--hv-ba-label-bg);
+		outline-offset: 2px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hv-ba__label {
+		transition: none;
+	}
+}

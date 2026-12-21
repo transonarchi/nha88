@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo giá thiết kế & thi công nội thất chung cư | HOME VIỆT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="quote">
+
+<main>
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb"><a href="index.html">Trang chủ</a><span>Báo giá</span></nav>
+      <h1>Dự toán chi phí nội thất</h1>
+      <p>Ước tính nhanh theo diện tích và gói hoàn thiện. Báo giá chính xác sẽ có sau khi khảo sát căn hộ.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:40px">
+    <div class="container estimate">
+      <div class="panel">
+        <h2>1. Thông tin căn hộ</h2>
+        <div class="form-row">
+          <label class="field"><span>Dự án</span><select class="select" id="q-project"></select></label>
+          <label class="field"><span>Tòa</span><select class="select" id="q-toa"><option value="">Chọn tòa</option></select></label>
+        </div>
+        <label class="field"><span>Diện tích thông thủy (m²)</span><input class="input" id="q-area" type="number" min="20" max="300" value="65"></label>
+        <h2 style="margin-top:24px">2. Chọn gói</h2>
+        <div class="pkg-list" id="q-packages"></div>
+        <p class="form-note">Đơn giá tham khảo, chưa gồm thiết bị điện tử và đồ trang trí rời.</p>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="result">
+            <span>Chi phí dự kiến</span>
+            <b id="q-result">—</b>
+            <small id="q-result-note"></small>
+          </div>
+          <h3 style="font-size:18px">Nhận báo giá chi tiết từng hạng mục</h3>
+          <div id="q-form"></div>
+        </div>
+
+        <div class="panel" id="lien-he" style="margin-top:24px">
+          <h2>Liên hệ</h2>
+          <ul class="contact-list" id="c-list"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

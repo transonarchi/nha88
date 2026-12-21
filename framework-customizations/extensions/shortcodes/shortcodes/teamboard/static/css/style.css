@@ -1,0 +1,31 @@
+/* flow-root: tạo BFC riêng để .row (g-5, margin-top âm) không bị float của hàng
+   cột phía trên (vd 2/8/2) ép hẹp, dồn sang mép phải. */
+.fw-shortcode-teamboard {
+    display: flow-root;
+}
+.teamboard-heading {
+    margin-bottom: auto;
+}
+.teamboard-body {
+    gap: 40px;
+}
+.teamboard-desc {
+    color: rgba(255, 255, 255, .6);
+    font: normal 400 16px / 1.62 'Inter', sans-serif;
+    margin: 0;
+    text-align: justify;
+}
+.teamboard-item-body {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 100%);
+    gap: 8px;
+}
+.teamboard-item-title {
+    font: normal 500 24px / 1.21 'Inter', sans-serif;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+.teamboard-item-subtitle {
+    font: normal 400 16px / 1.12 'Inter', sans-serif;
+    opacity: 0.7;
+    margin: 0;
+}

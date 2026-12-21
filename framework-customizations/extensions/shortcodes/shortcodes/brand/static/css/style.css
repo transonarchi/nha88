@@ -1,0 +1,43 @@
+.brand {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100%;
+}
+.brand-heading {
+    font: normal 200 40px / 1 'Inter', sans-serif;
+    text-transform: uppercase;
+}
+.brand-description {
+    font: normal 400 32px / 1.3 'Inter', sans-serif;
+    margin: 0;
+}
+.brand-description > div {
+    opacity: 0.6;
+}
+.brand-grid {
+	padding-top: clamp(80px, 1.90vw + 92.57px, 100px);
+}
+@media (max-width: 991.98px) {
+    /* Khoảng cách dưới mỗi mục (trừ mục cuối) để nội dung không dính vào đường kẻ của mục kế tiếp */
+    .brand-grid>div:not(:last-child)>div {
+        padding-bottom: clamp(30px, 2.86vw + 18.86px, 60px);
+    }
+    .brand-grid>div:not(:first-child)>div {
+        padding-top: clamp(30px, 2.86vw + 18.86px, 60px);
+        border-top: 1px solid rgba(255, 255, 255, .2);
+    }
+}
+@media (min-width: 992px) {
+    .brand-grid {
+        margin-left: calc(-1 * clamp(15px, 2.86vw + 18.86px, 30px));
+        margin-right: calc(-1 * clamp(15px, 2.86vw + 18.86px, 30px));
+    }
+	.brand-grid>div>div {
+        padding-left: clamp(15px, 2.86vw + 18.86px, 30px);
+        padding-right: clamp(15px, 2.86vw + 18.86px, 30px);
+    }
+    .brand-grid>div:not(:first-child)>div {
+        border-left: 1px solid rgba(255, 255, 255, .2);
+    }
+}

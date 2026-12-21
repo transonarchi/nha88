@@ -1,0 +1,56 @@
+/* =====================================================================
+ * Shortcode [category_posts_stagger] – lưới so le (staggered masonry)
+ *
+ * Nguyên lý:
+ *  - Item ngoài (.post-masonry) rộng đúng 1/N cột → Isotope xếp cột như masonry thường,
+ *    nên card không bao giờ đè nhau và "Xem thêm" (isotope 'appended') vẫn chạy.
+ *  - Card bên trong (.inner) KHÔNG lấp đầy ô: hẹp hơn, lệch trái/phải, đẩy xuống.
+ *  - 8 biến thể lặp theo thứ tự bài (nth-child 8n+k) → cố định, tải lại vẫn y nguyên,
+ *    bài load thêm tự nối tiếp pattern. Ảnh giữ nguyên tỉ lệ gốc như category-posts.
+ *
+ * Mỗi biến thể có 3 biến:
+ *  --cut : card hẹp đi bao nhiêu % so với ô cột (ở mức so le "Mạnh")
+ *  --pos : phần dư nằm ở đâu: 0 = card sát trái, 1 = card sát phải
+ *  --mt  : khoảng đẩy xuống (ở mức so le "Mạnh")
+ * --s là hệ số cường độ: Nhẹ / Vừa / Mạnh, giảm thêm trên tablet, = 0 trên mobile.
+ * ===================================================================== */
+
+.hv-stagger { --s: .7; }
+.hv-stagger--soft   { --s: .4; }
+.hv-stagger--normal { --s: .7; }
+.hv-stagger--strong { --s: 1; }
+
+/* ---- 8 biến thể (đo theo mẫu: Occhio, Kreon, Vibia, LZF, Grau, Sans souci…) ---- */
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+1) { --cut: 20%; --pos: .3; --mt: 90px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+2) { --cut: 18%; --pos: 1;  --mt: 0px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+3) { --cut: 22%; --pos: .7; --mt: 200px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+4) { --cut: 0%;  --pos: 0;  --mt: 0px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+5) { --cut: 10%; --pos: 0;  --mt: 40px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+6) { --cut: 18%; --pos: .8; --mt: 110px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+7) { --cut: 14%; --pos: .2; --mt: 60px; }
+.hv-stagger .posts-masonry > .post-masonry:nth-child(8n+8) { --cut: 24%; --pos: .6; --mt: 20px; }
+
+/* Áp biến thể lên card. % của width/margin-left đều tính theo bề rộng ô cột → luôn nằm trong ô. */
+.hv-stagger .posts-masonry > .post-masonry > .inner {
+	width: calc(100% - var(--cut, 0%) * var(--s));
+	margin-left: calc(var(--cut, 0%) * var(--s) * var(--pos, 0));
+	margin-top: calc(var(--mt, 0px) * var(--s));
+}
+
+/* ---- Tablet 768–991px: giữ 2 cột của loop (col-md-6), giảm độ so le ---- */
+@media (min-width: 768px) and (max-width: 991.98px) {
+	.hv-stagger { --s: .35; }
+	.hv-stagger--soft   { --s: .2; }
+	.hv-stagger--strong { --s: .5; }
+}
+
+/* ---- Desktop ≥ 992px: 3 hoặc 4 cột ---- */
+@media (min-width: 992px) {
+	.hv-stagger.hv-stagger--cols-3 .posts-masonry > .post-masonry { width: 33.333333%; }
+	.hv-stagger.hv-stagger--cols-4 .posts-masonry > .post-masonry { width: 25%; }
+}
+
+/* ---- Mobile < 768px: 1 cột, bỏ so le để ảnh tận dụng hết bề ngang ---- */
+@media (max-width: 767.98px) {
+	.hv-stagger { --s: 0; }
+}
