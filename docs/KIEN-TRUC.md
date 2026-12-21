@@ -3,7 +3,7 @@
 > Phiên bản 0.3 · 21/12/2026 · Trạng thái: **bản nháp chờ anh Sơn duyệt** (chưa code)
 > Đi kèm `docs/THIET-KE.md` v0.3 (mô hình nội dung, bố cục) và bản dựng tĩnh `prototype/`.
 > Tài liệu này **thay mục 3 "Áp vào theme hiện có"** của THIET-KE.md: không vá theme Home Việt V2 nữa mà viết lại theme mới tên **Nha88**, namespace PHP `Nha88`, hướng OOP.
-> Thay đổi: v0.2 giữ Unyson cho trường nhập; **v0.3 anh đã chốt bỏ hẳn Unyson** và các thư viện JS cũ, phần xem ảnh dùng **PhotoSwipe 5** (đã có sẵn trong theme cũ).
+> Thay đổi: v0.2 giữ Unyson cho trường nhập; **v0.3 anh đã chốt bỏ hẳn Unyson** và các thư viện JS cũ, phần xem ảnh dùng **PhotoSwipe 5** (đã có sẵn trong theme cũ). Thêm mục 5.8: **dữ liệu mẫu giống bản tĩnh** dựng cùng lần code đầu.
 
 ---
 
@@ -154,6 +154,7 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │   │   ├── Seo.php                 title, meta description, Open Graph, JSON-LD (Breadcrumb, ItemList)
 │   │   ├── Menu.php                vị trí menu + walker đơn giản theo class của prototype
 │   │   └── Icons.php               SVG icon (phone, chat, doc, mail, pin) như prototype
+│   ├── Demo/                     DemoData.php · Importer.php · DemoCommand.php (WP-CLI) – mục 5.8
 │   └── Support/
 │       ├── Phone.php               chuẩn hoá SĐT VN
 │       ├── Money.php               định dạng "260 triệu", "1,2 tỷ"
@@ -316,6 +317,26 @@ final class DesignMetaBox extends MetaBox {
 | Form & chống spam | Email nhận yêu cầu (nhiều), reCAPTCHA site/secret key, ngưỡng điểm, chữ nút/thông báo |
 | Mã chèn | Mã `<head>` và cuối trang (Google Analytics, Pixel…) |
 
+### 5.8 Dữ liệu mẫu (giống bản dựng tĩnh)
+Ngay lần code đầu, theme có sẵn bộ dữ liệu mẫu để site trông giống hệt `prototype/` khi vừa kích hoạt:
+
+| Dữ liệu | Số lượng | Lấy từ |
+|---|---|---|
+| Dự án `du_an` | 4 (Vinhomes Smart City, Masteri West Heights, The Zenpark, The Sapphire 2), đều nổi bật | `prototype/assets/js/data.js` |
+| Thiết kế `thiet_ke` | 18, đủ tòa, mã căn, m², loại căn, phong cách, ngân sách, loại ảnh (12 mẫu, 6 thực tế), ảnh theo phòng + mô tả phòng | như trên; mô tả phòng lấy từ `roomNote()` |
+| Phong cách `phong_cach` | 7, có ảnh + mô tả | như trên |
+| Loại căn `loai_can` | Studio, 1PN, 2PN, 3PN, 4PN | |
+| Cài đặt theme | thương hiệu, hotline, Zalo, email, địa chỉ; 4 gói báo giá; 3 ý kiến khách; 5 bước quy trình; chữ trang chủ | như trên + `index.html` |
+| Trang | Trang chủ (đặt làm trang tĩnh), Báo giá (gắn template), menu chính 5 mục | `index.html`, `bao-gia.html` |
+| Ảnh | ~60 ảnh Unsplash tải về Thư viện Media (cỡ 1600px), 2 mặt bằng minh họa (chuyển SVG → PNG vì WordPress không cho tải SVG) | `prototype/assets/img/` |
+
+Cách làm:
+- `src/Demo/DemoData.php` (dữ liệu, dạng mảng PHP chuyển từ `data.js`), `src/Demo/Importer.php` (tạo term → dự án → thiết kế → cài đặt → trang/menu; tải ảnh bằng `media_sideload_image`), `src/Demo/DemoCommand.php`.
+- Chạy bằng **WP-CLI**: `wp nha88 demo import` / `wp nha88 demo remove`; và một nút **"Nhập dữ liệu mẫu"** trong Cài đặt theme (cho hosting không dùng WP-CLI), chạy theo từng đợt nhỏ để không quá thời gian chờ của PHP.
+- Mọi bài, term, ảnh tạo ra đều gắn meta `_nha88_demo = 1`. Nhập lại không tạo trùng (tìm theo slug). Xoá dữ liệu mẫu chỉ xoá những gì có dấu này, **không đụng dữ liệu thật** anh nhập sau.
+- Ảnh mẫu là ảnh Unsplash (được dùng miễn phí), chỉ để minh họa; tên dự án/tòa là dữ liệu tham khảo như ghi chú trong `data.js`. Khi có dự án thật thì bấm xoá dữ liệu mẫu.
+- Nhập dữ liệu mẫu lên nha88.com thật chỉ làm khi anh bảo (cùng lúc với deploy).
+
 ---
 
 ## 6. Giữ gì, bỏ gì từ theme cũ
@@ -341,7 +362,7 @@ Làm trên nhánh riêng, mỗi bước một PR nhỏ để anh xem; không dep
 | Bước | Nội dung | Kiểm tra |
 |---|---|---|
 | 1. Khung | Xoá theme cũ; `style.css` (Nha88), `functions.php`, autoload, `Theme`, `Setup`, `Assets`, header/footer, CSS từ prototype | Kích hoạt trên WordPress local (Docker/wp-env) không lỗi, không cảnh báo PHP 8.5 |
-| 2. Dữ liệu | CPT, taxonomy, meta, Field/MetaBox, cột quản trị, Model, Repository | Nhập dữ liệu mẫu của prototype bằng WP-CLI |
+| 2. Dữ liệu | CPT, taxonomy, meta, Field/MetaBox, cột quản trị, Model, Repository, **bộ dữ liệu mẫu (5.8)** | `wp nha88 demo import` tạo đủ 4 dự án, 18 thiết kế, ảnh; nhập lại không trùng; `remove` xoá sạch |
 | 3. Trang | Dự án (danh sách + chi tiết, tab tòa), Thiết kế (thư viện + lọc, chi tiết + gallery), Báo giá, Trang chủ, Cẩm nang, 404 | So từng trang với prototype ở 1440px và 390px (ảnh chụp) |
 | 4. Form + Cài đặt | Lead\*, trang Cài đặt, trang Yêu cầu tư vấn, mail | Gửi thử: thành công, honeypot, vượt giới hạn, trùng |
 | 5. Hoàn thiện | SEO (title, OG, JSON-LD), noindex trang lọc, ảnh lazy/srcset, PHPCS + PHPStan sạch | |
