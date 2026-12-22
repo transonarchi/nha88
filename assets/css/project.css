@@ -55,6 +55,11 @@
 
 .pswp { --pswp-bg: #0a0908; --pswp-placeholder-bg: #1a1a1a; }
 
+/* Từ máy tính bảng trở lên đã có nút trước/sau: ẩn thanh cuộn, vẫn vuốt và cuộn ngang được */
+@media (min-width: 641px) {
+  .track { scrollbar-width: none; padding-bottom: 0; }
+  .arrow { top: calc(50% - 24px); }
+}
 @media (max-width: 1000px) {
   .unit { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0; }
   .pills { flex-wrap: nowrap; overflow-x: auto; margin: 8px -20px 0; padding: 2px 20px; scrollbar-width: none; }
