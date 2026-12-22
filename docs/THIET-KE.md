@@ -1,6 +1,6 @@
 # Website nội thất chung cư Nha88: tài liệu thiết kế
 
-> Phiên bản 1.0 · 22/12/2026 · Bố cục **đã duyệt** (theo hai bản vẽ tay "Trang chủ" và "Trang dự án"). Giao diện trong `prototype/` đã duyệt và đã code vào theme.
+> Phiên bản 1.1 · 22/12/2026 · Bố cục theo hai bản vẽ tay "Trang chủ" và "Trang dự án". Bản 1.1: dữ liệu theo cặp **Loại căn + Phong cách** (mục 1.2, 2.3).
 > Thay bản 0.3: bỏ thư viện thiết kế, trang chi tiết thiết kế, trang phong cách, trang báo giá, cách chia tab theo tòa.
 
 Mục tiêu: khách tìm **dự án** của mình, xem từng **loại căn hộ** với đủ ảnh theo phong cách, mặt bằng, 3D, 360°, video, dự toán, rồi đăng ký thi công.
@@ -9,7 +9,7 @@ Mục tiêu: khách tìm **dự án** của mình, xem từng **loại căn hộ
 
 ```
 Dự án (du_an) = MỘT TÒA 1 ──── n Loại căn hộ (thiet_ke)
-                                   └── nhiều phong cách, mỗi phong cách nhiều ảnh
+                                   └── n Phương án, mỗi phong cách một phương án
 ```
 
 **"Dự án" trên web là một tòa**, ví dụ "S1.03 Vinhomes Smart City", không phải cả dự án bất động sản. Vì vậy không có trường hay bộ lọc tòa riêng.
@@ -22,15 +22,25 @@ Dùng tiêu đề (tên tòa kèm tên khu) và ảnh đại diện. Thứ tự 
 |---|---|
 | Tiêu đề | "Căn 2PN 63 m²" |
 | Dự án | Bắt buộc |
-| Ảnh theo phong cách | Danh sách lặp: phong cách (term `phong_cach`) + nhiều ảnh |
-| Mặt bằng hiện trạng, Mặt bằng thiết kế | Hai ảnh |
+| Mặt bằng hiện trạng | Một ảnh, dùng chung cho mọi phong cách |
+| Phương án | Danh sách lặp, mỗi phong cách tối đa một dòng (bảng dưới) |
+
+**Phương án** = loại căn + phong cách. Mỗi phương án có dữ liệu riêng:
+
+| Trường | Ghi chú |
+|---|---|
+| Phong cách | Term `phong_cach`, bắt buộc |
+| Ảnh thiết kế | Nhiều ảnh |
+| Mặt bằng thiết kế | Một ảnh, so sánh với mặt bằng hiện trạng |
 | Ảnh 3D | Nhiều ảnh |
 | Ảnh 360° | Danh sách lặp: tên phòng + ảnh panorama toàn cảnh tỉ lệ 2:1 |
 | Video | Danh sách lặp: tên + link YouTube |
 | Dự toán phần thô | Số tiền (VNĐ) + nội dung mô tả |
 | Đồ gỗ | Số tiền (VNĐ) + nội dung mô tả |
 
-Trường nào trống thì nút tương ứng không hiện.
+Màn hình nhập: `prototype/quan-tri.html` (mỗi phong cách một tab).
+
+Phương án thiếu trường nào thì nút tương ứng không hiện ở phong cách đó.
 
 ## 2. Bố cục
 
@@ -51,19 +61,21 @@ Trường nào trống thì nút tương ứng không hiện.
 - Link chia sẻ được: `/?tim=smart&trang=2`.
 
 ### 2.3 Trang dự án
-Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên dự án, các nút. Cột phải: nội dung của nút đang chọn. 5 khối mỗi trang.
+Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên dự án, hàng nút **Phong cách**, hàng nút **Xem**. Cột phải: nội dung của phong cách và phần đang chọn. 5 khối mỗi trang.
+
+Mặc định phong cách Hiện đại, không có thì phong cách đầu tiên. Đổi phong cách thì giữ phần đang xem (để so sánh, vd. dự toán); phong cách mới không có phần đó thì về Ảnh.
 
 | Nút | Cột phải |
 |---|---|
-| Từng phong cách | Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to. Mặc định Hiện đại, không có thì phong cách đầu tiên |
+| Ảnh | Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to |
 | Mặt bằng | So sánh hai ảnh chồng nhau, kéo thanh ở giữa: bên trái hiện trạng, bên phải thiết kế. Khung ảnh rộng hết cột phải. Hai ảnh phải cùng khung và cùng tỉ lệ |
-| 3D | Như ảnh phong cách |
+| 3D | Như Ảnh |
 | 360° | Kéo để xoay, chọn theo phòng |
-| Video | Slider ảnh bìa như ảnh phong cách, bấm mở popup phát |
+| Video | Slider ảnh bìa như Ảnh, bấm mở popup phát |
 | Dự toán phần thô, Đồ gỗ | Số tiền và mô tả |
-| Đăng ký thi công | Popup đăng ký, kèm sẵn dự án và loại căn hộ |
+| Đăng ký thi công | Popup đăng ký, kèm sẵn dự án, loại căn hộ và phong cách |
 
-Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: các nút thành một hàng vuốt ngang, slider ảnh thấy khoảng 2 cột.
+Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: mỗi nhóm nút thành một hàng vuốt ngang, slider ảnh thấy khoảng 2 cột.
 
 ## 3. Đường dẫn cũ
 | Cũ | Chuyển hướng 301 về |

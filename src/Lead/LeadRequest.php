@@ -9,7 +9,7 @@ use Nha88\Support\Phone;
 use Nha88\Support\Request;
 
 /**
- * Dữ liệu một yêu cầu tư vấn đã làm sạch. Tên dự án / loại căn hộ server tự lấy theo ID, không tin chữ client gửi.
+ * Dữ liệu một yêu cầu tư vấn đã làm sạch. Tên dự án, loại căn hộ, phong cách server tự lấy theo ID, không tin chữ client gửi.
  */
 final class LeadRequest {
 
@@ -23,6 +23,7 @@ final class LeadRequest {
 		public readonly string $project_name,
 		public readonly int $design_id,
 		public readonly string $design_title,
+		public readonly string $style_name,
 		public readonly string $context,
 		public readonly string $note,
 		public readonly string $page_url,
@@ -65,6 +66,7 @@ final class LeadRequest {
 			project_name: $project?->name() ?? '',
 			design_id: $design?->id() ?? 0,
 			design_title: $design?->title() ?? '',
+			style_name: $design?->variant( absint( $raw( 'style_id' ) ) )?->name ?? '',
 			context: $is_booking ? 'Đặt lịch hẹn' : $text( 'context', 200 ),
 			note: mb_substr( sanitize_textarea_field( $raw( 'note' ) ), 0, 2000 ),
 			page_url: $page_url,
@@ -85,6 +87,7 @@ final class LeadRequest {
 			'project_name' => $this->project_name,
 			'design_id'    => $this->design_id,
 			'design_title' => $this->design_title,
+			'style_name'   => $this->style_name,
 			'context'      => $this->context,
 			'note'         => $this->note,
 			'page_url'     => $this->page_url,

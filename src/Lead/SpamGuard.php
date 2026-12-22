@@ -42,6 +42,6 @@ final class SpamGuard {
 	}
 
 	private static function dup_key( LeadRequest $lead ): string {
-		return 'nha88_lead_dup_' . md5( $lead->phone . '|' . $lead->project_id . '|' . $lead->design_id . '|' . $lead->context . '|' . $lead->note );
+		return 'nha88_lead_dup_' . md5( $lead->phone . '|' . $lead->project_id . '|' . $lead->design_id . '|' . $lead->style_name . '|' . $lead->context . '|' . $lead->note );
 	}
 }

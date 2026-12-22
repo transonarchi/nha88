@@ -22,8 +22,16 @@
 .nha88-repeater__tools { display: flex; gap: 10px; }
 .nha88-repeater__delete { color: #b32d2e !important; }
 .nha88-repeater__body { padding: 4px 14px 10px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
-.nha88-repeater__body .nha88-field--gallery, .nha88-repeater__body .nha88-field--textarea { grid-column: 1 / -1; }
+.nha88-repeater__body .nha88-field--gallery, .nha88-repeater__body .nha88-field--textarea:not(.is-half) { grid-column: 1 / -1; }
 .nha88-repeater__row.is-collapsed .nha88-repeater__body { display: none; }
+
+.nha88-repeater.is-tabs > .nha88-repeater__rows { display: block; }
+.nha88-repeater.is-tabs > .nha88-repeater__rows > .nha88-repeater__row { border-radius: 0; }
+.nha88-tabbar ~ .nha88-repeater__rows > .nha88-repeater__row:not(.is-active) { display: none; }
+.nha88-repeater.is-tabs > .nha88-repeater__rows > .nha88-repeater__row > .nha88-repeater__head { cursor: default; border-radius: 0; }
+.nha88-tabbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: -1px; }
+.nha88-tabbar [data-tab] { position: relative; min-height: 40px; padding: 0 16px; border: 1px solid #c3c4c7; background: #dcdcde; color: #50575e; font-weight: 600; cursor: pointer; }
+.nha88-tabbar [data-tab][aria-pressed=true] { border-bottom-color: #f6f7f7; background: #f6f7f7; color: #1d2327; }
 
 .nha88-settings .nha88-tab { display: none; background: #fff; border: 1px solid #c3c4c7; border-top: 0; padding: 12px 20px; max-width: 1000px; }
 .nha88-settings .nha88-tab.is-active { display: grid; }

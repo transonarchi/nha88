@@ -16,7 +16,23 @@ final class DemoData {
 
 	private const STYLE_FILES = [ 'hien-dai' => 'hd', 'tan-co-dien' => 'tcd', 'japandi' => 'jp' ];
 
-	private const RENDERS = [ 'hd-khach-1', 'tcd-khach-1', 'jp-khach-2', 'hd-ngu-2', 'tcd-ngu-1', 'jp-bep-1', 'hd-bep-2', 'tcd-bep-2', 'jp-ngu-1', 'tcd-khach-3', 'hd-khach-4', 'jp-ngu-3' ];
+	/** Ảnh 3D của mỗi phong cách. */
+	private const RENDERS = [ 'khach-4', 'bep-1', 'ngu-1', 'bep-3', 'ngu-3', 'khach-1' ];
+
+	/** Chênh lệch giá minh họa giữa các phong cách, phần trăm. */
+	private const PRICE = [ 'hien-dai' => 100, 'tan-co-dien' => 135, 'japandi' => 110 ];
+
+	private const ROUGH_TEXT = [
+		'hien-dai'    => "Cải tạo tường ngăn, trát và sơn bả toàn bộ\nTrần thạch cao phẳng, đèn âm trần\nSàn gỗ công nghiệp các phòng\nĐiện nước, ổ cắm theo bản vẽ thiết kế",
+		'tan-co-dien' => "Cải tạo tường ngăn, sơn bả, ốp phào chỉ tường\nTrần thạch cao giật cấp, phào trần\nSàn gỗ xương cá phòng khách\nĐiện nước, đèn chùm, ổ cắm theo bản vẽ",
+		'japandi'     => "Cải tạo tường ngăn, sơn hiệu ứng\nTrần thạch cao phẳng, nẹp gỗ\nSàn gỗ sáng màu các phòng\nĐiện nước, ổ cắm theo bản vẽ thiết kế",
+	];
+
+	private const WOOD_TEXT = [
+		'hien-dai'    => "Tủ bếp trên và dưới, đảo bếp\nKệ tivi, vách trang trí phòng khách\nGiường, tab đầu giường, tủ áo kịch trần\nTủ giày và tủ lavabo",
+		'tan-co-dien' => "Tủ bếp cánh soi huỳnh, đảo bếp\nKệ tivi, vách ốp phào\nGiường bọc nệm, tủ áo cánh soi\nTủ giày và tủ lavabo",
+		'japandi'     => "Tủ bếp vân gỗ sồi, đảo bếp\nKệ tivi thấp, vách nan gỗ\nGiường thấp, tủ áo cánh lùa\nTủ giày và tủ lavabo",
+	];
 
 	public const PANORAMAS = [ 'Phòng khách' => '360-khach', 'Phòng ngủ' => '360-ngu', 'Bếp' => '360-bep' ];
 
@@ -55,16 +71,20 @@ final class DemoData {
 		);
 	}
 
-	/** @return list<array<string, mixed>> */
+	/**
+	 * Mỗi loại căn: phong cách => các phần đã nhập (mb mặt bằng, 3d, 360, video, tho, go). Phần thiếu thì nút không hiện.
+	 *
+	 * @return list<array{name: string, before: string, variants: array<string, array<string, mixed>>}>
+	 */
 	public static function units(): array {
 		return [
-			self::unit( 'Căn 2PN 63 m²', [ 'hien-dai', 'tan-co-dien', 'japandi' ], '2pn', 12, 3, true, 85000000, 195000000 ),
-			self::unit( 'Căn 1PN 47 m²', [ 'hien-dai', 'japandi' ], '1pn', 6, 2, false, 58000000, 132000000 ),
-			self::unit( 'Căn 3PN 82 m²', [ 'tan-co-dien', 'hien-dai' ], '2pn', 12, 0, true, 120000000, 285000000 ),
-			self::unit( 'Căn studio 31 m²', [ 'japandi' ], '1pn', 0, 0, false, 0, 88000000 ),
-			self::unit( 'Căn 2PN 59 m²', [ 'hien-dai', 'japandi' ], '2pn', 12, 0, false, 79000000, 182000000 ),
-			self::unit( 'Căn 2PN góc 68 m²', [ 'hien-dai', 'tan-co-dien' ], '2pn', 0, 3, true, 92000000, 210000000 ),
-			self::unit( 'Căn 3PN góc 90 m²', [ 'tan-co-dien' ], '2pn', 12, 0, false, 135000000, 320000000 ),
+			self::unit( 'Căn 2PN 63 m²', '2pn', 85, 195, [ 'hien-dai' => 'mb 3d 360 video tho go', 'tan-co-dien' => 'mb 3d tho go', 'japandi' => 'mb 3d video tho go' ] ),
+			self::unit( 'Căn 1PN 47 m²', '1pn', 58, 132, [ 'hien-dai' => 'mb 3d 360 tho go', 'japandi' => 'mb tho go' ] ),
+			self::unit( 'Căn 3PN 82 m²', '2pn', 120, 285, [ 'tan-co-dien' => 'mb 3d video tho go', 'hien-dai' => 'mb 3d tho go' ] ),
+			self::unit( 'Căn studio 31 m²', '1pn', 40, 88, [ 'japandi' => 'mb go' ] ),
+			self::unit( 'Căn 2PN 59 m²', '2pn', 79, 182, [ 'hien-dai' => 'mb 3d tho go', 'japandi' => 'mb 3d tho go' ] ),
+			self::unit( 'Căn 2PN góc 68 m²', '2pn', 92, 210, [ 'hien-dai' => 'mb 360 video tho go', 'tan-co-dien' => 'mb tho go' ] ),
+			self::unit( 'Căn 3PN góc 90 m²', '2pn', 135, 320, [ 'tan-co-dien' => 'mb 3d tho go' ] ),
 		];
 	}
 
@@ -76,32 +96,55 @@ final class DemoData {
 			...[ array_map( static fn ( int $i ): string => 'toa-' . $i . '.jpg', range( 1, 10 ) ) ]
 		);
 
-		return array_merge( $files, [ 'hien-trang-1pn.png', 'hien-trang-2pn.png', 'mat-bang-1pn.png', 'mat-bang-2pn.png' ] );
-	}
+		foreach ( [ '1pn', '2pn' ] as $plan ) {
+			$files[] = 'hien-trang-' . $plan . '.png';
+			foreach ( array_keys( self::STYLES ) as $style ) {
+				$files[] = self::plan_image( $plan, $style );
+			}
+		}
 
-	/** @return list<string> */
-	private static function style_images( string $style ): array {
-		return array_map( static fn ( string $room ): string => self::STYLE_FILES[ $style ] . '-' . $room . '.jpg', self::ROOMS );
+		return $files;
 	}
 
 	/**
-	 * @param list<string> $styles
-	 * @return array<string, mixed>
+	 * @param list<string> $rooms
+	 * @return list<string>
 	 */
-	private static function unit( string $name, array $styles, string $plan, int $renders, int $panoramas, bool $video, int $rough, int $wood ): array {
-		return [
-			'name'       => $name,
-			'styles'     => array_combine( $styles, array_map( [ self::class, 'style_images' ], $styles ) ),
-			'before'     => 'hien-trang-' . $plan . '.png',
-			'after'      => 'mat-bang-' . $plan . '.png',
-			'renders'    => array_map( static fn ( string $file ): string => $file . '.jpg', array_slice( self::RENDERS, 0, $renders ) ),
-			'panoramas'  => array_map( static fn ( string $file ): string => $file . '.jpg', array_slice( self::PANORAMAS, 0, $panoramas, true ) ),
-			// Video thử của YouTube, chỉ để xem cách phát.
-			'videos'     => $video ? [ 'Video mẫu' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE' ] : [],
-			'rough'      => $rough,
-			'rough_text' => $rough ? "Cải tạo tường ngăn, trát và sơn bả toàn bộ\nTrần thạch cao giật cấp, đèn hắt\nSàn gỗ công nghiệp các phòng\nĐiện nước, ổ cắm theo bản vẽ thiết kế" : '',
-			'wood'       => $wood,
-			'wood_text'  => "Tủ bếp trên và dưới, đảo bếp\nKệ tivi, vách trang trí phòng khách\nGiường, tab đầu giường, tủ áo kịch trần\nTủ giày và tủ lavabo",
-		];
+	private static function style_images( string $style, array $rooms = self::ROOMS ): array {
+		return array_map( static fn ( string $room ): string => self::STYLE_FILES[ $style ] . '-' . $room . '.jpg', $rooms );
+	}
+
+	private static function plan_image( string $plan, string $style ): string {
+		return 'mat-bang-' . $plan . ( 'hien-dai' === $style ? '' : '-' . self::STYLE_FILES[ $style ] ) . '.png';
+	}
+
+	/**
+	 * @param int                   $rough  Giá phần thô của phong cách Hiện đại, triệu đồng.
+	 * @param int                   $wood   Giá đồ gỗ của phong cách Hiện đại, triệu đồng.
+	 * @param array<string, string> $styles
+	 * @return array{name: string, before: string, variants: array<string, array<string, mixed>>}
+	 */
+	private static function unit( string $name, string $plan, int $rough, int $wood, array $styles ): array {
+		$variants = [];
+
+		foreach ( $styles as $style => $parts ) {
+			$has   = array_flip( explode( ' ', $parts ) );
+			$price = static fn ( int $millions ): int => (int) round( $millions * self::PRICE[ $style ] / 100 ) * 1000000;
+
+			$variants[ $style ] = [
+				'images'     => self::style_images( $style ),
+				'plan'       => isset( $has['mb'] ) ? self::plan_image( $plan, $style ) : '',
+				'renders'    => isset( $has['3d'] ) ? self::style_images( $style, self::RENDERS ) : [],
+				'panoramas'  => isset( $has['360'] ) ? array_map( static fn ( string $file ): string => $file . '.jpg', self::PANORAMAS ) : [],
+				// Video thử của YouTube, chỉ để xem cách phát.
+				'videos'     => isset( $has['video'] ) ? [ 'Video mẫu' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE' ] : [],
+				'rough'      => isset( $has['tho'] ) ? $price( $rough ) : 0,
+				'rough_text' => isset( $has['tho'] ) ? self::ROUGH_TEXT[ $style ] : '',
+				'wood'       => isset( $has['go'] ) ? $price( $wood ) : 0,
+				'wood_text'  => isset( $has['go'] ) ? self::WOOD_TEXT[ $style ] : '',
+			];
+		}
+
+		return [ 'name' => $name, 'before' => 'hien-trang-' . $plan . '.png', 'variants' => $variants ];
 	}
 }

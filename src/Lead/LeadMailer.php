@@ -17,6 +17,7 @@ final class LeadMailer {
 				'Điện thoại' => $lead->phone,
 				'Dự án'      => $lead->project_name,
 				'Loại căn'   => $lead->design_title,
+				'Phong cách' => $lead->style_name,
 				'Quan tâm'   => $lead->context,
 				'Nội dung'   => $lead->note,
 				'Trang gửi'  => $lead->page_url,

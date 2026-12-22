@@ -3,7 +3,7 @@
  * Tương ứng WordPress:
  *   SITE.projects -> post type du_an     (mỗi "dự án" trên web là MỘT TÒA)
  *   SITE.units    -> post type thiet_ke  (mỗi bài là một loại căn hộ của một dự án)
- *   unit.styles   -> danh sách lặp: phong cách (term phong_cach) + nhiều ảnh
+ *   unit.options -> danh sách lặp "phương án": phong cách (term phong_cach) + mọi dữ liệu của phong cách đó
  * Trường nào trống thì nút tương ứng không hiện.
  */
 (function () {
@@ -22,32 +22,57 @@
     img: img('toa-' + ((i % 10) + 1)),
   }));
 
-  const hienDai = { name: 'Hiện đại', images: HD };
-  const tanCoDien = { name: 'Tân cổ điển', images: TCD };
-  const japandi = { name: 'Japandi', images: JP };
-  const plan = (n) => ({ before: `assets/img/hien-trang-${n}.svg`, after: `assets/img/mat-bang-${n}.svg`, size: n === '1pn' ? [1300, 950] : [1280, 840] });
-  const render3d = [HD[0], TCD[0], JP[1], HD[3], TCD[2], JP[4], HD[5], TCD[5], JP[2], TCD[6], HD[7], JP[8]];
-  const pano = [
-    { name: 'Phòng khách', img: img('360-khach') },
-    { name: 'Phòng ngủ', img: img('360-ngu') },
-    { name: 'Bếp', img: img('360-bep') },
-  ];
-  const videos = [
-    { name: 'Tham quan căn hộ', cover: HD[1] },
-    { name: 'Phòng ngủ sau hoàn thiện', cover: HD[3] },
-    { name: 'Bếp và đảo bếp', cover: HD[5] },
-  ];
-  const tho = (price) => ({ price, items: ['Cải tạo tường ngăn, trát và sơn bả toàn bộ', 'Trần thạch cao giật cấp, đèn hắt', 'Sàn gỗ công nghiệp các phòng', 'Điện nước, ổ cắm theo bản vẽ thiết kế'] });
-  const go = (price) => ({ price, items: ['Tủ bếp trên và dưới, đảo bếp', 'Kệ tivi, vách trang trí phòng khách', 'Giường, tab đầu giường, tủ áo kịch trần', 'Tủ giày và tủ lavabo'] });
+  /*
+   * PHƯƠNG ÁN = một loại căn + một phong cách. Mỗi phương án có dữ liệu riêng.
+   * Chỉ mặt bằng hiện trạng nhập một lần ở loại căn, vì căn hộ thô giống nhau ở mọi phong cách.
+   */
+  const NAMES = { hd: 'Hiện đại', tcd: 'Tân cổ điển', jp: 'Japandi' };
+  const IMAGES = { hd: HD, tcd: TCD, jp: JP };
+  const PRICE = { hd: 1, tcd: 1.35, jp: 1.1 }; // chênh lệch giá minh họa giữa các phong cách
+  const THO = {
+    hd: ['Cải tạo tường ngăn, trát và sơn bả toàn bộ', 'Trần thạch cao phẳng, đèn âm trần', 'Sàn gỗ công nghiệp các phòng', 'Điện nước, ổ cắm theo bản vẽ thiết kế'],
+    tcd: ['Cải tạo tường ngăn, sơn bả, ốp phào chỉ tường', 'Trần thạch cao giật cấp, phào trần', 'Sàn gỗ xương cá phòng khách', 'Điện nước, đèn chùm, ổ cắm theo bản vẽ'],
+    jp: ['Cải tạo tường ngăn, sơn hiệu ứng', 'Trần thạch cao phẳng, nẹp gỗ', 'Sàn gỗ sáng màu các phòng', 'Điện nước, ổ cắm theo bản vẽ thiết kế'],
+  };
+  const GO = {
+    hd: ['Tủ bếp trên và dưới, đảo bếp', 'Kệ tivi, vách trang trí phòng khách', 'Giường, tab đầu giường, tủ áo kịch trần', 'Tủ giày và tủ lavabo'],
+    tcd: ['Tủ bếp cánh soi huỳnh, đảo bếp', 'Kệ tivi, vách ốp phào', 'Giường bọc nệm, tủ áo cánh soi', 'Tủ giày và tủ lavabo'],
+    jp: ['Tủ bếp vân gỗ sồi, đảo bếp', 'Kệ tivi thấp, vách nan gỗ', 'Giường thấp, tủ áo cánh lùa', 'Tủ giày và tủ lavabo'],
+  };
+  const PANO = [{ name: 'Phòng khách', img: img('360-khach') }, { name: 'Phòng ngủ', img: img('360-ngu') }, { name: 'Bếp', img: img('360-bep') }];
+  const round = (n) => Math.round(n / 1e6) * 1e6;
+
+  /* has: phần đã nhập của phương án, vd. 'mb 3d 360 video tho go'. Phần thiếu thì nút không hiện. */
+  function option(key, plan, has, tho, go) {
+    const on = (k) => has.split(' ').includes(k);
+    const im = IMAGES[key];
+    return {
+      name: NAMES[key],
+      images: im,
+      plan: on('mb') ? `assets/img/mat-bang-${plan}${key === 'hd' ? '' : '-' + key}.svg` : null,
+      render3d: on('3d') ? [im[7], im[4], im[2], im[9], im[8], im[0]] : null,
+      pano: on('360') ? PANO : null,
+      videos: on('video') ? [{ name: `Tham quan căn ${NAMES[key]}`, cover: im[1] }, { name: 'Phòng ngủ sau hoàn thiện', cover: im[3] }] : null,
+      tho: on('tho') ? { price: round(tho * PRICE[key]), items: THO[key] } : null,
+      go: on('go') ? { price: round(go * PRICE[key]), items: GO[key] } : null,
+    };
+  }
+  const SIZE = { '1pn': [1300, 950], '2pn': [1280, 840] };
+  const unit = (name, plan, tho, go, options) => ({
+    name,
+    current: `assets/img/hien-trang-${plan}.svg`,
+    planSize: SIZE[plan],
+    options: Object.entries(options).map(([key, has]) => option(key, plan, has, tho, go)),
+  });
 
   const units = [
-    { name: 'Căn 2PN 63 m²', styles: [hienDai, tanCoDien, japandi], plan: plan('2pn'), render3d, pano, videos, tho: tho(85000000), go: go(195000000) },
-    { name: 'Căn 1PN 47 m²', styles: [hienDai, japandi], plan: plan('1pn'), render3d: render3d.slice(0, 6), pano: pano.slice(0, 2), tho: tho(58000000), go: go(132000000) },
-    { name: 'Căn 3PN 82 m²', styles: [tanCoDien, hienDai], plan: plan('2pn'), render3d, videos: videos.slice(0, 2), tho: tho(120000000), go: go(285000000) },
-    { name: 'Căn studio 31 m²', styles: [japandi], plan: plan('1pn'), go: go(88000000) },
-    { name: 'Căn 2PN 59 m²', styles: [hienDai, japandi], plan: plan('2pn'), render3d, tho: tho(79000000), go: go(182000000) },
-    { name: 'Căn 2PN góc 68 m²', styles: [hienDai, tanCoDien], plan: plan('2pn'), pano, videos, tho: tho(92000000), go: go(210000000) },
-    { name: 'Căn 3PN góc 90 m²', styles: [tanCoDien], plan: plan('2pn'), render3d, tho: tho(135000000), go: go(320000000) },
+    unit('Căn 2PN 63 m²', '2pn', 85e6, 195e6, { hd: 'mb 3d 360 video tho go', tcd: 'mb 3d tho go', jp: 'mb 3d video tho go' }),
+    unit('Căn 1PN 47 m²', '1pn', 58e6, 132e6, { hd: 'mb 3d 360 tho go', jp: 'mb tho go' }),
+    unit('Căn 3PN 82 m²', '2pn', 120e6, 285e6, { tcd: 'mb 3d video tho go', hd: 'mb 3d tho go' }),
+    unit('Căn studio 31 m²', '1pn', 40e6, 88e6, { jp: 'mb go' }),
+    unit('Căn 2PN 59 m²', '2pn', 79e6, 182e6, { hd: 'mb 3d tho go', jp: 'mb 3d tho go' }),
+    unit('Căn 2PN góc 68 m²', '2pn', 92e6, 21e7, { hd: 'mb 360 video tho go', tcd: 'mb tho go' }),
+    unit('Căn 3PN góc 90 m²', '2pn', 135e6, 32e7, { tcd: 'mb 3d tho go' }),
   ];
 
   window.SITE = {
