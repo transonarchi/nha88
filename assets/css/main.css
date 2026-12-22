@@ -83,7 +83,10 @@ h1, h2, h3, p { margin: 0; }
 .error { color: #ff9c8a; font-size: 14px; }
 .error:not(:empty) { margin-top: 6px; }
 .done { padding: 24px 40px 8px 0; }
-.popup .btn:disabled { opacity: .6; cursor: wait; }
+.popup .btn:disabled { opacity: .75; cursor: wait; }
+.is-sending::before { content: ""; width: 18px; height: 18px; margin-right: 10px; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+.sending:not(:empty) { margin-top: 10px; color: var(--muted); font-size: 14px; text-align: center; }
+@keyframes spin { to { transform: rotate(1turn); } }
 .input[aria-invalid="true"] { border-color: #ff9c8a; }
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
