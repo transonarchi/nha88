@@ -30,7 +30,7 @@ final class LeadController implements Service {
 
 	public function create( \WP_REST_Request $request ): \WP_REST_Response {
 		// Bot dính honeypot: trả "thành công" giả để bot không thử cách khác.
-		if ( SpamGuard::is_bot( (string) $request->get_param( 'website' ) ) ) {
+		if ( SpamGuard::is_bot( $request->get_param( 'website' ) ) ) {
 			return $this->ok();
 		}
 
@@ -50,13 +50,19 @@ final class LeadController implements Service {
 			return $this->ok();
 		}
 
-		$id = LeadRepository::insert( $lead );
+		$id   = LeadRepository::insert( $lead );
+		$sent = LeadMailer::send( $id, $lead );
+
+		// Không lưu được và cũng không gửi được mail: phải báo lỗi, nếu không sẽ mất khách mà không ai biết.
+		if ( ! $id && ! $sent ) {
+			return $this->error( 'Hệ thống đang bận, anh/chị vui lòng gọi hotline giúp em.', 500 );
+		}
 
 		SpamGuard::hit( $ip );
 		SpamGuard::remember( $lead );
 
 		if ( $id ) {
-			LeadRepository::set_mail_status( $id, LeadMailer::send( $id, $lead ) ? LeadRepository::MAIL_SENT : LeadRepository::MAIL_FAILED );
+			LeadRepository::set_mail_status( $id, $sent ? LeadRepository::MAIL_SENT : LeadRepository::MAIL_FAILED );
 
 			/**
 			 * Có yêu cầu tư vấn hợp lệ mới. Chỗ nối Zalo/Telegram/CRM sau này.

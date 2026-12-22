@@ -18,7 +18,7 @@ final class Request {
 	}
 
 	public static function user_agent(): string {
-		return isset( $_SERVER['HTTP_USER_AGENT'] ) ? substr( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) ), 0, 500 ) : '';
+		return isset( $_SERVER['HTTP_USER_AGENT'] ) ? mb_substr( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) ), 0, 500 ) : '';
 	}
 
 	/** Nguồn truy cập đọc từ UTM trong link trang, hoặc từ referrer. */
@@ -26,8 +26,10 @@ final class Request {
 		$query = [];
 		wp_parse_str( (string) wp_parse_url( $page_url, PHP_URL_QUERY ), $query );
 
+		$query = array_filter( $query, 'is_string' );
+
 		if ( ! empty( $query['utm_source'] ) ) {
-			return substr( sanitize_text_field( (string) $query['utm_source'] ) . ( empty( $query['utm_medium'] ) ? '' : ' / ' . sanitize_text_field( (string) $query['utm_medium'] ) ), 0, 100 );
+			return mb_substr( sanitize_text_field( $query['utm_source'] ) . ( empty( $query['utm_medium'] ) ? '' : ' / ' . sanitize_text_field( $query['utm_medium'] ) ), 0, 100 );
 		}
 
 		if ( ! empty( $query['gclid'] ) ) {
@@ -50,6 +52,6 @@ final class Request {
 			}
 		}
 
-		return $host;
+		return mb_substr( $host, 0, 100 );
 	}
 }

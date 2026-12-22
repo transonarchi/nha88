@@ -244,7 +244,7 @@ form.sent .form-success { display: block; }
 .content-block { margin-top: 48px; }
 .content-block h2 { font-size: 26px; }
 .plan-box { background: #f4f1ec; border-radius: 10px; padding: 20px; border: 1px solid var(--line); }
-.plan-box img { margin: 0 auto; max-height: 560px; width: auto; }
+.plan-box img { margin: 0 auto; max-height: 560px; width: auto; height: auto; }
 .plan-box .plan-caption { color: #6b655d; }
 .plan-caption { font-size: 13px; color: var(--muted); text-align: center; margin-top: 8px; }
 .features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; list-style: none; padding: 0; }

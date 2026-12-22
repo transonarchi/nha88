@@ -32,7 +32,14 @@ final class LeadRequest {
 
 	/** Trả null nếu số điện thoại không hợp lệ. */
 	public static function from_rest( \WP_REST_Request $request ): ?self {
-		$text = static fn ( string $key, int $max = 200 ): string => mb_substr( sanitize_text_field( (string) $request->get_param( $key ) ), 0, $max );
+		$raw  = static function ( string $key ) use ( $request ): string {
+			$value = $request->get_param( $key );
+
+			return is_scalar( $value ) ? (string) $value : '';
+		};
+		$text = static fn ( string $key, int $max = 200 ): string => mb_substr( sanitize_text_field( $raw( $key ) ), 0, $max );
+		// Không dùng sanitize_text_field cho URL: hàm này xoá các đoạn %XX (dấu cách, tiếng Việt trong ?toa=, utm).
+		$url  = static fn ( string $key ): string => esc_url_raw( mb_substr( trim( $raw( $key ) ), 0, 1000 ), [ 'http', 'https' ] );
 
 		$phone = Phone::normalize( $text( 'phone', 30 ) );
 
@@ -42,14 +49,14 @@ final class LeadRequest {
 
 		$project_raw = $text( 'project_id', 20 );
 		$project     = ctype_digit( $project_raw ) ? Project::from( (int) $project_raw ) : null;
-		$design      = Design::from( absint( $request->get_param( 'design_id' ) ) );
+		$design      = Design::from( absint( $raw( 'design_id' ) ) );
 
 		if ( ! $project && $design ) {
 			$project = $design->project();
 		}
 
-		$page_url = esc_url_raw( $text( 'page_url', 500 ) );
-		$referrer = esc_url_raw( $text( 'referrer', 500 ) );
+		$page_url = $url( 'page_url' );
+		$referrer = $url( 'referrer' );
 
 		return new self(
 			name: $text( 'name', 100 ),

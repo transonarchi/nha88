@@ -67,7 +67,7 @@ final class TermFields extends AdminService {
 			if ( $field->is_empty( $value ) ) {
 				delete_term_meta( $term_id, $field->key );
 			} else {
-				update_term_meta( $term_id, $field->key, $value );
+				update_term_meta( $term_id, $field->key, wp_slash( $value ) );
 			}
 		}
 	}
