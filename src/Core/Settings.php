@@ -29,6 +29,18 @@ final class Settings {
 			// Form & chống spam
 			'lead_emails'  => '',
 			'form_success' => 'Đã nhận yêu cầu. Chúng tôi sẽ liên hệ lại sớm nhất!',
+			// Nút hỗ trợ góc màn hình và popup đặt lịch hẹn
+			'support_label'         => 'Hỗ trợ',
+			'support_zalo_label'    => 'Chat Zalo',
+			'support_zalo'          => '',
+			'support_call_label'    => 'Gọi điện',
+			'support_phone'         => '',
+			'support_booking_label' => 'Đặt lịch hẹn',
+			'booking_title'         => 'Đặt lịch hẹn',
+			'booking_text'          => 'Để lại số điện thoại, chúng tôi sẽ gọi lại để hẹn thời gian phù hợp với anh/chị.',
+			'booking_phone_label'   => 'Số điện thoại',
+			'booking_submit'        => 'Gửi',
+			'booking_success'       => 'Đã nhận lịch hẹn. Chúng tôi sẽ gọi lại cho anh/chị sớm nhất!',
 			// Mã chèn
 			'head_code'    => '',
 			'footer_code'  => '',
@@ -78,14 +90,21 @@ final class Settings {
 		self::$cache = null;
 	}
 
-	public static function phone_href(): string {
-		return 'tel:' . preg_replace( '/[^0-9+]/', '', self::text( 'hotline' ) );
+	/** Link gọi điện; không truyền số thì dùng số điện thoại chung. */
+	public static function phone_href( string $phone = '' ): string {
+		return 'tel:' . preg_replace( '/[^0-9+]/', '', $phone ?: self::text( 'hotline' ) );
 	}
 
-	public static function zalo_url(): string {
-		$zalo = preg_replace( '/\D/', '', self::text( 'zalo' ) ?: self::text( 'hotline' ) );
+	/** Link chat Zalo; không truyền số thì dùng số Zalo chung, rồi tới số điện thoại. */
+	public static function zalo_url( string $phone = '' ): string {
+		$zalo = preg_replace( '/\D/', '', $phone ?: self::text( 'zalo' ) ?: self::text( 'hotline' ) );
 
 		return '' !== $zalo ? 'https://zalo.me/' . $zalo : '';
+	}
+
+	/** Có nút Đặt lịch hẹn (nhãn không để trống) thì mọi trang đều cần popup và form.js. */
+	public static function has_booking(): bool {
+		return '' !== self::text( 'support_booking_label' );
 	}
 
 	/** Email nhận yêu cầu tư vấn; trống thì dùng email quản trị. @return list<string> */

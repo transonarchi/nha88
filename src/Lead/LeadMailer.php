@@ -9,7 +9,7 @@ use Nha88\Core\Settings;
 final class LeadMailer {
 
 	public static function send( int $lead_id, LeadRequest $lead ): bool {
-		$subject = sprintf( '[%s] Đăng ký thi công: %s%s', Settings::text( 'brand_name' ) ?: get_bloginfo( 'name' ), $lead->phone, '' !== $lead->project_name ? ' – ' . $lead->project_name : '' );
+		$subject = sprintf( '[%s] %s: %s%s', Settings::text( 'brand_name' ) ?: get_bloginfo( 'name' ), $lead->is_booking ? 'Đặt lịch hẹn' : 'Đăng ký thi công', $lead->phone, '' !== $lead->project_name ? ' – ' . $lead->project_name : '' );
 
 		$lines = array_filter(
 			[
