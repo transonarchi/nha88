@@ -7,7 +7,7 @@ namespace Nha88\Admin\Field;
  * Một ô nhập trong meta box / trang cài đặt. Mỗi loại tự biết cách in (render) và làm sạch (sanitize).
  *
  * Tham số chung ($args): desc (chú thích), placeholder, default, required (chỉ để hiện dấu *),
- * sanitize (callable thay cho làm sạch mặc định), wide (chiếm cả hàng).
+ * sanitize (callable thay cho làm sạch mặc định), wide (chiếm cả hàng), half (ô nhiều dòng chỉ chiếm nửa hàng).
  */
 abstract class Field {
 
@@ -33,6 +33,11 @@ abstract class Field {
 		return $this->args['default'] ?? '';
 	}
 
+	/** Chữ đại diện cho giá trị, dùng làm tiêu đề dòng trong danh sách lặp. */
+	public function label_of( mixed $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
 	/** Giá trị coi là rỗng: không lưu meta. */
 	public function is_empty( mixed $value ): bool {
 		return '' === $value || null === $value || [] === $value;
@@ -41,7 +46,7 @@ abstract class Field {
 	/** In cả hàng: nhãn + ô nhập + chú thích. */
 	public function row( string $name, mixed $value ): void {
 		$id = 'nha88-' . sanitize_html_class( str_replace( [ '[', ']' ], '-', $name ) );
-		printf( '<div class="nha88-field nha88-field--%s%s">', esc_attr( $this->type() ), empty( $this->args['wide'] ) ? '' : ' is-wide' );
+		printf( '<div class="nha88-field nha88-field--%s%s">', esc_attr( $this->type() ), ( empty( $this->args['wide'] ) ? '' : ' is-wide' ) . ( empty( $this->args['half'] ) ? '' : ' is-half' ) );
 		printf( '<label class="nha88-field__label" for="%s">%s%s</label>', esc_attr( $id ), esc_html( $this->label ), empty( $this->args['required'] ) ? '' : ' <span class="required">*</span>' );
 		echo '<div class="nha88-field__input">';
 		$this->input( $name, $value, $id );

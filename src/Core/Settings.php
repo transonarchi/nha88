@@ -18,36 +18,20 @@ final class Settings {
 	public static function defaults(): array {
 		return [
 			// Thông tin chung
-			'brand_name'      => 'HOME VIỆT',
-			'brand_tagline'   => 'Nội thất chung cư',
-			'logo'            => 0,
-			'hotline'         => '',
-			'zalo'            => '',
-			'email'           => '',
-			'address'         => '',
-			'facebook'        => '',
-			'youtube'         => '',
-			'footer_about'    => 'Thiết kế và thi công nội thất trọn gói cho căn hộ chung cư. Có sẵn phương án theo đúng mặt bằng từng tòa.',
-			// Trang chủ
-			'hero_image'      => 0,
-			'hero_eyebrow'    => 'Thiết kế & thi công nội thất chung cư',
-			'hero_title'      => 'Nội thất vừa khít mặt bằng căn hộ của bạn',
-			'hero_lead'       => 'Chọn dự án và tòa đang ở, xem ngay các phương án thiết kế làm sẵn cho đúng căn đó.',
-			'stats'           => [],
-			'steps'           => [],
-			'testimonials'    => [],
-			'cta_title'       => 'Nhận phương án & báo giá cho căn hộ của bạn',
-			'cta_text'        => 'Gửi tên dự án và mã căn, kiến trúc sư sẽ gửi phương án phù hợp kèm dự toán chi phí.',
-			'cta_points'      => "Có sẵn thiết kế theo mặt bằng từng tòa\nBáo giá chi tiết từng hạng mục, không phát sinh\nXưởng sản xuất riêng, bảo hành 24 tháng",
-			// Báo giá
-			'packages'        => [],
-			'quote_note'      => 'Đơn giá tham khảo, chưa gồm thiết bị điện tử và đồ trang trí rời.',
+			'company_name' => 'NỘI THẤT HOME VIỆT',
+			'company_info' => 'Thiết kế và thi công nội thất chung cư',
+			'brand_name'   => 'HOME VIỆT',
+			'logo'         => 0,
+			'hotline'      => '',
+			'zalo'         => '',
+			'email'        => '',
+			'map_embed'    => '',
 			// Form & chống spam
-			'lead_emails'     => '',
-			'form_success'    => 'Đã nhận yêu cầu. Chúng tôi sẽ liên hệ lại sớm nhất!',
+			'lead_emails'  => '',
+			'form_success' => 'Đã nhận yêu cầu. Chúng tôi sẽ liên hệ lại sớm nhất!',
 			// Mã chèn
-			'head_code'       => '',
-			'footer_code'     => '',
+			'head_code'    => '',
+			'footer_code'  => '',
 		];
 	}
 

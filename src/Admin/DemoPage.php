@@ -39,7 +39,7 @@ final class DemoPage extends AdminService {
 
 			<div class="card" style="max-width:720px">
 				<h2>Nhập dữ liệu giống bản dựng tĩnh</h2>
-				<p>Tạo 4 dự án, 18 thiết kế có ảnh theo phòng, 7 phong cách, các gói báo giá, ý kiến khách hàng, trang chủ, trang Báo giá và menu chính. Ảnh mẫu (Unsplash) được tải vào Thư viện Media, mất khoảng 1–3 phút.</p>
+				<p>Tạo 16 dự án, mỗi dự án 3 đến 7 loại căn hộ đủ ảnh phong cách, mặt bằng, 3D, 360°, video, dự toán. 47 ảnh mẫu được chép vào Thư viện Media, mất khoảng 1–3 phút.</p>
 				<p>Cài đặt anh đã nhập sẽ <b>không bị ghi đè</b>; chỉ điền những ô còn trống. Nhập lại nhiều lần không tạo trùng.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<?php wp_nonce_field( 'nha88_demo_import' ); ?>
@@ -51,7 +51,7 @@ final class DemoPage extends AdminService {
 
 			<div class="card" style="max-width:720px">
 				<h2>Xoá dữ liệu mẫu</h2>
-				<p>Xoá mọi bài, ảnh, phong cách và menu do dữ liệu mẫu tạo ra. Dữ liệu anh tự nhập <b>không bị xoá</b>.</p>
+				<p>Xoá mọi bài, ảnh và phong cách do dữ liệu mẫu tạo ra. Dữ liệu anh tự nhập <b>không bị xoá</b>.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Xoá toàn bộ dữ liệu mẫu?');">
 					<?php wp_nonce_field( 'nha88_demo_remove' ); ?>
 					<input type="hidden" name="action" value="nha88_demo_remove">

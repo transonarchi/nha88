@@ -1,0 +1,69 @@
+/* Trang dự án: mỗi loại căn hộ một khối, cột trái nút, cột phải nội dung */
+.units-page { padding-block: 0 72px; }
+.unit { display: grid; grid-template-columns: 300px 1fr; gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--line); }
+.side h2 { font: 500 30px/1.25 var(--font-display); }
+.of { margin-top: 4px; color: var(--accent-text); }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.side .btn { width: 100%; }
+.view { aspect-ratio: 900 / 470; }
+/* Slider ảnh cuộn ngang 2 dòng, 3 cột trong khung nhìn */
+.slider { position: relative; }
+.track { --gap: 14px; display: grid; grid-auto-flow: column; grid-template-rows: auto auto; grid-auto-columns: calc((100% - 2 * var(--gap)) / 3); gap: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #5a544c transparent; padding-bottom: 12px; }
+.track.one-row { grid-template-rows: auto; }
+.track > a { position: relative; display: block; border-radius: var(--radius); overflow: hidden; background: var(--surface); cursor: zoom-in; scroll-snap-align: start; }
+.track [data-video] { cursor: pointer; }
+.track:focus-visible, .track > a:focus-visible { outline-offset: -3px; }
+.track img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform .4s; }
+.track > a:hover img { transform: scale(1.04); }
+.track [data-video] img { scale: 1.34; } /* ảnh bìa YouTube 4:3 có viền đen trên dưới */
+.arrow { position: absolute; top: calc(50% - 30px); width: 48px; height: 48px; padding: 0 0 4px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .75); color: #fff; font-size: 30px; line-height: 1; }
+.arrow:hover { background: var(--accent); color: var(--on-accent); }
+.prev { left: 12px; }
+.next { right: 12px; }
+.play { position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%; background: rgba(0, 0, 0, .7); }
+.play::after { content: ""; position: absolute; left: 22px; top: 17px; border: solid transparent; border-width: 11px 0 11px 17px; border-left-color: #fff; }
+.cap { position: absolute; inset: auto 0 0; padding: 26px 12px 10px; background: linear-gradient(transparent, rgba(0, 0, 0, .85)); color: #fff; font-size: 14px; text-align: left; }
+/* So sánh mặt bằng: ảnh hiện trạng cắt theo vị trí thanh kéo --x */
+.compare { --x: 50%; position: relative; width: 100%; max-width: calc(400px * var(--ratio)); aspect-ratio: var(--ratio); margin: 0 auto; border-radius: var(--radius); overflow: hidden; background: #fff; }
+.compare[data-compare] { cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.compare .before { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.tag { position: absolute; left: 10px; top: 10px; padding: 3px 12px; border-radius: 20px; background: rgba(0, 0, 0, .78); color: #fff; font-size: 13px; font-weight: 600; }
+.tag.right { left: auto; right: 10px; }
+.handle { position: absolute; inset: 0 auto 0 var(--x); width: 3px; margin-left: -1.5px; background: var(--accent); }
+.handle::after { content: "‹ ›"; position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 46px; height: 46px; padding-bottom: 3px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 22px; font-weight: 600; transform: translate(-50%, -50%); box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+.compare input:focus-visible ~ .handle::after { outline: 3px solid var(--dark); }
+.compare-foot { margin-top: 12px; text-align: center; }
+.view .pano { width: 100%; height: auto; aspect-ratio: 900 / 400; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.rooms { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.estimate { padding: 32px; border-radius: var(--radius); background: var(--surface); }
+.estimate h3 { font-size: 18px; font-weight: 600; }
+.price { margin: 6px 0 18px; font: 500 clamp(30px, 4vw, 44px)/1.2 var(--font-display); color: var(--accent-text); }
+.estimate ul { margin: 0; padding-left: 20px; }
+.estimate li { margin-bottom: 8px; }
+
+
+/* Popup video */
+.popup-video { width: min(960px, calc(100vw - 32px)); padding: 0; overflow: hidden; }
+.player { aspect-ratio: 16 / 9; }
+.player iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.pswp { --pswp-bg: #0a0908; --pswp-placeholder-bg: #1a1a1a; }
+
+@media (max-width: 1000px) {
+  .unit { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0; }
+  .pills { flex-wrap: nowrap; overflow-x: auto; margin: 16px -20px; padding: 2px 20px; scrollbar-width: none; }
+  .pills .pill { flex: none; }
+  .side .btn { width: auto; }
+}
+@media (max-width: 640px) {
+  .side h2 { font-size: 26px; }
+  .pills { margin-inline: -16px; padding-inline: 16px; }
+  .side .btn { width: 100%; }
+  .view { aspect-ratio: auto; min-height: calc((100vw - 32px) * .74); }
+  .track { --gap: 8px; grid-auto-columns: 46%; }
+  .arrow { display: none; }
+  .view .pano { aspect-ratio: 1; }
+  .estimate { padding: 22px; }
+}

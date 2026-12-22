@@ -53,7 +53,7 @@ final class LeadsPage extends AdminService {
 
 		$out = fopen( 'php://output', 'w' );
 		fwrite( $out, "\xEF\xBB\xBF" ); // BOM để Excel đọc đúng tiếng Việt
-		fputcsv( $out, [ 'ID', 'Thời gian', 'Họ tên', 'SĐT', 'Dự án', 'Tòa/căn', 'Thiết kế', 'Quan tâm', 'Dự toán', 'Nguồn', 'Trang gửi', 'Mail' ], escape: '' ); // PHP 8.4+ bắt buộc truyền escape.
+		fputcsv( $out, [ 'ID', 'Thời gian', 'Họ tên', 'SĐT', 'Dự án', 'Tòa/căn', 'Loại căn hộ', 'Quan tâm', 'Nội dung', 'Dự toán', 'Nguồn', 'Trang gửi', 'Mail' ], escape: '' ); // PHP 8.4+ bắt buộc truyền escape.
 
 		foreach ( LeadRepository::all_for_export() as $row ) {
 			fputcsv(
@@ -69,6 +69,7 @@ final class LeadsPage extends AdminService {
 						$row['unit'],
 						$row['design_title'],
 						$row['context'],
+						$row['note'],
 						$row['estimate'],
 						$row['source'],
 						$row['page_url'],

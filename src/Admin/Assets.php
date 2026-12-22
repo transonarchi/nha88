@@ -5,8 +5,6 @@ namespace Nha88\Admin;
 
 use Nha88\Content\PostType\Design;
 use Nha88\Content\PostType\Project;
-use Nha88\Content\Taxonomy\Style;
-use Nha88\Content\Taxonomy\UnitType;
 use Nha88\Core\Assets as FrontAssets;
 
 /** CSS/JS cho các ô nhập trong admin (chọn ảnh, danh sách lặp, tab cài đặt). */
@@ -23,8 +21,7 @@ final class Assets extends AdminService {
 			return;
 		}
 
-		$needed = in_array( $screen->post_type, [ Project::TYPE, Design::TYPE ], true ) && 'post' === $screen->base
-			|| in_array( $screen->taxonomy, [ Style::TAXONOMY, UnitType::TAXONOMY ], true )
+		$needed = in_array( $screen->post_type, [ Project::TYPE, Design::TYPE ], true ) && in_array( $screen->base, [ 'post', 'edit' ], true )
 			|| str_contains( $screen->id, SettingsPage::SLUG )
 			|| str_contains( $screen->id, LeadsPage::SLUG )
 			|| str_contains( $screen->id, DemoPage::SLUG );

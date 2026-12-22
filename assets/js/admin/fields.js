@@ -133,8 +133,15 @@
     const title = row.querySelector('.nha88-repeater__title');
     const key = title && title.dataset.titleField;
     if (key && e.target.name && e.target.name.endsWith('[' + key + ']')) {
-      title.textContent = e.target.value || 'Dòng mới';
+      const el = e.target;
+      title.textContent = (el.value && (el.selectedOptions ? el.selectedOptions[0].text : el.value)) || 'Dòng mới';
     }
+  });
+
+  // Ô số tiền: 85000000 -> 85.000.000
+  document.addEventListener('input', (e) => {
+    if (!('nha88Money' in e.target.dataset)) return;
+    e.target.value = e.target.value.replace(/\D/g, '').replace(/^0+/, '').replace(/\B(?=(\d{3})+$)/g, '.');
   });
 
   /* ---------- Kéo thả ảnh trong thư viện ---------- */

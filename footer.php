@@ -1,30 +1,24 @@
 <?php
 /**
- * Chân trang + thanh liên hệ điện thoại + modal tư vấn.
+ * Chân trang, thanh liên hệ trên điện thoại; popup đăng ký ở trang có nút mở form.
  */
 
 declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-use Nha88\Content\Taxonomy\Style;
+use Nha88\Core\Assets;
 use Nha88\Frontend\Template;
-use Nha88\Repository\ProjectRepository;
-
-$nha88_projects = ( new ProjectRepository() )->all();
-$nha88_styles   = get_terms( [ 'taxonomy' => Style::TAXONOMY, 'hide_empty' => false, 'number' => 6 ] );
 ?>
 </main>
 <?php
-Template::partial(
-	'layout/site-footer',
-	[
-		'projects' => $nha88_projects,
-		'styles'   => is_array( $nha88_styles ) ? $nha88_styles : [],
-	]
-);
+Template::partial( 'layout/site-footer' );
 Template::partial( 'layout/mobile-bar' );
-Template::partial( 'layout/consult-modal', [ 'projects' => $nha88_projects ] );
+
+if ( Assets::has_form() ) {
+	Template::partial( 'layout/register-popup' );
+}
+
 wp_footer();
 ?>
 </body>

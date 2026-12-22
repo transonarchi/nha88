@@ -7,7 +7,7 @@ use Nha88\Content\PostType\Design;
 use Nha88\Content\PostType\Project;
 use Nha88\Contracts\Service;
 
-/** Thiết lập theme: support, menu, cỡ ảnh, tắt phần thừa của WordPress. */
+/** Thiết lập theme: support, cỡ ảnh, tắt phần thừa của WordPress. */
 final class Setup implements Service {
 
 	public const IMG_CARD = 'nha88-card'; // 800×600 cắt đúng tỉ lệ 4:3 cho thẻ
@@ -33,12 +33,6 @@ final class Setup implements Service {
 
 		add_image_size( self::IMG_CARD, 800, 600, true );
 		add_image_size( self::IMG_WIDE, 1600, 0, false );
-
-		register_nav_menus(
-			[
-				'primary' => 'Menu chính',
-			]
-		);
 	}
 
 	/** Bỏ emoji, oEmbed discovery, generator... không dùng trên site. */
@@ -53,7 +47,7 @@ final class Setup implements Service {
 		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
 	}
 
-	/** Dự án và Thiết kế dùng trình soạn thảo cổ điển: meta box gọn, nhập liệu nhanh. */
+	/** Dự án và Loại căn hộ dùng trình soạn thảo cổ điển: meta box gọn, nhập liệu nhanh. */
 	public function classic_editor_for_cpt( bool $use, string $post_type ): bool {
 		return in_array( $post_type, [ Project::TYPE, Design::TYPE ], true ) ? false : $use;
 	}

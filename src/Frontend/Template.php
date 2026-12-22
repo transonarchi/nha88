@@ -3,9 +3,11 @@ declare(strict_types=1);
 
 namespace Nha88\Frontend;
 
+use Nha88\Core\Setup;
+
 /**
  * Nạp template part trong templates/ với tham số. Trong file, tham số có sẵn ở biến $args.
- *   Template::partial( 'card/design', [ 'design' => $design ] );
+ *   Template::partial( 'card/project', [ 'project' => $project ] );
  */
 final class Template {
 
@@ -31,25 +33,10 @@ final class Template {
 		return (string) ob_get_clean();
 	}
 
-	/** In ảnh đính kèm, có alt dự phòng và lazy-load. */
-	public static function image( int $id, string $size, string $alt = '', array $attr = [] ): void {
-		if ( ! $id ) {
-			return;
-		}
+	/** Thuộc tính cho link mở ảnh lớn bằng PhotoSwipe (href, kích thước), đã escape. */
+	public static function zoom_attrs( int $image_id ): string {
+		[ $url, $width, $height ] = wp_get_attachment_image_src( $image_id, Setup::IMG_WIDE ) ?: [ '', 0, 0 ];
 
-		if ( '' !== $alt && '' === trim( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) {
-			$attr['alt'] = $alt;
-		}
-
-		echo wp_get_attachment_image( $id, $size, false, $attr ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core đã escape.
-	}
-
-	/** In JSON an toàn trong thẻ <script type="application/json">. */
-	public static function json( string $id, mixed $data ): void {
-		printf(
-			'<script type="application/json" id="%s">%s</script>',
-			esc_attr( $id ),
-			wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		);
+		return sprintf( 'href="%s" data-zoom data-width="%d" data-height="%d"', esc_url( $url ), $width, $height );
 	}
 }

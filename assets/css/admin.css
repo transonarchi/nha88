@@ -1,7 +1,7 @@
-/* Ô nhập của theme Nha88 trong admin (meta box, trang cài đặt, term). */
+/* Ô nhập của theme Nha88 trong admin (meta box, trang cài đặt). */
 .nha88-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
 .nha88-field { padding: 10px 0; }
-.nha88-field.is-wide, .nha88-field--repeater, .nha88-field--textarea { grid-column: 1 / -1; }
+.nha88-field.is-wide, .nha88-field--repeater, .nha88-field--textarea:not(.is-half) { grid-column: 1 / -1; }
 .nha88-field__label { display: block; font-weight: 600; margin-bottom: 6px; }
 .nha88-field__label .required { color: #b32d2e; }
 .nha88-field input[type=text], .nha88-field input[type=url], .nha88-field select { width: 100%; max-width: 100%; }
@@ -29,5 +29,5 @@
 .nha88-settings .nha88-tab.is-active { display: grid; }
 .nha88-settings textarea.code { font-family: Menlo, Consolas, monospace; font-size: 12px; }
 
-.form-field .nha88-field { padding: 0; }
-@media (max-width: 782px) { .nha88-fields, .nha88-repeater__body { grid-template-columns: 1fr; } }
+.column-nha88_thumb { width: 70px; }
+@media (max-width: 782px) { .nha88-fields, .nha88-repeater__body { grid-template-columns: minmax(0, 1fr); } }

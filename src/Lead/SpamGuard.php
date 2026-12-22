@@ -28,7 +28,7 @@ final class SpamGuard {
 		set_transient( $key, (int) get_transient( $key ) + 1, self::RATE_LIMIT_WINDOW );
 	}
 
-	/** Cùng SĐT + cùng ngữ cảnh trong 5 phút: coi là gửi lại, không lưu/gửi mail thêm. */
+	/** Cùng SĐT + cùng loại căn + cùng nội dung trong 5 phút: coi là gửi lại, không lưu/gửi mail thêm. */
 	public static function is_duplicate( LeadRequest $lead ): bool {
 		return (bool) get_transient( self::dup_key( $lead ) );
 	}
@@ -42,6 +42,6 @@ final class SpamGuard {
 	}
 
 	private static function dup_key( LeadRequest $lead ): string {
-		return 'nha88_lead_dup_' . md5( $lead->phone . '|' . $lead->project_id . '|' . $lead->design_id . '|' . $lead->context );
+		return 'nha88_lead_dup_' . md5( $lead->phone . '|' . $lead->project_id . '|' . $lead->design_id . '|' . $lead->context . '|' . $lead->note );
 	}
 }

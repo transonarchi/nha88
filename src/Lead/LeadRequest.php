@@ -9,7 +9,7 @@ use Nha88\Support\Phone;
 use Nha88\Support\Request;
 
 /**
- * Dữ liệu một yêu cầu tư vấn đã làm sạch. Tên dự án / thiết kế server tự lấy theo ID, không tin chữ client gửi.
+ * Dữ liệu một yêu cầu tư vấn đã làm sạch. Tên dự án / loại căn hộ server tự lấy theo ID, không tin chữ client gửi.
  */
 final class LeadRequest {
 
@@ -18,11 +18,10 @@ final class LeadRequest {
 		public readonly string $phone,
 		public readonly int $project_id,
 		public readonly string $project_name,
-		public readonly string $unit,
 		public readonly int $design_id,
 		public readonly string $design_title,
 		public readonly string $context,
-		public readonly string $estimate,
+		public readonly string $note,
 		public readonly string $page_url,
 		public readonly string $referrer,
 		public readonly string $source,
@@ -38,7 +37,7 @@ final class LeadRequest {
 			return is_scalar( $value ) ? (string) $value : '';
 		};
 		$text = static fn ( string $key, int $max = 200 ): string => mb_substr( sanitize_text_field( $raw( $key ) ), 0, $max );
-		// Không dùng sanitize_text_field cho URL: hàm này xoá các đoạn %XX (dấu cách, tiếng Việt trong ?toa=, utm).
+		// Không dùng sanitize_text_field cho URL: hàm này xoá các đoạn %XX (dấu cách, tiếng Việt trong utm).
 		$url  = static fn ( string $key ): string => esc_url_raw( mb_substr( trim( $raw( $key ) ), 0, 1000 ), [ 'http', 'https' ] );
 
 		$phone = Phone::normalize( $text( 'phone', 30 ) );
@@ -47,13 +46,8 @@ final class LeadRequest {
 			return null;
 		}
 
-		$project_raw = $text( 'project_id', 20 );
-		$project     = ctype_digit( $project_raw ) ? Project::from( (int) $project_raw ) : null;
-		$design      = Design::from( absint( $raw( 'design_id' ) ) );
-
-		if ( ! $project && $design ) {
-			$project = $design->project();
-		}
+		$design  = Design::from( absint( $raw( 'design_id' ) ) );
+		$project = $design ? $design->project() : Project::from( absint( $raw( 'project_id' ) ) );
 
 		$page_url = $url( 'page_url' );
 		$referrer = $url( 'referrer' );
@@ -62,12 +56,11 @@ final class LeadRequest {
 			name: $text( 'name', 100 ),
 			phone: $phone,
 			project_id: $project?->id() ?? 0,
-			project_name: $project?->name() ?? ( 'khac' === $project_raw ? 'Dự án khác' : '' ),
-			unit: $text( 'unit', 100 ),
+			project_name: $project?->name() ?? '',
 			design_id: $design?->id() ?? 0,
 			design_title: $design?->title() ?? '',
 			context: $text( 'context', 200 ),
-			estimate: $text( 'estimate', 200 ),
+			note: mb_substr( sanitize_textarea_field( $raw( 'note' ) ), 0, 2000 ),
 			page_url: $page_url,
 			referrer: $referrer,
 			source: Request::source( $page_url, $referrer ),
@@ -83,11 +76,10 @@ final class LeadRequest {
 			'phone'        => $this->phone,
 			'project_id'   => $this->project_id,
 			'project_name' => $this->project_name,
-			'unit'         => $this->unit,
 			'design_id'    => $this->design_id,
 			'design_title' => $this->design_title,
 			'context'      => $this->context,
-			'estimate'     => $this->estimate,
+			'note'         => $this->note,
 			'page_url'     => $this->page_url,
 			'referrer'     => $this->referrer,
 			'source'       => $this->source,

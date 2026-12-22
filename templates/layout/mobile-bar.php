@@ -2,14 +2,18 @@
 declare(strict_types=1);
 
 use Nha88\Core\Settings;
-use Nha88\Frontend\Icons;
 
 defined( 'ABSPATH' ) || exit;
+
+if ( '' === Settings::text( 'hotline' ) && '' === Settings::zalo_url() ) {
+	return;
+}
 ?>
 <div class="mobile-bar">
-	<a href="<?php echo esc_url( Settings::phone_href() ); ?>"><?php Icons::print( 'phone' ); ?>Gọi ngay</a>
-	<?php if ( '' !== Settings::zalo_url() ) : ?>
-		<a href="<?php echo esc_url( Settings::zalo_url() ); ?>" target="_blank" rel="noopener"><?php Icons::print( 'chat' ); ?>Chat Zalo</a>
+	<?php if ( '' !== Settings::text( 'hotline' ) ) : ?>
+		<a class="call" href="<?php echo esc_url( Settings::phone_href() ); ?>">Gọi ngay</a>
 	<?php endif; ?>
-	<button class="primary" type="button" data-open-form><?php Icons::print( 'doc' ); ?>Nhận báo giá</button>
+	<?php if ( '' !== Settings::zalo_url() ) : ?>
+		<a href="<?php echo esc_url( Settings::zalo_url() ); ?>" target="_blank" rel="noopener">Chat Zalo</a>
+	<?php endif; ?>
 </div>

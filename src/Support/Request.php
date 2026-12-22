@@ -17,6 +17,18 @@ final class Request {
 		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
 	}
 
+	/** Số trang trong ?trang=, ít nhất 1. */
+	public static function page(): int {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- tham số công khai, chỉ đọc.
+		return isset( $_GET['trang'] ) && is_string( $_GET['trang'] ) ? max( 1, absint( $_GET['trang'] ) ) : 1;
+	}
+
+	/** Từ khoá tìm dự án trong ?tim=. */
+	public static function keyword(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return isset( $_GET['tim'] ) && is_string( $_GET['tim'] ) ? mb_substr( sanitize_text_field( wp_unslash( $_GET['tim'] ) ), 0, 100 ) : '';
+	}
+
 	public static function user_agent(): string {
 		return isset( $_SERVER['HTTP_USER_AGENT'] ) ? mb_substr( sanitize_text_field( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ) ), 0, 500 ) : '';
 	}

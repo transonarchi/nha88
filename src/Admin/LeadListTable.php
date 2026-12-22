@@ -21,8 +21,8 @@ final class LeadListTable extends \WP_List_Table {
 			'cb'         => '<input type="checkbox">',
 			'created_at' => 'Thời gian',
 			'contact'    => 'Khách',
-			'project'    => 'Dự án / căn',
-			'context'    => 'Quan tâm',
+			'project'    => 'Dự án',
+			'context'    => 'Loại căn / nội dung',
 			'source'     => 'Nguồn',
 			'mail'       => 'Mail',
 		];
@@ -76,9 +76,13 @@ final class LeadListTable extends \WP_List_Table {
 		$parts = [];
 
 		if ( '' !== (string) $item['design_title'] ) {
-			$parts[] = '<a href="' . esc_url( (string) get_permalink( (int) $item['design_id'] ) ) . '" target="_blank">' . esc_html( (string) $item['design_title'] ) . '</a>';
+			$parts[] = '<b>' . esc_html( (string) $item['design_title'] ) . '</b>';
 		} elseif ( '' !== (string) $item['context'] ) {
 			$parts[] = esc_html( (string) $item['context'] );
+		}
+
+		if ( '' !== (string) $item['note'] ) {
+			$parts[] = nl2br( esc_html( (string) $item['note'] ) );
 		}
 
 		if ( '' !== (string) $item['estimate'] ) {

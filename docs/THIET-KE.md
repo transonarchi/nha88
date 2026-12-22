@@ -1,6 +1,6 @@
 # Website nội thất chung cư Nha88: tài liệu thiết kế
 
-> Phiên bản 1.0 · 22/12/2026 · Bố cục **đã duyệt** (theo hai bản vẽ tay "Trang chủ" và "Trang dự án"). Giao diện trong `prototype/` **chờ duyệt**, chưa code vào theme.
+> Phiên bản 1.0 · 22/12/2026 · Bố cục **đã duyệt** (theo hai bản vẽ tay "Trang chủ" và "Trang dự án"). Giao diện trong `prototype/` đã duyệt và đã code vào theme.
 > Thay bản 0.3: bỏ thư viện thiết kế, trang chi tiết thiết kế, trang phong cách, trang báo giá, cách chia tab theo tòa.
 
 Mục tiêu: khách tìm **dự án** của mình, xem từng **loại căn hộ** với đủ ảnh theo phong cách, mặt bằng, 3D, 360°, video, dự toán, rồi đăng ký thi công.

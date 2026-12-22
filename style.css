@@ -2,12 +2,12 @@
 Theme Name:        Nha88
 Theme URI:         https://nha88.com/
 Author:            Home Việt
-Description:       Theme giới thiệu dịch vụ thiết kế nội thất chung cư: dự án → tòa → căn hộ. Tông tối.
-Version:           1.0.0
+Description:       Theme giới thiệu dịch vụ thiết kế nội thất chung cư: dự án → loại căn hộ. Tông tối.
+Version:           1.1.0
 Requires at least: 6.4
 Requires PHP:      8.1
 Text Domain:       nha88
 License:           Proprietary
 */
 
-/* CSS giao diện nằm trong assets/css/main.css. */
+/* CSS giao diện nằm trong assets/css/. */
