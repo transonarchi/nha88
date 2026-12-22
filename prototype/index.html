@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Thiết kế nội thất chung cư theo từng tòa | HOME VIỆT</title>
-  <meta name="description" content="Phương án thiết kế nội thất có sẵn theo đúng mặt bằng căn hộ của từng tòa chung cư. Thi công trọn gói.">
+  <title>Nội thất Home Việt</title>
+  <meta name="claude:search" content="Bản dựng giao diện website nội thất chung cư: trang chủ có ô tìm và lưới dự án, bấm vào một dự án để xem các loại căn hộ.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap" rel="stylesheet">
@@ -12,108 +12,14 @@
 </head>
 <body data-page="home">
 
-<main>
-  <!-- 1. HERO + tìm theo dự án / tòa -->
-  <section class="hero">
-    <div class="hero-bg ph"><img id="hero-img" alt=""></div>
-    <div class="container">
-      <div class="hero-eyebrow">Thiết kế & thi công nội thất chung cư</div>
-      <h1>Nội thất vừa khít mặt bằng căn hộ của bạn</h1>
-      <p class="lead">Chọn dự án và tòa đang ở, xem ngay các phương án thiết kế làm sẵn cho đúng căn đó.</p>
-      <form class="finder" id="finder">
-        <div><label for="finder-project">Dự án</label><select class="select" id="finder-project"></select></div>
-        <div><label for="finder-toa">Tòa</label><select class="select" id="finder-toa"></select></div>
-        <button class="btn btn-primary" type="submit">Xem thiết kế</button>
-      </form>
-      <div class="hero-stats">
-        <div><b>40+</b><span>dự án chung cư</span></div>
-        <div><b>1.200+</b><span>căn hộ đã thi công</span></div>
-        <div><b>45 ngày</b><span>thi công trọn gói</span></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 2. Dự án nổi bật -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><div class="eyebrow">Theo dự án</div><h2>Dự án chung cư nổi bật</h2><p>Mỗi dự án có thiết kế chia theo từng tòa, đúng mặt bằng căn hộ.</p></div>
-        <a class="link-arrow" href="du-an.html">Xem tất cả dự án →</a>
-      </div>
-      <div class="grid grid-4" id="home-projects"></div>
-    </div>
-  </section>
-
-  <!-- 3. Thiết kế mới -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <div><div class="eyebrow">Thư viện</div><h2>Phương án thiết kế mới</h2></div>
-        <a class="link-arrow" href="thiet-ke.html">Toàn bộ thiết kế →</a>
-      </div>
-      <div class="grid grid-4 keep-2" id="home-designs"></div>
-    </div>
-  </section>
-
-  <!-- 4. Phong cách -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head"><div><div class="eyebrow">Cảm hứng</div><h2>Chọn theo phong cách</h2></div></div>
-      <div class="style-strip" id="home-styles"></div>
-    </div>
-  </section>
-
-  <!-- 5. Quy trình -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head"><div><div class="eyebrow">Quy trình</div><h2>5 bước từ bàn giao thô đến dọn vào ở</h2></div></div>
-      <div class="steps">
-        <div class="step"><h3>Chọn căn & phương án</h3><p>Xem thiết kế có sẵn theo tòa, chọn phong cách ưng ý.</p></div>
-        <div class="step"><h3>Khảo sát thực tế</h3><p>Kiến trúc sư đo đạc căn hộ, trao đổi nhu cầu gia đình.</p></div>
-        <div class="step"><h3>Hiệu chỉnh 3D</h3><p>Điều chỉnh phương án, chốt vật liệu và báo giá chi tiết.</p></div>
-        <div class="step"><h3>Sản xuất & thi công</h3><p>Xưởng sản xuất đồ gỗ, thi công tại căn trong 30 – 45 ngày.</p></div>
-        <div class="step"><h3>Bàn giao & bảo hành</h3><p>Vệ sinh, bàn giao, bảo hành đồ gỗ 24 tháng.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. Công trình thực tế -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><div class="eyebrow">Đã bàn giao</div><h2>Công trình thực tế</h2><p>Ảnh chụp sau thi công, giống phối cảnh 3D đến từng chi tiết.</p></div>
-        <a class="link-arrow" href="thiet-ke.html?loai=thuc-te">Xem tất cả →</a>
-      </div>
-      <div class="grid grid-3" id="home-real"></div>
-    </div>
-  </section>
-
-  <!-- 7. Khách hàng nói gì -->
-  <section class="section section-alt">
-    <div class="container">
-      <div class="section-head"><div><div class="eyebrow">Khách hàng</div><h2>Cư dân nói gì về chúng tôi</h2></div></div>
-      <div class="grid grid-3" id="home-quotes"></div>
-    </div>
-  </section>
-
-  <!-- 8. Form tư vấn -->
-  <section class="section">
-    <div class="container">
-      <div class="cta-band">
-        <div class="text">
-          <div class="eyebrow" style="color:#e8d4bd">Miễn phí</div>
-          <h2>Nhận phương án & báo giá cho căn hộ của bạn</h2>
-          <p>Gửi tên dự án và mã căn, kiến trúc sư sẽ gửi phương án phù hợp kèm dự toán chi phí.</p>
-          <ul class="cta-list">
-            <li>Có sẵn thiết kế theo mặt bằng từng tòa</li>
-            <li>Báo giá chi tiết từng hạng mục, không phát sinh</li>
-            <li>Xưởng sản xuất riêng, bảo hành 24 tháng</li>
-          </ul>
-        </div>
-        <div id="home-form"></div>
-      </div>
-    </div>
-  </section>
+<main class="container home">
+  <form class="search" role="search">
+    <label class="sr-only" for="tim">Tìm dự án</label>
+    <input class="input" id="tim" type="search" placeholder="Gõ tên dự án để tìm, ví dụ: S1.03" autocomplete="off">
+  </form>
+  <p class="muted count" aria-live="polite"></p>
+  <div class="projects"></div>
+  <nav class="pager" aria-label="Phân trang"></nav>
 </main>
 
 <script src="assets/js/data.js"></script>
