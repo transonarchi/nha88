@@ -34,6 +34,7 @@
 | Tìm dự án không dấu | `Repository\ProjectRepository::search()` so bằng PHP vì MySQL không coi "đ" là "d" |
 | Khối loại căn hộ | `Model\Design` (+ `Variant` là phương án theo phong cách, `Panorama`, `Video`, `Estimate`), `templates/project/*` |
 | Ô nhập mới | `Admin\Field\TermSelect`, `Admin\Field\Money` |
+| Ô soạn thảo gọn (TinyMCE teeny) | `Admin\Field\Editor`, in ra bằng `Settings::html()` |
 | Bản đồ, YouTube | `Support\MapEmbed`, `Support\Youtube` |
 | Chuyển hướng 301 | `Frontend\Redirects` |
 | CSS, JS theo trang | `main.css` chung; `home`, `project` (css + js); `content.css`; `form.js` ở trang dự án và bài viết |

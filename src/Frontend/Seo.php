@@ -34,7 +34,7 @@ final class Seo implements Service {
 
 		if ( is_front_page() ) {
 			$parts['title']   = Settings::text( 'company_name' ) ?: get_bloginfo( 'name' );
-			$parts['tagline'] = Settings::lines( 'company_info' )[0] ?? get_bloginfo( 'description' );
+			$parts['tagline'] = Settings::tagline();
 			unset( $parts['site'] );
 		}
 
@@ -111,7 +111,7 @@ final class Seo implements Service {
 		}
 
 		if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
-			$text = Settings::lines( 'company_info' )[0] ?? get_bloginfo( 'description' );
+			$text = Settings::tagline();
 		}
 
 		return wp_html_excerpt( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) ?? '' ), 160, '…' );

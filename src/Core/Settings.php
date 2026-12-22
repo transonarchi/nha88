@@ -20,6 +20,7 @@ final class Settings {
 			// Thông tin chung
 			'company_name' => 'NỘI THẤT HOME VIỆT',
 			'company_info' => 'Thiết kế và thi công nội thất chung cư',
+			'contact_info' => '',
 			'brand_name'   => 'HOME VIỆT',
 			'logo'         => 0,
 			'hotline'      => '',
@@ -77,6 +78,20 @@ final class Settings {
 	/** @return list<string> Các dòng không rỗng của một ô nhiều dòng. */
 	public static function lines( string $key ): array {
 		return array_values( array_filter( array_map( 'trim', explode( "\n", self::text( $key ) ) ) ) );
+	}
+
+	/** HTML để in của một ô soạn thảo. Chữ thuần nhập từ trước (mỗi dòng một ý) vẫn xuống dòng đúng. */
+	public static function html( string $key ): string {
+		return make_clickable( wpautop( wp_kses_post( self::text( $key ) ) ) );
+	}
+
+	/** Dòng chữ đầu tiên của Thông tin công ty, dùng làm mô tả trang chủ. */
+	public static function tagline(): string {
+		$text  = preg_replace( '#<br\s*/?>|</(?:p|li|h[1-6]|div|blockquote)>#i', "$0\n", self::text( 'company_info' ) );
+		$text  = html_entity_decode( wp_strip_all_tags( (string) $text ), ENT_QUOTES, 'UTF-8' );
+		$lines = array_filter( array_map( static fn ( string $line ): string => trim( $line, " \t\r\u{00A0}" ), explode( "\n", $text ) ) );
+
+		return reset( $lines ) ?: (string) get_bloginfo( 'description' );
 	}
 
 	/** Ghi đè toàn bộ hoặc một phần cài đặt (dùng cho dữ liệu mẫu). */

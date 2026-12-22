@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Nha88\Admin;
 
+use Nha88\Admin\Field\Editor;
 use Nha88\Admin\Field\Field;
 use Nha88\Admin\Field\Image;
 use Nha88\Admin\Field\Text;
@@ -40,7 +41,8 @@ final class SettingsPage extends AdminService {
 				'fields' => [
 					new Text( 'company_name', 'Tên công ty', [ 'desc' => 'Hiện giữa đầu trang và ở chân trang.' ] ),
 					new Text( 'brand_name', 'Tên thương hiệu', [ 'desc' => 'Dùng cho logo chữ khi chưa có ảnh logo, và tiêu đề email báo khách.' ] ),
-					new Textarea( 'company_info', 'Thông tin công ty', [ 'rows' => 5, 'desc' => 'Mỗi dòng một ý: giới thiệu ngắn, địa chỉ, mã số thuế… Dòng đầu cũng là mô tả trang chủ trên Google.' ] ),
+					new Editor( 'company_info', 'Thông tin công ty ở chân trang', [ 'desc' => 'Giới thiệu ngắn, địa chỉ, mã số thuế… Dòng đầu cũng là mô tả trang chủ trên Google.' ] ),
+					new Editor( 'contact_info', 'Thông tin liên hệ ở chân trang', [ 'desc' => 'Hiện dưới tiêu đề Liên hệ. Để trống thì tự hiện Email và Số điện thoại nhập bên dưới. Muốn khách bấm số để gọi: chọn số, bấm nút link, nhập tel:0900000088.' ] ),
 					new Image( 'logo', 'Logo chân trang' ),
 					new Text( 'hotline', 'Số điện thoại', [ 'placeholder' => '0900 000 088' ] ),
 					new Text( 'zalo', 'Số Zalo', [ 'desc' => 'Để trống thì dùng số điện thoại.' ] ),

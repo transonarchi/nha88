@@ -64,6 +64,8 @@ h1, h2, h3, p { margin: 0; }
 .footer-grid > div:last-child { padding-right: 0; }
 .site-footer h2 { margin-bottom: 12px; font-size: 16px; font-weight: 600; color: #fff; }
 .site-footer p { margin-bottom: 6px; overflow-wrap: anywhere; }
+.site-footer :is(ul, ol) { margin: 0 0 6px; padding-left: 20px; }
+.site-footer ul { list-style: disc; }
 .site-footer a:hover { color: #fff; }
 .logo { display: inline-grid; justify-items: center; padding: 14px 18px; border: 1px solid var(--accent); color: var(--accent-text); }
 .logo b { font: 600 38px/1 var(--font-display); }

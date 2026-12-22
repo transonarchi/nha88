@@ -7,6 +7,7 @@ use Nha88\Support\MapEmbed;
 
 defined( 'ABSPATH' ) || exit;
 
+$nha88_auto    = '' === Settings::text( 'contact_info' ); // chưa soạn thì tự hiện email, số điện thoại
 $nha88_email   = Settings::text( 'email' );
 $nha88_hotline = Settings::text( 'hotline' );
 $nha88_map     = MapEmbed::url( Settings::get( 'map_embed' ) );
@@ -16,16 +17,15 @@ $nha88_map     = MapEmbed::url( Settings::get( 'map_embed' ) );
 		<div><?php Template::partial( 'layout/logo' ); ?></div>
 		<div>
 			<h2><?php echo esc_html( Settings::text( 'company_name' ) ?: get_bloginfo( 'name' ) ); ?></h2>
-			<?php foreach ( Settings::lines( 'company_info' ) as $nha88_line ) : ?>
-				<p><?php echo esc_html( $nha88_line ); ?></p>
-			<?php endforeach; ?>
+			<?php echo Settings::html( 'company_info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- đã qua wp_kses_post ?>
 		</div>
 		<div>
 			<h2>Liên hệ</h2>
-			<?php if ( '' !== $nha88_email ) : ?>
+			<?php echo Settings::html( 'contact_info' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- đã qua wp_kses_post ?>
+			<?php if ( $nha88_auto && '' !== $nha88_email ) : ?>
 				<p>Email: <a href="<?php echo esc_attr( 'mailto:' . antispambot( $nha88_email ) ); ?>"><?php echo esc_html( antispambot( $nha88_email ) ); ?></a></p>
 			<?php endif; ?>
-			<?php if ( '' !== $nha88_hotline ) : ?>
+			<?php if ( $nha88_auto && '' !== $nha88_hotline ) : ?>
 				<p>SĐT: <a href="<?php echo esc_url( Settings::phone_href() ); ?>"><?php echo esc_html( $nha88_hotline ); ?></a></p>
 			<?php endif; ?>
 		</div>
