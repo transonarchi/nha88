@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# LƯU Ý: chưa chạy được với data.js theo bố cục 1.0, sẽ viết lại ở bước dữ liệu.
 # Sinh lại src/Demo/DemoData.php từ prototype/assets/js/data.js (cần node và php).
 #   bash tools/demo-data.sh
 set -euo pipefail

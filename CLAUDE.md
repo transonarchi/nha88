@@ -1,12 +1,12 @@
 # nha88: theme WordPress "Nha88"
 
-Website giới thiệu dịch vụ thiết kế nội thất chung cư (nha88.com). Mẫu thiết kế trình bày theo **dự án → tòa → căn hộ**.
+Website giới thiệu dịch vụ thiết kế nội thất chung cư (nha88.com). Trình bày theo **dự án → loại căn hộ**; mỗi "dự án" trên web là **một tòa** (vd. "S1.03 Vinhomes Smart City"), khác với dự án bất động sản.
 
 ## Quy tắc làm việc
 - **Trả lời và viết tài liệu bằng tiếng Việt.** Tên biến, class, hàm viết tiếng Anh; slug, khoá meta theo tài liệu (`du_an`, `thiet_ke`, `toa`…).
 - **Thiết kế trước, code sau.** Chỉ code phần đã được anh Sơn duyệt trong `docs/`. Thay đổi lớn về kiến trúc hoặc mô hình dữ liệu: cập nhật tài liệu và xin duyệt trước.
 - **Chỉ deploy khi anh Sơn bảo.** `bash tools/deploy.sh --so-sanh` chỉ đọc; `bash tools/deploy.sh` ghi lên server.
-- Giữ đơn giản: không quản lý chủ đầu tư, không có mục riêng cho tòa (tòa là ô chữ trong mỗi mẫu thiết kế).
+- Giữ đơn giản: không quản lý chủ đầu tư, không có trường hay bộ lọc tòa riêng (mỗi dự án đã là một tòa).
 - Làm trên nhánh riêng, mỗi bước một PR nhỏ.
 
 ## Tài liệu
@@ -22,13 +22,13 @@ Website giới thiệu dịch vụ thiết kế nội thất chung cư (nha88.co
 - **OOP**: không singleton, không hàm toàn cục. `Nha88\Theme` khởi tạo danh sách service; mỗi service implement `Contracts\Service` và đăng ký hook trong `register()`. Service chỉ dùng trong admin implement `Contracts\Conditional`.
 - Tách lớp: Model + Repository (dữ liệu) / Service (xử lý) / template (hiển thị). **Template trong `templates/` không chứa `WP_Query`**, chỉ nhận Model qua tham số.
 - **Không Unyson, không page builder.** Trường nhập là meta box + bộ `Admin\Field` tự viết, `register_post_meta`/`register_term_meta`; Cài đặt theme dùng Settings API. Khoá meta có prefix `_nha88_`, tên khoá để trong hằng số của `Content\Meta`.
-- Lọc, đếm, gom tòa làm **phía server** (link chia sẻ và SEO chạy khi chưa có JS); JS chỉ làm mượt.
+- Lọc, phân trang làm **phía server** (link chia sẻ và SEO chạy khi chưa có JS); JS chỉ làm mượt.
 - Bảo mật: làm sạch mọi dữ liệu vào, escape mọi dữ liệu ra (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`); meta box kiểm tra nonce + quyền. Form công khai: REST `nha88/v1/leads` + honeypot + giới hạn theo IP + chống gửi trùng (không dùng reCAPTCHA), không dùng nonce (trang có cache).
 - Định dạng theo WordPress Coding Standards (tab, khoảng trắng trong ngoặc). Comment ngắn bằng tiếng Việt khi lý do không hiển nhiên.
 
 ## Giao diện
 - **JS thuần, không jQuery.** Không Bootstrap, Select2, Owl/Slick. Dải thẻ cuộn ngang bằng CSS `scroll-snap`; Swiper chỉ thêm khi thật cần slider tự chạy.
-- Xem ảnh phóng to: **PhotoSwipe 5** (`assets/vendor/photoswipe/`), chỉ nạp ở trang chi tiết thiết kế.
+- Xem ảnh phóng to: **PhotoSwipe 5** (`assets/vendor/photoswipe/`), chỉ nạp ở trang dự án. Ảnh 360°: **Pannellum 2.5.7** (`assets/vendor/pannellum/`), chỉ tải khi khách bấm nút 360°.
 - Chỉ nạp CSS/JS của trang nào ở trang đó.
 - **Tông tối**, toàn bộ màu là biến `:root` trong CSS (lấy từ `prototype/assets/css/style.css`):
   nền `#0b0b0b` / thẻ `#1a1a1a` / ô nhập `#242322` / chân trang `#000`; chữ `#f3efe8`, chữ phụ `#a8a197`, đường kẻ `#2f2d2a`; nhấn `#bc9b78`, chữ nhấn `#d6b893`, sao `#e3cd68`, chữ trên nút nhấn `#111`.

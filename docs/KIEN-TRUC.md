@@ -1,9 +1,31 @@
 # Theme Nha88: phân tích chức năng và kiến trúc code mới
 
-> Phiên bản 0.3 · 21/12/2026 · Trạng thái: **bản nháp chờ anh Sơn duyệt** (chưa code)
-> Đi kèm `docs/THIET-KE.md` v0.3 (mô hình nội dung, bố cục) và bản dựng tĩnh `prototype/`.
+> Phiên bản 1.0 · 22/12/2026 · Theme đang chạy theo bản 0.3; **mục 0** là thay đổi cho bố cục mới, chưa code.
+> Đi kèm `docs/THIET-KE.md` (mô hình nội dung, bố cục) và bản dựng tĩnh `prototype/`.
 > Tài liệu này **thay mục 3 "Áp vào theme hiện có"** của THIET-KE.md: không vá theme Home Việt V2 nữa mà viết lại theme mới tên **Nha88**, namespace PHP `Nha88`, hướng OOP.
 > Thay đổi: v0.2 giữ Unyson cho trường nhập; **v0.3 anh đã chốt bỏ hẳn Unyson** và các thư viện JS cũ, phần xem ảnh dùng **PhotoSwipe 5** (đã có sẵn trong theme cũ). Thêm mục 5.8: **dữ liệu mẫu giống bản tĩnh** dựng cùng lần code đầu.
+
+
+---
+
+## 0. Thay đổi theo bố cục 1.0 (22/12/2026)
+
+`docs/THIET-KE.md` bản 1.0 thay bố cục cũ. Mục này **được ưu tiên** khi khác với các mục bên dưới; nguyên tắc code (OOP, tách lớp, không Unyson, không jQuery, bảo mật, form) giữ nguyên.
+
+| Phần | Thay đổi |
+|---|---|
+| `Content\Meta` | Thêm `_nha88_phong_cach_anh` (lặp: term + ảnh), `_nha88_hien_trang`, `_nha88_anh_3d`, `_nha88_anh_360` (lặp), `_nha88_videos` (lặp), `_nha88_tho_gia`, `_nha88_tho_mo_ta`, `_nha88_go_gia`, `_nha88_go_mo_ta`. Giữ `_nha88_du_an`, `_nha88_mat_bang`. Bỏ các khoá còn lại của `thiet_ke` và các khoá thông tin phụ của `du_an` |
+| `thiet_ke` | Đổi nhãn quản trị thành "Loại căn hộ", tắt trang riêng và trang danh sách |
+| `phong_cach` | Giữ làm danh mục tên phong cách, tắt trang công khai. Bỏ `loai_can` |
+| Trang chủ | `front-page.php` đọc `?tim=`, `?trang=`; server lọc và phân trang, JS chỉ làm tức thì |
+| `single-du_an.php` | In các khối loại căn hộ, phân trang `?trang=`; ảnh tải khi cần |
+| Cài đặt theme | Thêm thông tin công ty, mã nhúng bản đồ Google. Bỏ các tab Trang chủ, Báo giá cũ |
+| Form | Dùng lại `Lead\*`, gửi kèm ID loại căn hộ |
+| Thư viện JS | Thêm **Pannellum 2.5.7** (`assets/vendor/pannellum/`, MIT), chỉ tải khi bấm 360°. PhotoSwipe nạp ở trang dự án |
+| Bỏ | `archive-thiet_ke.php`, `single-thiet_ke.php`, `taxonomy-phong_cach.php`, `archive-du_an.php`, `page-templates/bao-gia.php` cùng template, JS và class chỉ phục vụ các trang đó; thêm lớp chuyển hướng 301 |
+| Dữ liệu mẫu | Làm lại theo cấu trúc mới. Trước khi đổi trên web thật phải kiểm tra đã có dữ liệu thật chưa |
+
+Các bước: (1) tài liệu và bản tĩnh, chờ duyệt giao diện; (2) dữ liệu và quản trị; (3) trang chủ, đầu trang, chân trang; (4) trang dự án và popup; (5) dọn trang cũ, chuyển hướng, kiểm tra. Mỗi bước một PR.
 
 ---
 
