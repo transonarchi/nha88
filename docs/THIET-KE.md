@@ -1,6 +1,6 @@
 # Website nội thất chung cư Nha88: tài liệu thiết kế
 
-> Phiên bản 1.1 · 22/12/2026 · Bố cục theo hai bản vẽ tay "Trang chủ" và "Trang dự án". Bản 1.1: dữ liệu theo cặp **Loại căn + Phong cách** (mục 1.2, 2.3).
+> Phiên bản 1.2 · 22/12/2026 · Bố cục theo hai bản vẽ tay "Trang chủ" và "Trang dự án". Bản 1.1: dữ liệu theo cặp **Loại căn + Phong cách** (mục 1.2, 2.3). Bản 1.2: bỏ mục Ảnh, ảnh của phong cách nằm ở mục 3D.
 > Thay bản 0.3: bỏ thư viện thiết kế, trang chi tiết thiết kế, trang phong cách, trang báo giá, cách chia tab theo tòa.
 
 Mục tiêu: khách tìm **dự án** của mình, xem từng **loại căn hộ** với đủ ảnh theo phong cách, mặt bằng, 3D, 360°, video, dự toán, rồi đăng ký thi công.
@@ -30,9 +30,8 @@ Dùng tiêu đề (tên tòa kèm tên khu) và ảnh đại diện. Thứ tự 
 | Trường | Ghi chú |
 |---|---|
 | Phong cách | Term `phong_cach`, bắt buộc |
-| Ảnh thiết kế | Nhiều ảnh |
+| Ảnh 3D | Nhiều ảnh, là ảnh thiết kế của phong cách đó |
 | Mặt bằng thiết kế | Một ảnh, so sánh với mặt bằng hiện trạng |
-| Ảnh 3D | Nhiều ảnh |
 | Ảnh 360° | Danh sách lặp: tên phòng + ảnh panorama toàn cảnh tỉ lệ 2:1 |
 | Video | Danh sách lặp: tên + link YouTube |
 | Dự toán phần thô | Số tiền (VNĐ) + nội dung mô tả |
@@ -51,7 +50,7 @@ Phương án thiếu trường nào thì nút tương ứng không hiện ở ph
 
 ### 2.1 Đầu trang và chân trang
 - Đầu trang chỉ có tên công ty ở giữa, bấm về trang chủ. Không menu.
-- Chân trang 4 cột: logo · tên và thông tin công ty · liên hệ (email, SĐT) · bản đồ Google.
+- Chân trang 4 cột: logo · tên và thông tin công ty · liên hệ · bản đồ Google. Thông tin công ty và thông tin liên hệ nhập bằng ô soạn thảo gọn ở Cài đặt theme > Thông tin chung; liên hệ để trống thì tự hiện email, SĐT.
 - Điện thoại có thanh đáy "Gọi ngay · Chat Zalo".
 - Mọi trang có **nút hỗ trợ** nổi ở góc dưới phải (điện thoại: nằm trên thanh đáy). Bấm vào mở bảng 3 nút: Zalo, Gọi điện, Đặt lịch hẹn. Đặt lịch hẹn mở popup chỉ có ô số điện thoại, gửi về cùng danh sách email và danh sách khách như form đăng ký. Nhãn, số điện thoại và chữ trong popup nhập ở Cài đặt theme > Nút hỗ trợ; để trống nhãn nút nào thì ẩn nút đó.
 
@@ -63,15 +62,14 @@ Phương án thiếu trường nào thì nút tương ứng không hiện ở ph
 ### 2.3 Trang dự án
 Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên dự án, hàng nút **Phong cách**, hàng nút **Xem**. Cột phải: nội dung của phong cách và phần đang chọn. 5 khối mỗi trang.
 
-Mặc định phong cách Hiện đại, không có thì phong cách đầu tiên. Đổi phong cách thì giữ phần đang xem (để so sánh, vd. dự toán); phong cách mới không có phần đó thì về Ảnh.
+Mặc định phong cách Hiện đại, không có thì phong cách đầu tiên. Đổi phong cách thì giữ phần đang xem (để so sánh, vd. dự toán); phong cách mới không có phần đó thì về phần đầu tiên (thường là 3D).
 
 | Nút | Cột phải |
 |---|---|
-| Ảnh | Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to |
+| 3D | Mở sẵn. Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to |
 | Mặt bằng | So sánh hai ảnh chồng nhau, kéo thanh ở giữa: bên trái hiện trạng, bên phải thiết kế. Khung ảnh rộng hết cột phải. Hai ảnh phải cùng khung và cùng tỉ lệ |
-| 3D | Như Ảnh |
 | 360° | Kéo để xoay, chọn theo phòng |
-| Video | Slider ảnh bìa như Ảnh, bấm mở popup phát |
+| Video | Slider ảnh bìa như 3D, bấm mở popup phát |
 | Dự toán phần thô, Đồ gỗ | Số tiền và mô tả |
 | Đăng ký thi công | Popup đăng ký, kèm sẵn dự án, loại căn hộ và phong cách |
 

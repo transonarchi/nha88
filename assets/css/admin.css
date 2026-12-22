@@ -1,7 +1,7 @@
 /* Ô nhập của theme Nha88 trong admin (meta box, trang cài đặt). */
 .nha88-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
 .nha88-field { padding: 10px 0; }
-.nha88-field.is-wide, .nha88-field--repeater, .nha88-field--textarea:not(.is-half) { grid-column: 1 / -1; }
+.nha88-field.is-wide, .nha88-field--editor, .nha88-field--repeater, .nha88-field--textarea:not(.is-half) { grid-column: 1 / -1; }
 .nha88-field__label { display: block; font-weight: 600; margin-bottom: 6px; }
 .nha88-field__label .required { color: #b32d2e; }
 .nha88-field input[type=text], .nha88-field input[type=url], .nha88-field select { width: 100%; max-width: 100%; }

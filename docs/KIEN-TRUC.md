@@ -14,8 +14,8 @@
 
 | Phần | Thay đổi |
 |---|---|
-| `Content\Meta` | `thiet_ke` có 3 khoá: `_nha88_du_an`, `_nha88_hien_trang` (mặt bằng hiện trạng, chung) và `_nha88_phuong_an` (lặp, mỗi phong cách một dòng: `phong_cach`, `anh`, `mat_bang`, `anh_3d`, `anh_360`, `videos`, `tho_gia`, `tho_mo_ta`, `go_gia`, `go_mo_ta`) |
-| `Content\Upgrade` | Chuyển dữ liệu một lần ở lượt truy cập đầu sau deploy: chép mặt bằng thiết kế, 3D, 360°, video, dự toán nhập chung trước đây vào mọi phong cách của loại căn. Khoá cũ giữ nguyên |
+| `Content\Meta` | `thiet_ke` có 3 khoá: `_nha88_du_an`, `_nha88_hien_trang` (mặt bằng hiện trạng, chung) và `_nha88_phuong_an` (lặp, mỗi phong cách một dòng: `phong_cach`, `anh_3d`, `mat_bang`, `anh_360`, `videos`, `tho_gia`, `tho_mo_ta`, `go_gia`, `go_mo_ta`) |
+| `Content\Upgrade` | Chuyển dữ liệu một lần ở lượt truy cập đầu sau deploy: chép mặt bằng thiết kế, 3D, 360°, video, dự toán nhập chung trước đây vào mọi phong cách của loại căn, khoá cũ giữ nguyên (bản 2); chuyển ảnh ở khoá con `anh` sang `anh_3d` (bản 3) |
 | `thiet_ke` | Đổi nhãn quản trị thành "Loại căn hộ", tắt trang riêng và trang danh sách |
 | `phong_cach` | Giữ làm danh mục tên phong cách, tắt trang công khai. Bỏ `loai_can` |
 | Trang chủ | `front-page.php` đọc `?tim=`, `?trang=`; server lọc và phân trang, JS chỉ làm tức thì |
@@ -34,6 +34,7 @@
 | Tìm dự án không dấu | `Repository\ProjectRepository::search()` so bằng PHP vì MySQL không coi "đ" là "d" |
 | Khối loại căn hộ | `Model\Design` (+ `Variant` là phương án theo phong cách, `Panorama`, `Video`, `Estimate`), `templates/project/*` |
 | Ô nhập mới | `Admin\Field\TermSelect`, `Admin\Field\Money` |
+| Ô soạn thảo gọn (TinyMCE teeny) | `Admin\Field\Editor`, in ra bằng `Settings::html()` |
 | Bản đồ, YouTube | `Support\MapEmbed`, `Support\Youtube` |
 | Chuyển hướng 301 | `Frontend\Redirects` |
 | CSS, JS theo trang | `main.css` chung; `home`, `project` (css + js); `content.css`; `form.js` ở trang dự án và bài viết |
