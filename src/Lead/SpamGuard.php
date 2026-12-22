@@ -11,8 +11,8 @@ final class SpamGuard {
 	public const DUPLICATE_WINDOW  = 5 * MINUTE_IN_SECONDS;
 
 	/** Ô "website" ẩn với người, bot tự điền. */
-	public static function is_bot( string $honeypot ): bool {
-		return '' !== trim( $honeypot );
+	public static function is_bot( mixed $honeypot ): bool {
+		return is_scalar( $honeypot ) ? '' !== trim( (string) $honeypot ) : null !== $honeypot;
 	}
 
 	public static function is_rate_limited( string $ip ): bool {

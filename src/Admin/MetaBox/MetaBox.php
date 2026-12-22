@@ -65,7 +65,7 @@ abstract class MetaBox extends AdminService {
 			if ( $field->is_empty( $value ) ) {
 				delete_post_meta( $post_id, $field->key );
 			} else {
-				update_post_meta( $post_id, $field->key, $value );
+				update_post_meta( $post_id, $field->key, wp_slash( $value ) ); // update_post_meta tự bỏ một lớp "\\".
 			}
 		}
 
