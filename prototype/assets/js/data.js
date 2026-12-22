@@ -8,7 +8,7 @@
  */
 (function () {
   const img = (name) => `assets/img/mau/${name}.jpg`;
-  const set = (key) => ['khach', 'ngu', 'bep'].flatMap((room) => [img(`${key}-${room}-1`), img(`${key}-${room}-2`)]);
+  const set = (key) => ['khach-1', 'khach-2', 'ngu-1', 'ngu-2', 'bep-1', 'bep-2', 'khach-3', 'khach-4', 'ngu-3', 'bep-3'].map((n) => img(`${key}-${n}`));
   const HD = set('hd'), TCD = set('tcd'), JP = set('jp');
 
   const projects = [
@@ -26,7 +26,7 @@
   const tanCoDien = { name: 'Tân cổ điển', images: TCD };
   const japandi = { name: 'Japandi', images: JP };
   const plan = (n) => ({ before: `assets/img/hien-trang-${n}.svg`, after: `assets/img/mat-bang-${n}.svg`, size: n === '1pn' ? [1300, 950] : [1280, 840] });
-  const render3d = [HD[0], TCD[0], JP[1], HD[3], TCD[2], JP[4], HD[5], TCD[5], JP[2]];
+  const render3d = [HD[0], TCD[0], JP[1], HD[3], TCD[2], JP[4], HD[5], TCD[5], JP[2], TCD[6], HD[7], JP[8]];
   const pano = [
     { name: 'Phòng khách', img: img('360-khach') },
     { name: 'Phòng ngủ', img: img('360-ngu') },

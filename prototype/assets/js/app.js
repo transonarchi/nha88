@@ -129,23 +129,61 @@
     render();
   }
 
-  function gallery(images, alt) {
-    const more = images.length - 6;
-    return `<div class="gallery">${images.slice(0, 6).map((src, i) => `
-      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy">${i === 5 && more > 0 ? `<span class="more">+${more}</span>` : ''}</button>`).join('')}</div>`;
+  /* Slider cuộn ngang 2 dòng (tối đa 3 mục thì 1 dòng). Cuộn thật của trình duyệt nên vuốt được trên điện thoại. */
+  function slider(items) {
+    return `<div class="slider">
+      <div class="track${items.length > 3 ? '' : ' one-row'}" tabindex="0">${items.join('')}</div>
+      <button type="button" class="arrow prev" data-dir="-1" aria-label="Ảnh trước" hidden>‹</button>
+      <button type="button" class="arrow next" data-dir="1" aria-label="Ảnh sau" hidden>›</button>
+    </div>`;
+  }
+  const gallery = (images, alt) => slider(images.map((src, i) => `
+      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy"></button>`));
+  function bindSlider(root) {
+    const track = $('.track', root);
+    if (!track) return;
+    const [prev, next] = $$('.arrow', root);
+    const update = () => {
+      prev.hidden = track.scrollLeft < 4;
+      next.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(track);
+    [prev, next].forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: b.dataset.dir * track.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+  }
+
+  /* So sánh mặt bằng: kéo ở bất kỳ đâu trên ảnh, hoặc dùng phím mũi tên trên thanh kéo. */
+  const compare = (plan, name) => `
+    <div class="compare" style="--ratio:${plan.size[0] / plan.size[1]}">
+      <img src="${plan.after}" alt="Mặt bằng thiết kế ${esc(name)}" draggable="false">
+      <img class="before" src="${plan.before}" alt="Mặt bằng hiện trạng ${esc(name)}" draggable="false">
+      <span class="tag">Hiện trạng</span><span class="tag right">Thiết kế</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Kéo để so sánh hiện trạng và thiết kế">
+      <span class="handle" aria-hidden="true"></span>
+    </div>
+    <div class="compare-foot"><button type="button" class="pill" data-zoom="1">Xem ảnh lớn</button></div>`;
+  function bindCompare(root) {
+    const box = $('.compare', root);
+    if (!box) return;
+    const range = $('input', box);
+    const set = (v) => { range.value = v; box.style.setProperty('--x', range.value + '%'); };
+    const move = (e) => { const r = box.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+    range.addEventListener('input', () => set(range.value));
+    box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); move(e); });
+    box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) move(e); });
   }
   const estimate = (title, e) => `<div class="estimate"><h3>${title}</h3><p class="price">${vnd(e.price)}</p><ul>${e.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
 
   /* Danh sách nút của một loại căn: chỉ gồm phần có dữ liệu, đúng thứ tự bản vẽ. */
   function panels(u) {
     const list = u.styles.map((s) => ({ label: s.name, images: s.images, html: gallery(s.images, `${u.name} ${s.name}`) }));
-    if (u.plan) {
-      list.push({ label: 'Mặt bằng', images: [u.plan.before, u.plan.after], size: u.plan.size, html: `<div class="plans">${[['Hiện trạng', u.plan.before], ['Thiết kế', u.plan.after]].map(([t, src], i) => `
-        <figure><button type="button" data-zoom="${i}" aria-label="Phóng to mặt bằng ${t.toLowerCase()}"><img src="${src}" alt="Mặt bằng ${t.toLowerCase()} ${esc(u.name)}" width="640" height="420"></button><figcaption>${t}</figcaption></figure>`).join('')}</div>` });
-    }
+    if (u.plan) list.push({ label: 'Mặt bằng', images: [u.plan.before, u.plan.after], size: u.plan.size, html: compare(u.plan, u.name) });
     if (u.render3d) list.push({ label: '3D', images: u.render3d, html: gallery(u.render3d, `${u.name} 3D`) });
     if (u.pano) list.push({ label: '360°', pano: u.pano, html: `<div class="pano"></div>${u.pano.length > 1 ? `<div class="rooms">${u.pano.map((r, i) => `<button type="button" class="pill" data-room="${i}" aria-pressed="${!i}">${esc(r.name)}</button>`).join('')}</div>` : ''}` });
-    if (u.videos) list.push({ label: 'Video', html: `<div class="gallery">${u.videos.map((v, i) => `<button type="button" data-video="${i}" aria-label="Phát video ${esc(v.name)}"><img src="${v.cover}" alt="" width="1200" height="900" loading="lazy"><span class="play"></span><span class="cap">${esc(v.name)}</span></button>`).join('')}</div>` });
+    if (u.videos) {
+      list.push({ label: 'Video', html: slider(u.videos.map((v, i) => `
+      <button type="button" data-video="${i}" aria-label="Phát video ${esc(v.name)}"><img src="${v.cover}" alt="" width="1200" height="900" loading="lazy"><span class="play"></span><span class="cap">${esc(v.name)}</span></button>`)) });
+    }
     if (u.tho) list.push({ label: 'Dự toán phần thô', html: estimate('Dự toán phần thô', u.tho) });
     if (u.go) list.push({ label: 'Đồ gỗ', html: estimate('Đồ gỗ', u.go) });
     return list;
@@ -180,6 +218,8 @@
       if (viewer) { viewer.destroy(); viewer = null; }
       cur = list[i];
       view.innerHTML = cur.html;
+      bindSlider(view);
+      bindCompare(view);
       $$('.pill', $('.pills', el)).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
       if (cur.pano) room(0);
     }

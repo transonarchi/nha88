@@ -54,15 +54,15 @@ Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên d�
 
 | Nút | Cột phải |
 |---|---|
-| Từng phong cách | Ảnh 2 hàng × 3 cột, bấm mở popup phóng to; quá 6 ảnh thì ô thứ 6 ghi "+N". Mặc định Hiện đại, không có thì phong cách đầu tiên |
-| Mặt bằng | Hiện trạng và thiết kế đặt cạnh nhau |
+| Từng phong cách | Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to. Mặc định Hiện đại, không có thì phong cách đầu tiên |
+| Mặt bằng | So sánh hai ảnh chồng nhau, kéo thanh ở giữa: bên trái hiện trạng, bên phải thiết kế. Hai ảnh phải cùng khung và cùng tỉ lệ |
 | 3D | Như ảnh phong cách |
 | 360° | Kéo để xoay, chọn theo phòng |
-| Video | Lưới ảnh bìa, bấm mở popup phát |
+| Video | Slider ảnh bìa như ảnh phong cách, bấm mở popup phát |
 | Dự toán phần thô, Đồ gỗ | Số tiền và mô tả |
 | Đăng ký thi công | Popup đăng ký, kèm sẵn dự án và loại căn hộ |
 
-Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: các nút thành một hàng vuốt ngang, ảnh 2 cột.
+Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: các nút thành một hàng vuốt ngang, slider ảnh thấy khoảng 2 cột.
 
 ## 3. Đường dẫn cũ
 | Cũ | Chuyển hướng 301 về |
