@@ -21,6 +21,12 @@ if ( ! $nha88_plans ) {
 $nha88_pair = 2 === count( $nha88_plans );
 $nha88_size = wp_get_attachment_image_src( (int) end( $nha88_plans ), Setup::IMG_WIDE );
 ?>
+<div class="plan">
+<div class="tags">
+	<?php foreach ( array_keys( $nha88_plans ) as $nha88_label ) : ?>
+		<span class="tag"><?php echo esc_html( $nha88_label ); ?></span>
+	<?php endforeach; ?>
+</div>
 <div class="compare" style="--ratio:<?php echo esc_attr( (string) round( $nha88_size[1] / max( 1, $nha88_size[2] ), 4 ) ); ?>"<?php echo $nha88_pair ? ' data-compare' : ''; ?>>
 	<?php
 	foreach ( array_reverse( $nha88_plans ) as $nha88_label => $nha88_id ) {
@@ -37,15 +43,12 @@ $nha88_size = wp_get_attachment_image_src( (int) end( $nha88_plans ), Setup::IMG
 			]
 		);
 	}
-
-	foreach ( array_keys( $nha88_plans ) as $nha88_i => $nha88_label ) {
-		printf( '<span class="tag%s">%s</span>', $nha88_i ? ' right' : '', esc_html( $nha88_label ) );
-	}
 	?>
 	<?php if ( $nha88_pair ) : ?>
 		<input type="range" min="0" max="100" value="50" aria-label="Kéo để so sánh hiện trạng và thiết kế">
 		<span class="handle" aria-hidden="true"></span>
 	<?php endif; ?>
+</div>
 </div>
 <div class="compare-foot">
 	<?php foreach ( array_values( $nha88_plans ) as $nha88_i => $nha88_id ) : ?>

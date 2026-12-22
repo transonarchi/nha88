@@ -154,12 +154,14 @@
 
   /* So sánh mặt bằng: kéo ở bất kỳ đâu trên ảnh, hoặc dùng phím mũi tên trên thanh kéo. */
   const compare = (plan, name) => `
+    <div class="plan">
+    <div class="tags"><span class="tag">Hiện trạng</span><span class="tag">Thiết kế</span></div>
     <div class="compare" style="--ratio:${plan.size[0] / plan.size[1]}">
       <img src="${plan.after}" alt="Mặt bằng thiết kế ${esc(name)}" draggable="false">
       <img class="before" src="${plan.before}" alt="Mặt bằng hiện trạng ${esc(name)}" draggable="false">
-      <span class="tag">Hiện trạng</span><span class="tag right">Thiết kế</span>
       <input type="range" min="0" max="100" value="50" aria-label="Kéo để so sánh hiện trạng và thiết kế">
       <span class="handle" aria-hidden="true"></span>
+    </div>
     </div>
     <div class="compare-foot"><button type="button" class="pill" data-zoom="1">Xem ảnh lớn</button></div>`;
   function bindCompare(root) {
