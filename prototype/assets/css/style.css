@@ -60,7 +60,10 @@ h2, h3, p { margin: 0; }
 .unit { display: grid; grid-template-columns: 300px 1fr; gap: 40px; padding: 48px 0; border-bottom: 1px solid var(--line); }
 .side h2 { font: 500 30px/1.25 var(--font-display); }
 .of { margin-top: 4px; color: var(--accent-text); }
-.pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+.side h3 { margin-top: 20px; color: var(--muted); font-size: 14px; font-weight: 500; }
+.pills { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
+.styles [aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.side .btn { margin-top: 24px; }
 .side .btn { width: 100%; }
 .view { aspect-ratio: 900 / 470; }
 /* Slider ảnh cuộn ngang 2 dòng, 3 cột trong khung nhìn */
@@ -134,7 +137,9 @@ h2, h3, p { margin: 0; }
 
 @media (max-width: 1000px) {
   .unit { grid-template-columns: 1fr; gap: 20px; padding: 36px 0; }
-  .pills { flex-wrap: nowrap; overflow-x: auto; margin: 16px -20px; padding: 2px 20px; scrollbar-width: none; }
+  .pills { flex-wrap: nowrap; overflow-x: auto; margin: 8px -20px 0; padding: 2px 20px; scrollbar-width: none; }
+  .side h3 { margin-top: 14px; }
+  .side .btn { margin-top: 18px; }
   .pills .pill { flex: none; }
   .side .btn { width: auto; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px 0; }

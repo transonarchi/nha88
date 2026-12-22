@@ -60,10 +60,10 @@
   $$('dialog').forEach((d) => d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.popup-close')) d.close(); }));
 
   const form = $('#dang-ky form');
-  function openForm(unit, project) {
+  function openForm(unit, style, project) {
     form.reset(); form.hidden = false;
     $('#dang-ky .done').hidden = true; $('#f-error').textContent = '';
-    $('.context', form).innerHTML = `Loại căn hộ: <b>${esc(unit)}</b><br>Dự án: <b>${esc(project)}</b>`;
+    $('.context', form).innerHTML = `Loại căn hộ: <b>${esc(unit)}</b><br>Phong cách: <b>${esc(style)}</b><br>Dự án: <b>${esc(project)}</b>`;
     $('#dang-ky').showModal();
     form.phone.focus();
   }
@@ -174,36 +174,38 @@
   }
   const estimate = (title, e) => `<div class="estimate"><h3>${title}</h3><p class="price">${vnd(e.price)}</p><ul>${e.items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
 
-  /* Danh sách nút của một loại căn: chỉ gồm phần có dữ liệu, đúng thứ tự bản vẽ. */
-  function panels(u) {
-    const list = u.styles.map((s) => ({ label: s.name, images: s.images, html: gallery(s.images, `${u.name} ${s.name}`) }));
-    if (u.plan) list.push({ label: 'Mặt bằng', images: [u.plan.before, u.plan.after], size: u.plan.size, html: compare(u.plan, u.name) });
-    if (u.render3d) list.push({ label: '3D', images: u.render3d, html: gallery(u.render3d, `${u.name} 3D`) });
-    if (u.pano) list.push({ label: '360°', pano: u.pano, html: `<div class="pano"></div>${u.pano.length > 1 ? `<div class="rooms">${u.pano.map((r, i) => `<button type="button" class="pill" data-room="${i}" aria-pressed="${!i}">${esc(r.name)}</button>`).join('')}</div>` : ''}` });
-    if (u.videos) {
-      list.push({ label: 'Video', html: slider(u.videos.map((v, i) => `
+  /* Nội dung của một phương án (loại căn + phong cách): chỉ gồm phần có dữ liệu. */
+  function panels(u, o) {
+    const name = `${u.name} ${o.name}`;
+    const list = [{ label: 'Ảnh', images: o.images, html: gallery(o.images, name) }];
+    if (o.plan) list.push({ label: 'Mặt bằng', images: [u.current, o.plan], size: u.planSize, html: compare({ before: u.current, after: o.plan, size: u.planSize }, name) });
+    if (o.render3d) list.push({ label: '3D', images: o.render3d, html: gallery(o.render3d, `${name} 3D`) });
+    if (o.pano) list.push({ label: '360°', pano: o.pano, html: `<div class="pano"></div>${o.pano.length > 1 ? `<div class="rooms">${o.pano.map((r, i) => `<button type="button" class="pill" data-room="${i}" aria-pressed="${!i}">${esc(r.name)}</button>`).join('')}</div>` : ''}` });
+    if (o.videos) {
+      list.push({ label: 'Video', videos: o.videos, html: slider(o.videos.map((v, i) => `
       <button type="button" data-video="${i}" aria-label="Phát video ${esc(v.name)}"><img src="${v.cover}" alt="" width="1200" height="900" loading="lazy"><span class="play"></span><span class="cap">${esc(v.name)}</span></button>`)) });
     }
-    if (u.tho) list.push({ label: 'Dự toán phần thô', html: estimate('Dự toán phần thô', u.tho) });
-    if (u.go) list.push({ label: 'Đồ gỗ', html: estimate('Đồ gỗ', u.go) });
+    if (o.tho) list.push({ label: 'Dự toán phần thô', html: estimate(`Dự toán phần thô, phong cách ${esc(o.name)}`, o.tho) });
+    if (o.go) list.push({ label: 'Đồ gỗ', html: estimate(`Đồ gỗ, phong cách ${esc(o.name)}`, o.go) });
     return list;
   }
 
   function unitBlock(u, p) {
-    const list = panels(u);
-    const first = Math.max(0, list.findIndex((x) => x.label === 'Hiện đại'));
     const el = document.createElement('section');
     el.className = 'unit';
     el.innerHTML = `
       <div class="side">
         <h2>${esc(u.name)}</h2>
         <p class="of">${esc(p.name)}</p>
-        <div class="pills">${list.map((x, i) => `<button type="button" class="pill" data-i="${i}">${esc(x.label)}</button>`).join('')}</div>
+        <h3>Phong cách</h3>
+        <div class="pills styles">${u.options.map((o, i) => `<button type="button" class="pill" data-style="${i}">${esc(o.name)}</button>`).join('')}</div>
+        <h3>Xem</h3>
+        <div class="pills parts"></div>
         <button type="button" class="btn" data-dang-ky>Đăng ký thi công</button>
       </div>
       <div class="view"></div>`;
     const view = $('.view', el);
-    let cur, viewer;
+    let option, list, cur, viewer;
 
     function room(i) {
       if (viewer) { viewer.destroy(); viewer = null; }
@@ -220,19 +222,28 @@
       view.innerHTML = cur.html;
       bindSlider(view);
       bindCompare(view);
-      $$('.pill', $('.pills', el)).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
+      $$('.parts .pill', el).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
       if (cur.pano) room(0);
+    }
+    /* Đổi phong cách: giữ phần đang xem để so sánh (vd. dự toán); phong cách mới không có phần đó thì về Ảnh. */
+    function pick(i) {
+      option = u.options[i];
+      list = panels(u, option);
+      $('.parts', el).innerHTML = list.map((x, n) => `<button type="button" class="pill" data-i="${n}">${esc(x.label)}</button>`).join('');
+      $$('.styles .pill', el).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.style === i));
+      show(Math.max(0, list.findIndex((x) => cur && x.label === cur.label)));
     }
     el.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.i) show(+b.dataset.i);
+      if (b.dataset.style) pick(+b.dataset.style);
+      else if (b.dataset.i) show(+b.dataset.i);
       else if (b.dataset.room) room(+b.dataset.room);
       else if (b.dataset.zoom) zoom(cur, +b.dataset.zoom);
-      else if (b.dataset.video) playVideo(u.videos[+b.dataset.video]);
-      else if ('dangKy' in b.dataset) openForm(u.name, p.name);
+      else if (b.dataset.video) playVideo(cur.videos[+b.dataset.video]);
+      else if ('dangKy' in b.dataset) openForm(u.name, option.name, p.name);
     });
-    show(first);
+    pick(Math.max(0, u.options.findIndex((o) => o.name === 'Hiện đại')));
     return el;
   }
 
