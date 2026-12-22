@@ -11,6 +11,9 @@
   const done = popup.querySelector('.done');
   const error = form.querySelector('.error');
   const fields = form.elements;
+  const submit = form.querySelector('[type=submit]');
+  const sending = form.querySelector('.sending');
+  const submitText = submit.textContent;
 
   /* Dòng "Nhãn: giá trị" trong ô ngữ cảnh; dùng textContent nên tên có ký tự lạ vẫn an toàn. */
   function line(label, value) {
@@ -43,6 +46,14 @@
     if (message) fields.phone.focus();
   }
 
+  /* Đang gửi: khoá nút, đổi chữ và hiện dòng báo để khách biết cần chờ. */
+  function setSending(on) {
+    submit.disabled = on;
+    submit.classList.toggle('is-sending', on);
+    submit.textContent = on ? 'Đang gửi…' : submitText;
+    sending.textContent = on ? 'Đang gửi thông tin, vui lòng chờ trong giây lát.' : '';
+  }
+
   document.addEventListener('click', (e) => {
     const button = e.target.closest('[data-open-form]');
     if (button) open(button);
@@ -51,7 +62,6 @@
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const submit = form.querySelector('[type=submit]');
     if (submit.disabled) return;
     if (!/^(0|\+?84)[1-9]\d{8,9}$/.test(fields.phone.value.replace(/[\s.()-]/g, ''))) {
       showError('Số điện thoại chưa đúng, ví dụ 0912 345 678.', true);
@@ -63,7 +73,7 @@
     data.page_url = location.href;
     data.referrer = document.referrer;
 
-    submit.disabled = true;
+    setSending(true);
     try {
       const res = await fetch(NHA88.restUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       const json = await res.json().catch(() => ({}));
@@ -78,7 +88,7 @@
     } catch (err) {
       showError(NHA88.errorText);
     } finally {
-      submit.disabled = false;
+      setSending(false);
     }
   });
 })();

@@ -28,6 +28,7 @@ defined( 'ABSPATH' ) || exit;
 			<input id="f-website" name="website" tabindex="-1" autocomplete="off">
 		</div>
 		<button class="btn" type="submit">Gửi đăng ký</button>
+		<p class="sending" role="status"></p>
 	</form>
 	<p class="done" role="status" hidden><?php echo esc_html( Settings::text( 'form_success' ) ); ?></p>
 </dialog>

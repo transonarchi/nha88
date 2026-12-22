@@ -49,9 +49,18 @@ final class SettingsPage extends AdminService {
 				],
 			],
 			'form'   => [
-				'title'  => 'Form đăng ký',
+				'title'  => 'Form và email nhận',
 				'fields' => [
-					new Textarea( 'lead_emails', 'Email nhận đăng ký', [ 'desc' => 'Mỗi dòng một email. Để trống thì gửi về email quản trị.', 'sanitize' => [ $this, 'sanitize_emails' ] ] ),
+					new Textarea(
+						'lead_emails',
+						'Danh sách email nhận thông tin từ form',
+						[
+							'rows'        => 5,
+							'placeholder' => 'ten@congty.vn',
+							'desc'        => sprintf( 'Mỗi dòng một email, email nào cũng nhận được khi khách gửi form. Để trống thì gửi về email quản trị: %s', get_option( 'admin_email' ) ),
+							'sanitize'    => [ $this, 'sanitize_emails' ],
+						]
+					),
 					new Text( 'form_success', 'Thông báo gửi thành công' ),
 				],
 			],
@@ -121,8 +130,14 @@ final class SettingsPage extends AdminService {
 	}
 
 	public function sanitize_emails( mixed $raw ): string {
-		$lines = preg_split( '/[\s,;]+/', is_scalar( $raw ) ? (string) $raw : '' ) ?: [];
+		$lines  = preg_split( '/[\s,;]+/', is_scalar( $raw ) ? (string) $raw : '', -1, PREG_SPLIT_NO_EMPTY ) ?: [];
+		$emails = array_filter( $lines, 'is_email' );
+		$wrong  = array_diff( $lines, $emails );
 
-		return implode( "\n", array_values( array_filter( array_map( 'sanitize_email', $lines ), 'is_email' ) ) );
+		if ( $wrong ) {
+			add_settings_error( Settings::OPTION, 'lead_emails', 'Đã lưu cài đặt, nhưng bỏ qua email không đúng: ' . esc_html( implode( ', ', $wrong ) ), 'warning' );
+		}
+
+		return implode( "\n", array_unique( $emails ) );
 	}
 }
