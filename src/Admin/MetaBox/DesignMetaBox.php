@@ -48,7 +48,7 @@ final class DesignMetaBox extends MetaBox {
 				'add_text'    => '+ Thêm phong cách',
 				'title_field' => 'phong_cach',
 				'unique'      => 'phong_cach',
-				'desc'        => 'Mỗi phong cách một tab, thứ tự tab là thứ tự nút trên web. Phần nào để trống thì nút đó không hiện ở phong cách này. Trang dự án mở sẵn phong cách Hiện đại, không có thì mở tab đầu tiên. Thêm tên phong cách mới ở menu Loại căn hộ > Phong cách.',
+				'desc'        => 'Mỗi phong cách một tab. Nút trên web xếp theo tên phong cách tăng dần, muốn đổi thứ tự thì thêm số vào đầu tên. Phần nào để trống thì nút đó không hiện ở phong cách này. Trang dự án mở sẵn phong cách Hiện đại, không có thì mở phong cách đầu tiên. Thêm tên phong cách mới ở menu Loại căn hộ > Phong cách.',
 				'fields'      => $this->variant_fields(),
 			] ),
 		];

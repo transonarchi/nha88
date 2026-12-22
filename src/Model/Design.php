@@ -42,12 +42,14 @@ final class Design {
 		return $this->project_id() ? Project::from( $this->project_id() ) : null;
 	}
 
-	/** @return list<Variant> Phương án theo phong cách, theo thứ tự đã nhập. */
+	/** @return list<Variant> Phương án theo phong cách, xếp theo tên tăng dần (số đứng đầu tên tính theo giá trị: 2 trước 10). */
 	public function variants(): array {
 		if ( null === $this->variants ) {
 			$rows           = $this->meta[ Meta::PHUONG_AN ] ?? [];
 			$rows           = is_array( $rows ) ? array_filter( $rows, 'is_array' ) : [];
 			$this->variants = array_values( array_filter( array_map( [ Variant::class, 'from_row' ], $rows ) ) );
+
+			usort( $this->variants, static fn ( Variant $a, Variant $b ): int => strnatcasecmp( remove_accents( $a->name ), remove_accents( $b->name ) ) );
 		}
 
 		return $this->variants;

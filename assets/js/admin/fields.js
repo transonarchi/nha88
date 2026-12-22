@@ -104,7 +104,7 @@
       return tab;
     }), rep.querySelector(':scope > [data-repeater-add]') || bar.lastElementChild);
     // Giữ tab đang mở sau khi bấm Cập nhật.
-    try { sessionStorage.setItem(TAB_KEY, rows.indexOf(active)); } catch (err) { /* không bắt buộc */ }
+    try { sessionStorage.setItem(TAB_KEY, titleOf(active)); } catch (err) { /* không bắt buộc */ }
 
     const selects = rows.map((row) => row.querySelector('select[name$="[' + rep.dataset.unique + ']"]')).filter(Boolean);
     selects.forEach((select) => $$('option', select).forEach((option) => {
@@ -113,9 +113,12 @@
   }
 
   $$('.nha88-repeater.is-tabs').forEach((rep) => {
-    let saved = 0;
-    try { saved = Number(sessionStorage.getItem(TAB_KEY)); } catch (err) { /* không bắt buộc */ }
-    openTab(rep, rowsOf(rep)[saved]);
+    // Xếp tab theo tên phong cách, giống thứ tự nút trên trang dự án.
+    const rows = rowsOf(rep).sort((a, b) => titleOf(a).localeCompare(titleOf(b), 'vi', { numeric: true }));
+    rep.querySelector(':scope > .nha88-repeater__rows').append(...rows);
+    let saved = '';
+    try { saved = sessionStorage.getItem(TAB_KEY); } catch (err) { /* không bắt buộc */ }
+    openTab(rep, rows.find((row) => titleOf(row) === saved));
   });
 
   document.addEventListener('click', (e) => {
@@ -173,7 +176,6 @@
     } else if (!isTab && t.closest('.nha88-repeater__head') && !t.closest('button')) {
       row.classList.toggle('is-collapsed');
     }
-    if (isTab && t.closest('.nha88-repeater__tools')) openTab(rep, row);
   });
 
   // Tiêu đề dòng cập nhật theo ô được chọn làm tiêu đề.

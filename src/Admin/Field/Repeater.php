@@ -43,8 +43,10 @@ final class Repeater extends Field {
 			<div class="nha88-repeater__head">
 				<span class="nha88-repeater__title" data-title-field="<?php echo esc_attr( $title_key ); ?>"><?php echo esc_html( '' !== $title ? $title : 'Dòng mới' ); ?></span>
 				<span class="nha88-repeater__tools">
-					<button type="button" class="button-link" data-repeater-up<?php echo $this->is_tabs() ? '>← Sang trái' : ' aria-label="Lên">↑'; ?></button>
-					<button type="button" class="button-link" data-repeater-down<?php echo $this->is_tabs() ? '>Sang phải →' : ' aria-label="Xuống">↓'; ?></button>
+					<?php if ( ! $this->is_tabs() ) : ?>
+						<button type="button" class="button-link" data-repeater-up aria-label="Lên">↑</button>
+						<button type="button" class="button-link" data-repeater-down aria-label="Xuống">↓</button>
+					<?php endif; ?>
 					<button type="button" class="button-link nha88-repeater__delete" data-repeater-remove>Xoá<?php echo $this->is_tabs() ? ' tab này' : ''; ?></button>
 				</span>
 			</div>

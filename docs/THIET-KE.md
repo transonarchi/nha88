@@ -62,7 +62,7 @@ Phương án thiếu trường nào thì nút tương ứng không hiện ở ph
 ### 2.3 Trang dự án
 Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên dự án, hàng nút **Phong cách**, hàng nút **Xem**. Cột phải: nội dung của phong cách và phần đang chọn. 5 khối mỗi trang.
 
-Mặc định phong cách Hiện đại, không có thì phong cách đầu tiên. Đổi phong cách thì giữ phần đang xem (để so sánh, vd. dự toán); phong cách mới không có phần đó thì về phần đầu tiên (thường là 3D).
+Nút phong cách xếp theo tên tăng dần. Mặc định phong cách Hiện đại, không có thì phong cách đầu tiên. Đổi phong cách thì giữ phần đang xem (để so sánh, vd. dự toán); phong cách mới không có phần đó thì về phần đầu tiên (thường là 3D).
 
 | Nút | Cột phải |
 |---|---|
