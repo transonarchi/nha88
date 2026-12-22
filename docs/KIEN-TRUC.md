@@ -36,6 +36,7 @@
 | Bản đồ, YouTube | `Support\MapEmbed`, `Support\Youtube` |
 | Chuyển hướng 301 | `Frontend\Redirects` |
 | CSS, JS theo trang | `main.css` chung; `home`, `project` (css + js); `content.css`; `form.js` ở trang dự án và bài viết |
+| Nút hỗ trợ, popup đặt lịch hẹn | `templates/layout/support.php`, `booking-popup.php`; `support.js` (đóng mở bảng nút), `form.js` (dùng chung cho mọi popup có form, nạp ở mọi trang khi bật đặt lịch); ô ẩn `type=dat-lich` để email và danh sách khách ghi "Đặt lịch hẹn" |
 | Dữ liệu mẫu | `Demo\DemoData` viết tay theo `prototype/assets/js/data.js`, ảnh trong `assets/img/demo/`; bỏ `tools/demo-data.sh` |
 
 Khi deploy bản này lên web đang có dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại; điền lại Thông tin công ty và Bản đồ Google trong Cài đặt theme.

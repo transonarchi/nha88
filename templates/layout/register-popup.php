@@ -9,7 +9,7 @@ use Nha88\Core\Settings;
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<dialog class="popup" id="dang-ky" aria-labelledby="dang-ky-title">
+<dialog class="popup" id="dang-ky" data-form-popup aria-labelledby="dang-ky-title">
 	<button class="popup-close" type="button" aria-label="Đóng">×</button>
 	<form novalidate>
 		<h2 id="dang-ky-title">Đăng ký thi công</h2>

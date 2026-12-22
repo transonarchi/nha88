@@ -43,6 +43,7 @@ Trường nào trống thì nút tương ứng không hiện.
 - Đầu trang chỉ có tên công ty ở giữa, bấm về trang chủ. Không menu.
 - Chân trang 4 cột: logo · tên và thông tin công ty · liên hệ (email, SĐT) · bản đồ Google.
 - Điện thoại có thanh đáy "Gọi ngay · Chat Zalo".
+- Mọi trang có **nút hỗ trợ** nổi ở góc dưới phải (điện thoại: nằm trên thanh đáy). Bấm vào mở bảng 3 nút: Zalo, Gọi điện, Đặt lịch hẹn. Đặt lịch hẹn mở popup chỉ có ô số điện thoại, gửi về cùng danh sách email và danh sách khách như form đăng ký. Nhãn, số điện thoại và chữ trong popup nhập ở Cài đặt theme > Nút hỗ trợ; để trống nhãn nút nào thì ẩn nút đó.
 
 ### 2.2 Trang chủ
 - Ô tìm: lọc ngay khi gõ, không phân biệt dấu, tìm trên tất cả dự án.

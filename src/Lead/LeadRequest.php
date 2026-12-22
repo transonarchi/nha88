@@ -13,6 +13,9 @@ use Nha88\Support\Request;
  */
 final class LeadRequest {
 
+	/** Giá trị ô ẩn `type` của popup đặt lịch hẹn. */
+	public const TYPE_BOOKING = 'dat-lich';
+
 	private function __construct(
 		public readonly string $name,
 		public readonly string $phone,
@@ -27,6 +30,7 @@ final class LeadRequest {
 		public readonly string $source,
 		public readonly string $ip,
 		public readonly string $user_agent,
+		public readonly bool $is_booking,
 	) {}
 
 	/** Trả null nếu số điện thoại không hợp lệ. */
@@ -49,6 +53,8 @@ final class LeadRequest {
 		$design  = Design::from( absint( $raw( 'design_id' ) ) );
 		$project = $design ? $design->project() : Project::from( absint( $raw( 'project_id' ) ) );
 
+		$is_booking = self::TYPE_BOOKING === $raw( 'type' );
+
 		$page_url = $url( 'page_url' );
 		$referrer = $url( 'referrer' );
 
@@ -59,13 +65,14 @@ final class LeadRequest {
 			project_name: $project?->name() ?? '',
 			design_id: $design?->id() ?? 0,
 			design_title: $design?->title() ?? '',
-			context: $text( 'context', 200 ),
+			context: $is_booking ? 'Đặt lịch hẹn' : $text( 'context', 200 ),
 			note: mb_substr( sanitize_textarea_field( $raw( 'note' ) ), 0, 2000 ),
 			page_url: $page_url,
 			referrer: $referrer,
 			source: Request::source( $page_url, $referrer ),
 			ip: Request::ip(),
 			user_agent: Request::user_agent(),
+			is_booking: $is_booking,
 		);
 	}
 

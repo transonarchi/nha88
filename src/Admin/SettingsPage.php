@@ -64,6 +64,22 @@ final class SettingsPage extends AdminService {
 					new Text( 'form_success', 'Thông báo gửi thành công' ),
 				],
 			],
+			'hotro'  => [
+				'title'  => 'Nút hỗ trợ',
+				'fields' => [
+					new Text( 'support_label', 'Nhãn nút hỗ trợ', [ 'desc' => 'Nút nổi ở góc dưới bên phải mọi trang. Để trống thì chỉ hiện biểu tượng.' ] ),
+					new Text( 'support_zalo_label', 'Nhãn nút Zalo', [ 'desc' => 'Để trống nhãn thì ẩn nút này.' ] ),
+					new Text( 'support_zalo', 'Số Zalo của nút', [ 'placeholder' => Settings::text( 'zalo' ) ?: Settings::text( 'hotline' ), 'desc' => 'Để trống thì dùng số ở tab Thông tin chung.' ] ),
+					new Text( 'support_call_label', 'Nhãn nút gọi điện', [ 'desc' => 'Để trống nhãn thì ẩn nút này.' ] ),
+					new Text( 'support_phone', 'Số điện thoại của nút', [ 'placeholder' => Settings::text( 'hotline' ), 'desc' => 'Để trống thì dùng số ở tab Thông tin chung.' ] ),
+					new Text( 'support_booking_label', 'Nhãn nút đặt lịch hẹn', [ 'desc' => 'Để trống nhãn thì ẩn nút này và popup đặt lịch hẹn.' ] ),
+					new Text( 'booking_title', 'Popup đặt lịch: tiêu đề' ),
+					new Textarea( 'booking_text', 'Popup đặt lịch: nội dung mô tả', [ 'rows' => 4 ] ),
+					new Text( 'booking_phone_label', 'Popup đặt lịch: nhãn ô số điện thoại' ),
+					new Text( 'booking_submit', 'Popup đặt lịch: nhãn nút gửi' ),
+					new Text( 'booking_success', 'Popup đặt lịch: thông báo gửi thành công', [ 'desc' => 'Thông tin khách gửi về các email ở tab Form và email nhận.' ] ),
+				],
+			],
 			'machen' => [
 				'title'  => 'Mã chèn',
 				'fields' => [

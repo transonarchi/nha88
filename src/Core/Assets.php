@@ -33,7 +33,9 @@ final class Assets implements Service {
 			$this->style( 'nha88-content', 'assets/css/content.css' );
 		}
 
-		if ( self::has_form() ) {
+		$this->script( 'nha88-support', 'assets/js/support.js' );
+
+		if ( self::has_form() || Settings::has_booking() ) {
 			$this->script( 'nha88-form', 'assets/js/form.js' );
 			wp_localize_script(
 				'nha88-form',
