@@ -75,6 +75,8 @@ Mặc định phong cách Hiện đại, không có thì phong cách đầu tiê
 
 Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: mỗi nhóm nút thành một hàng vuốt ngang, slider ảnh thấy khoảng 2 cột.
 
+Khung nội dung (mọi trang): tới 1280px như cũ, màn hình rộng hơn thì chiếm 90% chiều ngang, tối đa 1920px. Bài viết và trang chữ giữ khung hẹp 860px cho dễ đọc.
+
 ## 3. Đường dẫn cũ
 | Cũ | Chuyển hướng 301 về |
 |---|---|
