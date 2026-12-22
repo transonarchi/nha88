@@ -105,7 +105,6 @@ final class Importer {
 			$variants[] = [
 				'phong_cach' => $this->style( $slug ),
 				'mat_bang'   => '' !== $variant['plan'] ? $this->image( $variant['plan'] ) : '',
-				'anh'        => $this->images( $variant['images'] ),
 				'anh_3d'     => $this->images( $variant['renders'] ),
 				'anh_360'    => $panoramas,
 				'videos'     => $videos,

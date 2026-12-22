@@ -42,15 +42,14 @@
   const PANO = [{ name: 'Phòng khách', img: img('360-khach') }, { name: 'Phòng ngủ', img: img('360-ngu') }, { name: 'Bếp', img: img('360-bep') }];
   const round = (n) => Math.round(n / 1e6) * 1e6;
 
-  /* has: phần đã nhập của phương án, vd. 'mb 3d 360 video tho go'. Phần thiếu thì nút không hiện. */
+  /* has: phần đã nhập của phương án, vd. 'mb 360 video tho go'. Phần thiếu thì nút không hiện. */
   function option(key, plan, has, tho, go) {
     const on = (k) => has.split(' ').includes(k);
     const im = IMAGES[key];
     return {
       name: NAMES[key],
-      images: im,
+      render3d: im,
       plan: on('mb') ? `assets/img/mat-bang-${plan}${key === 'hd' ? '' : '-' + key}.svg` : null,
-      render3d: on('3d') ? [im[7], im[4], im[2], im[9], im[8], im[0]] : null,
       pano: on('360') ? PANO : null,
       videos: on('video') ? [{ name: `Tham quan căn ${NAMES[key]}`, cover: im[1] }, { name: 'Phòng ngủ sau hoàn thiện', cover: im[3] }] : null,
       tho: on('tho') ? { price: round(tho * PRICE[key]), items: THO[key] } : null,
@@ -66,13 +65,13 @@
   });
 
   const units = [
-    unit('Căn 2PN 63 m²', '2pn', 85e6, 195e6, { hd: 'mb 3d 360 video tho go', tcd: 'mb 3d tho go', jp: 'mb 3d video tho go' }),
-    unit('Căn 1PN 47 m²', '1pn', 58e6, 132e6, { hd: 'mb 3d 360 tho go', jp: 'mb tho go' }),
-    unit('Căn 3PN 82 m²', '2pn', 120e6, 285e6, { tcd: 'mb 3d video tho go', hd: 'mb 3d tho go' }),
+    unit('Căn 2PN 63 m²', '2pn', 85e6, 195e6, { hd: 'mb 360 video tho go', tcd: 'mb tho go', jp: 'mb video tho go' }),
+    unit('Căn 1PN 47 m²', '1pn', 58e6, 132e6, { hd: 'mb 360 tho go', jp: 'mb tho go' }),
+    unit('Căn 3PN 82 m²', '2pn', 120e6, 285e6, { tcd: 'mb video tho go', hd: 'mb tho go' }),
     unit('Căn studio 31 m²', '1pn', 40e6, 88e6, { jp: 'mb go' }),
-    unit('Căn 2PN 59 m²', '2pn', 79e6, 182e6, { hd: 'mb 3d tho go', jp: 'mb 3d tho go' }),
+    unit('Căn 2PN 59 m²', '2pn', 79e6, 182e6, { hd: 'mb tho go', jp: 'mb tho go' }),
     unit('Căn 2PN góc 68 m²', '2pn', 92e6, 21e7, { hd: 'mb 360 video tho go', tcd: 'mb tho go' }),
-    unit('Căn 3PN góc 90 m²', '2pn', 135e6, 32e7, { tcd: 'mb 3d tho go' }),
+    unit('Căn 3PN góc 90 m²', '2pn', 135e6, 32e7, { tcd: 'mb tho go' }),
   ];
 
   window.SITE = {

@@ -16,9 +16,6 @@ final class DemoData {
 
 	private const STYLE_FILES = [ 'hien-dai' => 'hd', 'tan-co-dien' => 'tcd', 'japandi' => 'jp' ];
 
-	/** Ảnh 3D của mỗi phong cách. */
-	private const RENDERS = [ 'khach-4', 'bep-1', 'ngu-1', 'bep-3', 'ngu-3', 'khach-1' ];
-
 	/** Chênh lệch giá minh họa giữa các phong cách, phần trăm. */
 	private const PRICE = [ 'hien-dai' => 100, 'tan-co-dien' => 135, 'japandi' => 110 ];
 
@@ -72,19 +69,19 @@ final class DemoData {
 	}
 
 	/**
-	 * Mỗi loại căn: phong cách => các phần đã nhập (mb mặt bằng, 3d, 360, video, tho, go). Phần thiếu thì nút không hiện.
+	 * Mỗi loại căn: phong cách => các phần đã nhập ngoài ảnh 3D (mb mặt bằng, 360, video, tho, go). Phần thiếu thì nút không hiện.
 	 *
 	 * @return list<array{name: string, before: string, variants: array<string, array<string, mixed>>}>
 	 */
 	public static function units(): array {
 		return [
-			self::unit( 'Căn 2PN 63 m²', '2pn', 85, 195, [ 'hien-dai' => 'mb 3d 360 video tho go', 'tan-co-dien' => 'mb 3d tho go', 'japandi' => 'mb 3d video tho go' ] ),
-			self::unit( 'Căn 1PN 47 m²', '1pn', 58, 132, [ 'hien-dai' => 'mb 3d 360 tho go', 'japandi' => 'mb tho go' ] ),
-			self::unit( 'Căn 3PN 82 m²', '2pn', 120, 285, [ 'tan-co-dien' => 'mb 3d video tho go', 'hien-dai' => 'mb 3d tho go' ] ),
+			self::unit( 'Căn 2PN 63 m²', '2pn', 85, 195, [ 'hien-dai' => 'mb 360 video tho go', 'tan-co-dien' => 'mb tho go', 'japandi' => 'mb video tho go' ] ),
+			self::unit( 'Căn 1PN 47 m²', '1pn', 58, 132, [ 'hien-dai' => 'mb 360 tho go', 'japandi' => 'mb tho go' ] ),
+			self::unit( 'Căn 3PN 82 m²', '2pn', 120, 285, [ 'tan-co-dien' => 'mb video tho go', 'hien-dai' => 'mb tho go' ] ),
 			self::unit( 'Căn studio 31 m²', '1pn', 40, 88, [ 'japandi' => 'mb go' ] ),
-			self::unit( 'Căn 2PN 59 m²', '2pn', 79, 182, [ 'hien-dai' => 'mb 3d tho go', 'japandi' => 'mb 3d tho go' ] ),
+			self::unit( 'Căn 2PN 59 m²', '2pn', 79, 182, [ 'hien-dai' => 'mb tho go', 'japandi' => 'mb tho go' ] ),
 			self::unit( 'Căn 2PN góc 68 m²', '2pn', 92, 210, [ 'hien-dai' => 'mb 360 video tho go', 'tan-co-dien' => 'mb tho go' ] ),
-			self::unit( 'Căn 3PN góc 90 m²', '2pn', 135, 320, [ 'tan-co-dien' => 'mb 3d tho go' ] ),
+			self::unit( 'Căn 3PN góc 90 m²', '2pn', 135, 320, [ 'tan-co-dien' => 'mb tho go' ] ),
 		];
 	}
 
@@ -106,12 +103,9 @@ final class DemoData {
 		return $files;
 	}
 
-	/**
-	 * @param list<string> $rooms
-	 * @return list<string>
-	 */
-	private static function style_images( string $style, array $rooms = self::ROOMS ): array {
-		return array_map( static fn ( string $room ): string => self::STYLE_FILES[ $style ] . '-' . $room . '.jpg', $rooms );
+	/** @return list<string> Ảnh 3D của một phong cách. */
+	private static function style_images( string $style ): array {
+		return array_map( static fn ( string $room ): string => self::STYLE_FILES[ $style ] . '-' . $room . '.jpg', self::ROOMS );
 	}
 
 	private static function plan_image( string $plan, string $style ): string {
@@ -132,9 +126,8 @@ final class DemoData {
 			$price = static fn ( int $millions ): int => (int) round( $millions * self::PRICE[ $style ] / 100 ) * 1000000;
 
 			$variants[ $style ] = [
-				'images'     => self::style_images( $style ),
 				'plan'       => isset( $has['mb'] ) ? self::plan_image( $plan, $style ) : '',
-				'renders'    => isset( $has['3d'] ) ? self::style_images( $style, self::RENDERS ) : [],
+				'renders'    => self::style_images( $style ),
 				'panoramas'  => isset( $has['360'] ) ? array_map( static fn ( string $file ): string => $file . '.jpg', self::PANORAMAS ) : [],
 				// Video thử của YouTube, chỉ để xem cách phát.
 				'videos'     => isset( $has['video'] ) ? [ 'Video mẫu' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE' ] : [],

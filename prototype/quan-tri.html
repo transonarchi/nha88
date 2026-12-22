@@ -70,7 +70,6 @@
       <div class="grid">
         <div><span class="label">Phong cách</span><select aria-label="Phong cách"><option>${o.name}</option></select></div>
         <div><span class="label">Mặt bằng thiết kế</span><img class="plan" src="${o.plan}" alt=""><br><span class="btn">Chọn ảnh</span></div>
-        <div class="wide"><span class="label">Ảnh thiết kế</span>${thumbs(o.images)}<span class="btn">Thêm ảnh</span></div>
         <div class="wide"><span class="label">Ảnh 3D</span>${thumbs(o.render3d)}<span class="btn">Thêm ảnh</span></div>
         <div class="wide"><span class="label">Ảnh 360°</span>${o.pano ? o.pano.map((r) => `<div class="row"><input aria-label="Tên phòng" value="${r.name}"><div class="thumbs"><img src="${r.img}" alt=""></div></div>`).join('') : '<p class="empty">Chưa có, nút 360° không hiện ở phong cách này</p>'}<span class="btn">Thêm phòng</span></div>
         <div class="wide"><span class="label">Video</span>${o.videos ? o.videos.map((v) => `<div class="row"><input aria-label="Tên video" value="${v.name}"><input aria-label="Link YouTube" value="https://www.youtube.com/watch?v=…"></div>`).join('') : '<p class="empty">Chưa có, nút Video không hiện ở phong cách này</p>'}<span class="btn">Thêm video</span></div>

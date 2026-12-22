@@ -7,13 +7,12 @@ use Nha88\Content\Taxonomy\Style;
 use Nha88\Support\Youtube;
 
 /**
- * Phương án: một loại căn hộ theo một phong cách, có ảnh, mặt bằng, 3D, 360°, video, dự toán riêng.
+ * Phương án: một loại căn hộ theo một phong cách, có 3D, mặt bằng, 360°, video, dự toán riêng.
  * Dựng từ một dòng của meta Meta::PHUONG_AN.
  */
 final class Variant {
 
 	/**
-	 * @param list<int>      $image_ids
 	 * @param list<int>      $render_ids
 	 * @param list<Panorama> $panoramas
 	 * @param list<Video>    $videos
@@ -22,7 +21,6 @@ final class Variant {
 		public readonly int $style_id,
 		public readonly string $name,
 		public readonly string $slug,
-		public readonly array $image_ids,
 		public readonly int $plan_id,
 		public readonly array $render_ids,
 		public readonly array $panoramas,
@@ -47,7 +45,6 @@ final class Variant {
 			style_id: $term->term_id,
 			name: html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ),
 			slug: $term->slug,
-			image_ids: self::ids( $row['anh'] ?? [] ),
 			plan_id: absint( $row['mat_bang'] ?? 0 ),
 			render_ids: self::ids( $row['anh_3d'] ?? [] ),
 			panoramas: self::panoramas( $row['anh_360'] ?? [] ),
@@ -59,12 +56,11 @@ final class Variant {
 		return $variant->all_image_ids() || $variant->videos || $variant->rough || $variant->wood ? $variant : null;
 	}
 
-	/** @return list<int> Mọi ảnh của phương án, ảnh thiết kế trước. */
+	/** @return list<int> Mọi ảnh của phương án, ảnh 3D trước. */
 	public function all_image_ids(): array {
 		return array_values(
 			array_filter(
 				[
-					...$this->image_ids,
 					...$this->render_ids,
 					$this->plan_id,
 					...array_map( static fn ( Panorama $pano ): int => $pano->image_id, $this->panoramas ),

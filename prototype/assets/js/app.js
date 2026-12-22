@@ -177,9 +177,8 @@
   /* Nội dung của một phương án (loại căn + phong cách): chỉ gồm phần có dữ liệu. */
   function panels(u, o) {
     const name = `${u.name} ${o.name}`;
-    const list = [{ label: 'Ảnh', images: o.images, html: gallery(o.images, name) }];
+    const list = [{ label: '3D', images: o.render3d, html: gallery(o.render3d, name) }];
     if (o.plan) list.push({ label: 'Mặt bằng', images: [u.current, o.plan], size: u.planSize, html: compare({ before: u.current, after: o.plan, size: u.planSize }, name) });
-    if (o.render3d) list.push({ label: '3D', images: o.render3d, html: gallery(o.render3d, `${name} 3D`) });
     if (o.pano) list.push({ label: '360°', pano: o.pano, html: `<div class="pano"></div>${o.pano.length > 1 ? `<div class="rooms">${o.pano.map((r, i) => `<button type="button" class="pill" data-room="${i}" aria-pressed="${!i}">${esc(r.name)}</button>`).join('')}</div>` : ''}` });
     if (o.videos) {
       list.push({ label: 'Video', videos: o.videos, html: slider(o.videos.map((v, i) => `
@@ -225,7 +224,7 @@
       $$('.parts .pill', el).forEach((b) => b.setAttribute('aria-pressed', +b.dataset.i === i));
       if (cur.pano) room(0);
     }
-    /* Đổi phong cách: giữ phần đang xem để so sánh (vd. dự toán); phong cách mới không có phần đó thì về Ảnh. */
+    /* Đổi phong cách: giữ phần đang xem để so sánh (vd. dự toán); phong cách mới không có phần đó thì về 3D. */
     function pick(i) {
       option = u.options[i];
       list = panels(u, option);

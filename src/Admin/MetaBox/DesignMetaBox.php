@@ -58,9 +58,8 @@ final class DesignMetaBox extends MetaBox {
 	private function variant_fields(): array {
 		return [
 			new TermSelect( 'phong_cach', 'Phong cách', [ 'taxonomy' => Style::TAXONOMY, 'empty' => '— Chọn phong cách —', 'required' => true ] ),
-			new Image( 'mat_bang', 'Mặt bằng thiết kế', [ 'desc' => 'Khách kéo thanh ở giữa để so sánh với mặt bằng hiện trạng. Hai ảnh cần cùng khung và cùng tỉ lệ.' ] ),
-			new Gallery( 'anh', 'Ảnh thiết kế' ),
 			new Gallery( 'anh_3d', 'Ảnh 3D' ),
+			new Image( 'mat_bang', 'Mặt bằng thiết kế', [ 'desc' => 'Khách kéo thanh ở giữa để so sánh với mặt bằng hiện trạng. Hai ảnh cần cùng khung và cùng tỉ lệ.' ] ),
 			new Repeater( 'anh_360', 'Ảnh 360°', [
 				'add_text'    => 'Thêm phòng',
 				'title_field' => 'ten',

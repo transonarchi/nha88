@@ -28,9 +28,8 @@ foreach ( $nha88_variants as $nha88_i => $nha88_variant ) {
 	$nha88_parts[ $nha88_i ] = array_values(
 		array_filter(
 			[
-				$nha88_variant->image_ids ? [ 'Ảnh', 'gallery', [ 'ids' => $nha88_variant->image_ids, 'alt' => $nha88_alt ] ] : null,
+				$nha88_variant->render_ids ? [ '3D', 'gallery', [ 'ids' => $nha88_variant->render_ids, 'alt' => $nha88_alt ] ] : null,
 				$nha88_variant->plan_id ? [ 'Mặt bằng', 'plan', [ 'before' => $nha88_design->current_plan_id(), 'after' => $nha88_variant->plan_id, 'name' => $nha88_alt ] ] : null,
-				$nha88_variant->render_ids ? [ '3D', 'gallery', [ 'ids' => $nha88_variant->render_ids, 'alt' => $nha88_alt . ' 3D' ] ] : null,
 				$nha88_variant->panoramas ? [ '360°', 'panorama', [ 'rooms' => $nha88_variant->panoramas ] ] : null,
 				$nha88_variant->videos ? [ 'Video', 'videos', [ 'videos' => $nha88_variant->videos ] ] : null,
 				$nha88_variant->rough ? [ 'Dự toán phần thô', 'estimate', [ 'title' => 'Dự toán phần thô' . $nha88_note, 'estimate' => $nha88_variant->rough ] ] : null,
