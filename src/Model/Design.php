@@ -5,14 +5,15 @@ namespace Nha88\Model;
 
 use Nha88\Content\Meta;
 use Nha88\Content\PostType\Design as DesignType;
-use Nha88\Content\Taxonomy\Style;
-use Nha88\Support\Youtube;
 
 /** Loại căn hộ: bọc WP_Post, đọc meta một lần, trả giá trị đã có kiểu. */
 final class Design {
 
 	/** @var array<string, mixed> */
 	private array $meta;
+
+	/** @var list<Variant>|null */
+	private ?array $variants = null;
 
 	private function __construct( public readonly \WP_Post $post ) {
 		$all        = get_post_meta( $post->ID );
@@ -41,75 +42,31 @@ final class Design {
 		return $this->project_id() ? Project::from( $this->project_id() ) : null;
 	}
 
-	/** @return list<StyleImages> Các phong cách có ít nhất một ảnh, theo thứ tự đã nhập. */
-	public function styles(): array {
-		$styles = [];
+	/** @return list<Variant> Phương án theo phong cách, theo thứ tự đã nhập. */
+	public function variants(): array {
+		if ( null === $this->variants ) {
+			$rows           = $this->meta[ Meta::PHUONG_AN ] ?? [];
+			$rows           = is_array( $rows ) ? array_filter( $rows, 'is_array' ) : [];
+			$this->variants = array_values( array_filter( array_map( [ Variant::class, 'from_row' ], $rows ) ) );
+		}
 
-		foreach ( $this->rows( Meta::PHONG_CACH_ANH ) as $row ) {
-			$term = get_term( absint( $row['phong_cach'] ?? 0 ), Style::TAXONOMY );
-			$ids  = self::ids( $row['anh'] ?? [] );
+		return $this->variants;
+	}
 
-			if ( $term instanceof \WP_Term && $ids ) {
-				$styles[] = new StyleImages( $term->name, $term->slug, $ids );
+	/** Phương án theo ID phong cách; null nếu loại căn không có phong cách này. */
+	public function variant( int $style_id ): ?Variant {
+		foreach ( $this->variants() as $variant ) {
+			if ( $variant->style_id === $style_id ) {
+				return $variant;
 			}
 		}
 
-		return $styles;
+		return null;
 	}
 
-	/** Mặt bằng hiện trạng. */
+	/** Mặt bằng hiện trạng, dùng chung cho mọi phong cách. */
 	public function current_plan_id(): int {
 		return $this->number( Meta::HIEN_TRANG );
-	}
-
-	/** Mặt bằng thiết kế. */
-	public function floor_plan_id(): int {
-		return $this->number( Meta::MAT_BANG );
-	}
-
-	/** @return list<int> */
-	public function render_ids(): array {
-		return self::ids( $this->meta[ Meta::ANH_3D ] ?? [] );
-	}
-
-	/** @return list<Panorama> */
-	public function panoramas(): array {
-		$list = [];
-
-		foreach ( $this->rows( Meta::ANH_360 ) as $row ) {
-			$image = absint( $row['anh'] ?? 0 );
-
-			if ( $image ) {
-				$list[] = new Panorama( (string) ( $row['ten'] ?? '' ) ?: 'Phòng ' . ( count( $list ) + 1 ), $image );
-			}
-		}
-
-		return $list;
-	}
-
-	/** @return list<Video> */
-	public function videos(): array {
-		$list = [];
-
-		foreach ( $this->rows( Meta::VIDEOS ) as $row ) {
-			$id = Youtube::id( (string) ( $row['url'] ?? '' ) );
-
-			if ( '' !== $id ) {
-				$list[] = new Video( (string) ( $row['ten'] ?? '' ), $id );
-			}
-		}
-
-		return $list;
-	}
-
-	/** Dự toán phần thô; null nếu chưa nhập gì. */
-	public function rough_estimate(): ?Estimate {
-		return $this->estimate( Meta::THO_GIA, Meta::THO_MO_TA );
-	}
-
-	/** Dự toán đồ gỗ; null nếu chưa nhập gì. */
-	public function wood_estimate(): ?Estimate {
-		return $this->estimate( Meta::GO_GIA, Meta::GO_MO_TA );
 	}
 
 	/** Ảnh đại diện trong danh sách quản trị: ảnh đầu tiên tìm được. */
@@ -119,39 +76,16 @@ final class Design {
 
 	/** @return list<int> Mọi ảnh của loại căn, để nạp cache một lần. */
 	public function image_ids(): array {
-		$ids = array_merge(
-			[],
-			...array_map( static fn ( StyleImages $style ): array => $style->image_ids, $this->styles() ),
-			...[ $this->render_ids(), [ $this->floor_plan_id(), $this->current_plan_id() ] ],
-			...[ array_map( static fn ( Panorama $pano ): int => $pano->image_id, $this->panoramas() ) ]
-		);
+		$ids = array_merge( [], ...array_map( static fn ( Variant $variant ): array => $variant->all_image_ids(), $this->variants() ) );
+
+		$ids[] = $this->current_plan_id();
 
 		return array_values( array_unique( array_filter( $ids ) ) );
-	}
-
-	private function estimate( string $price_key, string $text_key ): ?Estimate {
-		$text  = $this->meta[ $text_key ] ?? '';
-		$price = $this->number( $price_key );
-		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", is_scalar( $text ) ? (string) $text : '' ) ), 'strlen' ) );
-
-		return $price || $lines ? new Estimate( $price, $lines ) : null;
 	}
 
 	private function number( string $key ): int {
 		$value = $this->meta[ $key ] ?? 0;
 
 		return is_scalar( $value ) ? absint( $value ) : 0;
-	}
-
-	/** @return list<array<string, mixed>> */
-	private function rows( string $key ): array {
-		$value = $this->meta[ $key ] ?? [];
-
-		return is_array( $value ) ? array_values( array_filter( $value, 'is_array' ) ) : [];
-	}
-
-	/** @return list<int> */
-	private static function ids( mixed $value ): array {
-		return array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 	}
 }

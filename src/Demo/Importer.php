@@ -89,18 +89,31 @@ final class Importer {
 
 	/** @param array<string, mixed> $unit */
 	private function import_unit( array $unit, int $project_id, string $project_slug, int $order ): void {
-		$styles    = [];
-		$panoramas = [];
-		$videos    = [];
+		$variants = [];
 
-		foreach ( $unit['styles'] as $slug => $files ) {
-			$styles[] = [ 'phong_cach' => $this->style( $slug ), 'anh' => $this->images( $files ) ];
-		}
-		foreach ( $unit['panoramas'] as $name => $file ) {
-			$panoramas[] = [ 'ten' => $name, 'anh' => $this->image( $file ) ];
-		}
-		foreach ( $unit['videos'] as $name => $url ) {
-			$videos[] = [ 'ten' => $name, 'url' => $url ];
+		foreach ( $unit['variants'] as $slug => $variant ) {
+			$panoramas = [];
+			$videos    = [];
+
+			foreach ( $variant['panoramas'] as $name => $file ) {
+				$panoramas[] = [ 'ten' => $name, 'anh' => $this->image( $file ) ];
+			}
+			foreach ( $variant['videos'] as $name => $url ) {
+				$videos[] = [ 'ten' => $name, 'url' => $url ];
+			}
+
+			$variants[] = [
+				'phong_cach' => $this->style( $slug ),
+				'mat_bang'   => '' !== $variant['plan'] ? $this->image( $variant['plan'] ) : '',
+				'anh'        => $this->images( $variant['images'] ),
+				'anh_3d'     => $this->images( $variant['renders'] ),
+				'anh_360'    => $panoramas,
+				'videos'     => $videos,
+				'tho_gia'    => $variant['rough'],
+				'tho_mo_ta'  => $variant['rough_text'],
+				'go_gia'     => $variant['wood'],
+				'go_mo_ta'   => $variant['wood_text'],
+			];
 		}
 
 		$id = $this->upsert_post(
@@ -108,22 +121,14 @@ final class Importer {
 			$project_slug . '-' . sanitize_title( $unit['name'] ),
 			[ 'post_title' => $unit['name'], 'menu_order' => $order ],
 			[
-				Meta::DU_AN          => $project_id,
-				Meta::PHONG_CACH_ANH => $styles,
-				Meta::HIEN_TRANG     => $this->image( $unit['before'] ),
-				Meta::MAT_BANG       => $this->image( $unit['after'] ),
-				Meta::ANH_3D         => $this->images( $unit['renders'] ),
-				Meta::ANH_360        => $panoramas,
-				Meta::VIDEOS         => $videos,
-				Meta::THO_GIA        => $unit['rough'],
-				Meta::THO_MO_TA      => $unit['rough_text'],
-				Meta::GO_GIA         => $unit['wood'],
-				Meta::GO_MO_TA       => $unit['wood_text'],
+				Meta::DU_AN      => $project_id,
+				Meta::HIEN_TRANG => $this->image( $unit['before'] ),
+				Meta::PHUONG_AN  => $variants,
 			]
 		);
 
 		if ( $id ) {
-			wp_set_object_terms( $id, array_column( $styles, 'phong_cach' ), Style::TAXONOMY );
+			wp_set_object_terms( $id, array_column( $variants, 'phong_cach' ), Style::TAXONOMY );
 		}
 	}
 

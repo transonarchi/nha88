@@ -22,6 +22,7 @@ defined( 'ABSPATH' ) || exit;
 		<label for="f-note">Nội dung cần tư vấn</label>
 		<textarea class="input" id="f-note" name="note" rows="3" maxlength="2000"></textarea>
 		<input type="hidden" name="design_id">
+		<input type="hidden" name="style_id">
 		<input type="hidden" name="context">
 		<div class="hp-field" aria-hidden="true">
 			<label for="f-website">Website</label>

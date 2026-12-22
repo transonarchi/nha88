@@ -27,13 +27,17 @@
     const submitText = submit.textContent;
 
     /* Loại căn hộ hoặc nội dung đang xem: chỉ popup đăng ký thi công có ô này. */
-    function fillContext({ design, unitName, projectName, context: text }) {
+    function fillContext({ design, style, unitName, styleName, projectName, context: text }) {
       fields.design_id.value = design || '';
+      fields.style_id.value = style || '';
       fields.context.value = text || '';
       context.hidden = !(unitName || text);
       context.replaceChildren();
-      if (unitName) context.append(line('Loại căn hộ', unitName), document.createElement('br'), line('Dự án', projectName));
-      else if (text) context.append(line('Đang xem', text));
+      if (unitName) {
+        context.append(line('Loại căn hộ', unitName), document.createElement('br'));
+        if (styleName) context.append(line('Phong cách', styleName), document.createElement('br'));
+        context.append(line('Dự án', projectName));
+      } else if (text) context.append(line('Đang xem', text));
     }
 
     function showError(message, invalid) {

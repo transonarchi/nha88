@@ -39,7 +39,7 @@ final class DemoPage extends AdminService {
 
 			<div class="card" style="max-width:720px">
 				<h2>Nhập dữ liệu giống bản dựng tĩnh</h2>
-				<p>Tạo 16 dự án, mỗi dự án 3 đến 7 loại căn hộ đủ ảnh phong cách, mặt bằng, 3D, 360°, video, dự toán. 47 ảnh mẫu được chép vào Thư viện Media, mất khoảng 1–3 phút.</p>
+				<p>Tạo 16 dự án, mỗi dự án 3 đến 7 loại căn hộ đủ ảnh phong cách, mặt bằng, 3D, 360°, video, dự toán. 51 ảnh mẫu được chép vào Thư viện Media, mất khoảng 1–3 phút.</p>
 				<p>Cài đặt anh đã nhập sẽ <b>không bị ghi đè</b>; chỉ điền những ô còn trống. Nhập lại nhiều lần không tạo trùng.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<?php wp_nonce_field( 'nha88_demo_import' ); ?>

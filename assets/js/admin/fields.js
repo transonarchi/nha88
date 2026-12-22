@@ -71,10 +71,52 @@
     const i = Number(rep.dataset.next || 0);
     rep.dataset.next = i + 1;
     const rows = rep.querySelector(':scope > .nha88-repeater__rows');
-    rows.insertAdjacentHTML('beforeend', tpl.innerHTML.replace(/__i__/g, String(i)));
+    rows.insertAdjacentHTML('beforeend', tpl.innerHTML.replaceAll(rep.dataset.mark, String(i)));
+    if (rep.classList.contains('is-tabs')) { openTab(rep, rows.lastElementChild); return; }
     const first = rows.lastElementChild.querySelector('input:not([type=hidden]), textarea');
     if (first) first.focus();
   }
+
+  /* ---------- Danh sách lặp dạng tab (phương án theo phong cách) ---------- */
+  // Theo id bài: địa chỉ trang đổi sau khi bấm Cập nhật.
+  const TAB_KEY = 'nha88-tab-' + ((document.getElementById('post_ID') || {}).value || '');
+  const rowsOf = (rep) => $$(':scope > .nha88-repeater__rows > .nha88-repeater__row', rep);
+  const titleOf = (row) => row.querySelector('.nha88-repeater__title').textContent;
+
+  /* Mở một tab: vẽ lại thanh tab theo thứ tự dòng, khoá phong cách đã dùng ở tab khác. */
+  function openTab(rep, active) {
+    const rows = rowsOf(rep);
+    let bar = rep.querySelector(':scope > .nha88-tabbar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'nha88-tabbar';
+      rep.prepend(bar);
+      bar.addEventListener('click', (e) => { if (e.target.dataset.tab) openTab(rep, rowsOf(rep)[e.target.dataset.tab]); });
+    }
+    active = active || rows[0];
+    rows.forEach((row) => row.classList.toggle('is-active', row === active));
+    bar.replaceChildren(...rows.map((row, i) => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.dataset.tab = i;
+      tab.textContent = titleOf(row);
+      tab.setAttribute('aria-pressed', row === active);
+      return tab;
+    }), rep.querySelector(':scope > [data-repeater-add]') || bar.lastElementChild);
+    // Giữ tab đang mở sau khi bấm Cập nhật.
+    try { sessionStorage.setItem(TAB_KEY, rows.indexOf(active)); } catch (err) { /* không bắt buộc */ }
+
+    const selects = rows.map((row) => row.querySelector('select[name$="[' + rep.dataset.unique + ']"]')).filter(Boolean);
+    selects.forEach((select) => $$('option', select).forEach((option) => {
+      option.disabled = option.value !== '' && selects.some((other) => other !== select && other.value === option.value);
+    }));
+  }
+
+  $$('.nha88-repeater.is-tabs').forEach((rep) => {
+    let saved = 0;
+    try { saved = Number(sessionStorage.getItem(TAB_KEY)); } catch (err) { /* không bắt buộc */ }
+    openTab(rep, rowsOf(rep)[saved]);
+  });
 
   document.addEventListener('click', (e) => {
     const t = e.target;
@@ -111,19 +153,27 @@
 
     const row = t.closest('.nha88-repeater__row');
     if (!row) return;
+    const isTab = rep.classList.contains('is-tabs');
 
     if (t.closest('[data-repeater-remove]')) {
       e.preventDefault();
+      if (isTab && !confirm('Xoá phong cách "' + titleOf(row) + '" cùng mọi dữ liệu trong tab này?')) return;
+      const next = row.nextElementSibling || row.previousElementSibling;
       row.parentNode.removeChild(row);
-    } else if (t.closest('[data-repeater-up]')) {
+      if (isTab) openTab(rep, next);
+      return;
+    }
+
+    if (t.closest('[data-repeater-up]')) {
       e.preventDefault();
       if (row.previousElementSibling) row.parentNode.insertBefore(row, row.previousElementSibling);
     } else if (t.closest('[data-repeater-down]')) {
       e.preventDefault();
       if (row.nextElementSibling) row.parentNode.insertBefore(row.nextElementSibling, row);
-    } else if (t.closest('.nha88-repeater__head') && !t.closest('button')) {
+    } else if (!isTab && t.closest('.nha88-repeater__head') && !t.closest('button')) {
       row.classList.toggle('is-collapsed');
     }
+    if (isTab && t.closest('.nha88-repeater__tools')) openTab(rep, row);
   });
 
   // Tiêu đề dòng cập nhật theo ô được chọn làm tiêu đề.
@@ -135,6 +185,8 @@
     if (key && e.target.name && e.target.name.endsWith('[' + key + ']')) {
       const el = e.target;
       title.textContent = (el.value && (el.selectedOptions ? el.selectedOptions[0].text : el.value)) || 'Dòng mới';
+      const rep = row.closest('[data-nha88-repeater]');
+      if (rep.classList.contains('is-tabs')) openTab(rep, row);
     }
   });
 

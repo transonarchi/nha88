@@ -79,7 +79,8 @@
   $$('[data-unit]').forEach((unit) => {
     const panels = $$('[data-panel]', unit);
     const tabs = $$('[data-show]', unit);
-    const rooms = $$('[data-pano]', unit);
+    const styles = $$('[data-variant]', unit);
+    const register = $('[data-open-form]', unit);
     let viewer = null;
 
     function closePano() {
@@ -88,10 +89,11 @@
     }
 
     function openPano(room) {
-      const box = $('.pano', unit);
+      const panel = room.closest('[data-panel]');
+      const box = $('.pano', panel);
       closePano();
       box.textContent = '';
-      rooms.forEach((b) => b.setAttribute('aria-pressed', b === room));
+      $$('[data-pano]', panel).forEach((b) => b.setAttribute('aria-pressed', b === room));
       loadPannellum().then(() => {
         // Khách có thể đã đổi phòng hoặc sang phần khác trong lúc tải.
         if (viewer || box.closest('[hidden]') || room.getAttribute('aria-pressed') !== 'true') return;
@@ -106,19 +108,35 @@
       closePano();
       panels.forEach((p) => { p.hidden = p.dataset.panel !== index; });
       tabs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === index));
-      const panel = panels.find((p) => !p.hidden);
-      if ($('.pano', panel)) openPano(rooms[0]);
+      const room = $('[data-panel]:not([hidden]) [data-pano]', unit);
+      if (room) openPano(room);
+    }
+
+    /* Đổi phong cách: giữ phần đang xem để so sánh (vd. dự toán); phong cách mới không có phần đó thì về phần đầu. */
+    function pick(style) {
+      const current = tabs.find((b) => b.getAttribute('aria-pressed') === 'true');
+      $$('[data-parts]', unit).forEach((row) => { row.hidden = row.dataset.parts !== style.dataset.variant; });
+      styles.forEach((b) => b.setAttribute('aria-pressed', b === style));
+      register.dataset.style = style.dataset.style;
+      register.dataset.styleName = style.textContent;
+      const next = $$('[data-parts]:not([hidden]) [data-show]', unit);
+      const same = next.find((b) => b.textContent === current.textContent) || next[0];
+      show(same.dataset.show);
+      // Điện thoại: hàng nút vuốt ngang, đưa nút đang chọn vào khung nhìn.
+      same.parentNode.scrollLeft = same.offsetLeft - same.parentNode.offsetLeft - 20;
     }
 
     $$('.slider', unit).forEach(bindSlider);
     $$('[data-compare]', unit).forEach(bindCompare);
-    // Loại căn chỉ có ảnh 360°: mở luôn.
-    if (rooms.length && !$('.pano', unit).closest('[hidden]')) openPano(rooms[0]);
+    // Phần mở sẵn là ảnh 360° (chưa có ảnh thiết kế): chạy luôn.
+    const firstRoom = $('[data-panel]:not([hidden]) [data-pano]', unit);
+    if (firstRoom) openPano(firstRoom);
 
     unit.addEventListener('click', (e) => {
       const el = e.target.closest('button, a');
       if (!el || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      if ('show' in el.dataset) show(el.dataset.show);
+      if ('variant' in el.dataset) pick(el);
+      else if ('show' in el.dataset) show(el.dataset.show);
       else if ('pano' in el.dataset) openPano(el);
       else if ('zoom' in el.dataset) { e.preventDefault(); zoom(el); }
       else if ('video' in el.dataset) { e.preventDefault(); play(el); }

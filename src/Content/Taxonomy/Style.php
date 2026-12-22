@@ -6,7 +6,7 @@ namespace Nha88\Content\Taxonomy;
 use Nha88\Content\PostType\Design;
 use Nha88\Contracts\Service;
 
-/** Danh mục tên phong cách (Hiện đại, Japandi…) để chọn khi nhập ảnh loại căn hộ. Không có trang công khai. */
+/** Danh mục tên phong cách (Hiện đại, Japandi…) để chọn khi nhập phương án của loại căn hộ. Không có trang công khai. */
 final class Style implements Service {
 
 	public const TAXONOMY = 'phong_cach';
@@ -35,7 +35,7 @@ final class Style implements Service {
 				'public'            => false,
 				'show_ui'           => true,
 				'hierarchical'      => true,
-				'meta_box_cb'       => false, // gán tự động theo ô "Ảnh theo phong cách" khi lưu
+				'meta_box_cb'       => false, // gán tự động theo các tab phương án khi lưu
 				'show_admin_column' => true,
 				'show_in_rest'      => false,
 				'rewrite'           => false,

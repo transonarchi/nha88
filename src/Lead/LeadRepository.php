@@ -9,7 +9,7 @@ namespace Nha88\Lead;
  */
 final class LeadRepository {
 
-	private const SCHEMA_VERSION = '2';
+	private const SCHEMA_VERSION = '3';
 	private const SCHEMA_OPTION  = 'nha88_leads_schema';
 
 	public const MAIL_PENDING = 'pending';
@@ -45,6 +45,7 @@ final class LeadRepository {
 				unit varchar(100) NOT NULL DEFAULT '',
 				design_id bigint(20) unsigned NOT NULL DEFAULT 0,
 				design_title varchar(255) NOT NULL DEFAULT '',
+				style_name varchar(200) NOT NULL DEFAULT '',
 				context varchar(255) NOT NULL DEFAULT '',
 				estimate varchar(255) NOT NULL DEFAULT '',
 				note text NULL,
@@ -96,8 +97,8 @@ final class LeadRepository {
 
 		if ( '' !== $keyword ) {
 			$like     = '%' . $wpdb->esc_like( $keyword ) . '%';
-			$where    = '(phone LIKE %s OR name LIKE %s OR project_name LIKE %s OR design_title LIKE %s)';
-			$params   = [ $like, $like, $like, $like ];
+			$where    = '(phone LIKE %s OR name LIKE %s OR project_name LIKE %s OR design_title LIKE %s OR style_name LIKE %s)';
+			$params   = array_fill( 0, 5, $like );
 		}
 
 		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tên bảng cố định, điều kiện đã prepare.

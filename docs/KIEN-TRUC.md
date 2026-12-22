@@ -14,13 +14,14 @@
 
 | Phần | Thay đổi |
 |---|---|
-| `Content\Meta` | Thêm `_nha88_phong_cach_anh` (lặp: term + ảnh), `_nha88_hien_trang`, `_nha88_anh_3d`, `_nha88_anh_360` (lặp), `_nha88_videos` (lặp), `_nha88_tho_gia`, `_nha88_tho_mo_ta`, `_nha88_go_gia`, `_nha88_go_mo_ta`. Giữ `_nha88_du_an`, `_nha88_mat_bang`. Bỏ các khoá còn lại của `thiet_ke` và các khoá thông tin phụ của `du_an` |
+| `Content\Meta` | `thiet_ke` có 3 khoá: `_nha88_du_an`, `_nha88_hien_trang` (mặt bằng hiện trạng, chung) và `_nha88_phuong_an` (lặp, mỗi phong cách một dòng: `phong_cach`, `anh`, `mat_bang`, `anh_3d`, `anh_360`, `videos`, `tho_gia`, `tho_mo_ta`, `go_gia`, `go_mo_ta`) |
+| `Content\Upgrade` | Chuyển dữ liệu một lần ở lượt truy cập đầu sau deploy: chép mặt bằng thiết kế, 3D, 360°, video, dự toán nhập chung trước đây vào mọi phong cách của loại căn. Khoá cũ giữ nguyên |
 | `thiet_ke` | Đổi nhãn quản trị thành "Loại căn hộ", tắt trang riêng và trang danh sách |
 | `phong_cach` | Giữ làm danh mục tên phong cách, tắt trang công khai. Bỏ `loai_can` |
 | Trang chủ | `front-page.php` đọc `?tim=`, `?trang=`; server lọc và phân trang, JS chỉ làm tức thì |
 | `single-du_an.php` | In các khối loại căn hộ, phân trang `?trang=`; ảnh tải khi cần |
 | Cài đặt theme | Thêm thông tin công ty, mã nhúng bản đồ Google. Bỏ các tab Trang chủ, Báo giá cũ |
-| Form | Dùng lại `Lead\*`, gửi kèm ID loại căn hộ |
+| Form | Dùng lại `Lead\*`, gửi kèm ID loại căn hộ và ID phong cách; tên phong cách do server tra, lưu ở cột `style_name` |
 | Thư viện JS | Thêm **Pannellum 2.5.7** (`assets/vendor/pannellum/`, MIT), chỉ tải khi bấm 360°. PhotoSwipe nạp ở trang dự án |
 | Bỏ | `archive-thiet_ke.php`, `single-thiet_ke.php`, `taxonomy-phong_cach.php`, `archive-du_an.php`, `page-templates/bao-gia.php` cùng template, JS và class chỉ phục vụ các trang đó; thêm lớp chuyển hướng 301 |
 | Dữ liệu mẫu | Làm lại theo cấu trúc mới: 16 dự án, 52 loại căn hộ. Trước khi đổi trên web thật phải kiểm tra đã có dữ liệu thật chưa |
@@ -31,7 +32,7 @@
 |---|---|
 | Đọc `?tim=`, `?trang=` | `Support\Request`; kết quả phân trang là `Support\Page` |
 | Tìm dự án không dấu | `Repository\ProjectRepository::search()` so bằng PHP vì MySQL không coi "đ" là "d" |
-| Khối loại căn hộ | `Model\Design` (+ `StyleImages`, `Panorama`, `Video`, `Estimate`), `templates/project/*` |
+| Khối loại căn hộ | `Model\Design` (+ `Variant` là phương án theo phong cách, `Panorama`, `Video`, `Estimate`), `templates/project/*` |
 | Ô nhập mới | `Admin\Field\TermSelect`, `Admin\Field\Money` |
 | Bản đồ, YouTube | `Support\MapEmbed`, `Support\Youtube` |
 | Chuyển hướng 301 | `Frontend\Redirects` |
@@ -39,7 +40,7 @@
 | Nút hỗ trợ, popup đặt lịch hẹn | `templates/layout/support.php`, `booking-popup.php`; `support.js` (đóng mở bảng nút), `form.js` (dùng chung cho mọi popup có form, nạp ở mọi trang khi bật đặt lịch); ô ẩn `type=dat-lich` để email và danh sách khách ghi "Đặt lịch hẹn" |
 | Dữ liệu mẫu | `Demo\DemoData` viết tay theo `prototype/assets/js/data.js`, ảnh trong `assets/img/demo/`; bỏ `tools/demo-data.sh` |
 
-Khi deploy bản này lên web đang có dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại; điền lại Thông tin công ty và Bản đồ Google trong Cài đặt theme.
+Bản 1.1 (dữ liệu theo Loại căn + Phong cách): loại căn đã nhập được `Content\Upgrade` chuyển tự động. Với dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại. Cài đặt theme không bị đụng tới.
 
 ---
 

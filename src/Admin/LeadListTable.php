@@ -76,7 +76,7 @@ final class LeadListTable extends \WP_List_Table {
 		$parts = [];
 
 		if ( '' !== (string) $item['design_title'] ) {
-			$parts[] = '<b>' . esc_html( (string) $item['design_title'] ) . '</b>';
+			$parts[] = '<b>' . esc_html( (string) $item['design_title'] ) . '</b>' . ( '' !== (string) $item['style_name'] ? ' · ' . esc_html( (string) $item['style_name'] ) : '' );
 		} elseif ( '' !== (string) $item['context'] ) {
 			$parts[] = esc_html( (string) $item['context'] );
 		}
