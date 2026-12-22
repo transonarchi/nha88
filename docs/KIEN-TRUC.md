@@ -40,7 +40,7 @@
 | Nút hỗ trợ, popup đặt lịch hẹn | `templates/layout/support.php`, `booking-popup.php`; `support.js` (đóng mở bảng nút), `form.js` (dùng chung cho mọi popup có form, nạp ở mọi trang khi bật đặt lịch); ô ẩn `type=dat-lich` để email và danh sách khách ghi "Đặt lịch hẹn" |
 | Dữ liệu mẫu | `Demo\DemoData` viết tay theo `prototype/assets/js/data.js`, ảnh trong `assets/img/demo/`; bỏ `tools/demo-data.sh` |
 
-Bản 1.1 (dữ liệu theo Loại căn + Phong cách): loại căn đã nhập được `Content\Upgrade` chuyển tự động. Với dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại. Cài đặt theme không bị đụng tới.
+Bản 1.1 (dữ liệu theo Loại căn + Phong cách): loại căn đã nhập được `Content\Upgrade` chuyển tự động. Với dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại. Cài đặt theme đã điền được giữ nguyên, ô trống được điền nội dung mẫu.
 
 ---
 
