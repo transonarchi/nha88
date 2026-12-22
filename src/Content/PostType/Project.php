@@ -5,7 +5,7 @@ namespace Nha88\Content\PostType;
 
 use Nha88\Contracts\Service;
 
-/** Dự án chung cư: /du-an/ và /du-an/{slug}/. */
+/** Dự án: /du-an/{slug}/. Mỗi dự án trên web là MỘT TÒA, vd. "S1.03 Vinhomes Smart City". */
 final class Project implements Service {
 
 	public const TYPE = 'du_an';
@@ -34,11 +34,11 @@ final class Project implements Service {
 					'menu_name'          => 'Dự án',
 				],
 				'public'        => true,
-				'has_archive'   => true,
+				'has_archive'   => false,
 				'menu_position' => 5,
 				'menu_icon'     => 'dashicons-building',
 				'rewrite'       => [ 'slug' => self::SLUG, 'with_front' => false ],
-				'supports'      => [ 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' ],
+				'supports'      => [ 'title', 'thumbnail', 'page-attributes' ],
 				'show_in_rest'  => true,
 			]
 		);

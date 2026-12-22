@@ -5,19 +5,19 @@ namespace Nha88\Admin\MetaBox;
 
 use Nha88\Admin\Field\Gallery;
 use Nha88\Admin\Field\Image;
-use Nha88\Admin\Field\Number;
+use Nha88\Admin\Field\Money;
 use Nha88\Admin\Field\PostSelect;
 use Nha88\Admin\Field\Repeater;
-use Nha88\Admin\Field\Select;
+use Nha88\Admin\Field\TermSelect;
 use Nha88\Admin\Field\Text;
 use Nha88\Admin\Field\Textarea;
 use Nha88\Admin\Field\Url;
 use Nha88\Content\Meta;
 use Nha88\Content\PostType\Design;
 use Nha88\Content\PostType\Project;
-use Nha88\Repository\DesignIndex;
+use Nha88\Content\Taxonomy\Style;
 
-/** Thông tin thiết kế + ảnh theo phòng. Phong cách, loại căn chọn ở hộp bên phải. */
+/** Ô nhập của một loại căn hộ. Ô nào trống thì nút tương ứng không hiện ở trang dự án. */
 final class DesignMetaBox extends MetaBox {
 
 	protected function id(): string {
@@ -25,7 +25,7 @@ final class DesignMetaBox extends MetaBox {
 	}
 
 	protected function title(): string {
-		return 'Thông tin thiết kế';
+		return 'Thông tin loại căn hộ';
 	}
 
 	protected function post_type(): string {
@@ -34,40 +34,55 @@ final class DesignMetaBox extends MetaBox {
 
 	protected function fields(): array {
 		return [
-			new PostSelect( Meta::DU_AN, 'Dự án', [ 'post_type' => Project::TYPE, 'empty' => '— Chọn dự án —', 'required' => true ] ),
-			new Text( Meta::TOA, 'Tòa', [
-				'placeholder' => 'S1.03',
-				'desc'        => 'Viết giống hệt nhau trong cùng dự án để gom chung một tab (chọn trong gợi ý). Để trống: vào tab "Khác".',
-				'list'        => $this->towers(),
-				'sanitize'    => static fn ( $raw ): string => trim( (string) preg_replace( '/\s+/u', ' ', sanitize_text_field( (string) $raw ) ) ),
+			new PostSelect( Meta::DU_AN, 'Dự án', [
+				'post_type' => Project::TYPE,
+				'empty'     => '— Chọn dự án —',
+				'required'  => true,
+				'wide'      => true,
+				// Bấm "Thêm" ở danh sách dự án thì chọn sẵn dự án đó.
+				'default'   => isset( $_GET['nha88_du_an'] ) ? absint( $_GET['nha88_du_an'] ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			] ),
-			new Text( Meta::MA_CAN, 'Mã căn', [ 'placeholder' => 'Căn 08' ] ),
-			new Number( Meta::DIEN_TICH, 'Diện tích (m²)', [ 'step' => '0.1', 'min' => 0 ] ),
-			new Text( Meta::NGAN_SACH, 'Ngân sách', [ 'placeholder' => '260 – 320 triệu', 'desc' => 'Để trống thì không hiện.' ] ),
-			new Select( Meta::LOAI, 'Loại ảnh', [ 'choices' => [ Meta::LOAI_MAU => 'Phối cảnh 3D (phương án mẫu)', Meta::LOAI_THUC_TE => 'Ảnh thực tế sau thi công' ], 'default' => Meta::LOAI_MAU ] ),
-			new Image( Meta::MAT_BANG, 'Mặt bằng bố trí' ),
-			new Url( Meta::VIDEO, 'Video YouTube', [ 'placeholder' => 'https://www.youtube.com/watch?v=…' ] ),
-			new Repeater( Meta::CAC_PHONG, 'Ảnh theo phòng', [
-				'wide'        => true,
-				'add_text'    => 'Thêm phòng',
-				'title_field' => 'ten',
-				'desc'        => 'Ảnh đầu tiên của phòng đầu tiên làm ảnh bìa nếu chưa đặt Ảnh đại diện.',
+			new Repeater( Meta::PHONG_CACH_ANH, 'Ảnh theo phong cách', [
+				'add_text'    => 'Thêm phong cách',
+				'title_field' => 'phong_cach',
+				'desc'        => 'Trang dự án mở sẵn phong cách Hiện đại, không có thì mở phong cách đầu tiên. Thêm tên phong cách mới ở menu Loại căn hộ > Phong cách.',
 				'fields'      => [
-					new Text( 'ten', 'Tên phòng', [ 'placeholder' => 'Phòng khách' ] ),
-					new Textarea( 'mo_ta', 'Mô tả', [ 'rows' => 2, 'placeholder' => 'Sofa module, kệ TV kịch trần…' ] ),
+					new TermSelect( 'phong_cach', 'Phong cách', [ 'taxonomy' => Style::TAXONOMY, 'empty' => '— Chọn phong cách —' ] ),
 					new Gallery( 'anh', 'Ảnh' ),
 				],
 			] ),
+			new Image( Meta::HIEN_TRANG, 'Mặt bằng hiện trạng' ),
+			new Image( Meta::MAT_BANG, 'Mặt bằng thiết kế', [ 'desc' => 'Có đủ hai ảnh thì khách kéo thanh ở giữa để so sánh. Hai ảnh cần cùng khung và cùng tỉ lệ.' ] ),
+			new Gallery( Meta::ANH_3D, 'Ảnh 3D', [ 'wide' => true ] ),
+			new Repeater( Meta::ANH_360, 'Ảnh 360°', [
+				'add_text'    => 'Thêm phòng',
+				'title_field' => 'ten',
+				'desc'        => 'Ảnh toàn cảnh (equirectangular), chiều ngang gấp đôi chiều cao, rộng 4000 đến 8000px.',
+				'fields'      => [
+					new Text( 'ten', 'Tên phòng', [ 'placeholder' => 'Phòng khách' ] ),
+					new Image( 'anh', 'Ảnh toàn cảnh' ),
+				],
+			] ),
+			new Repeater( Meta::VIDEOS, 'Video', [
+				'add_text'    => 'Thêm video',
+				'title_field' => 'ten',
+				'fields'      => [
+					new Text( 'ten', 'Tên video', [ 'placeholder' => 'Tham quan căn hộ' ] ),
+					new Url( 'url', 'Link YouTube', [ 'placeholder' => 'https://www.youtube.com/watch?v=…' ] ),
+				],
+			] ),
+			new Money( Meta::THO_GIA, 'Dự toán phần thô (₫)', [ 'placeholder' => '85.000.000' ] ),
+			new Money( Meta::GO_GIA, 'Đồ gỗ (₫)', [ 'placeholder' => '195.000.000' ] ),
+			new Textarea( Meta::THO_MO_TA, 'Phần thô: mô tả', [ 'rows' => 6, 'half' => true, 'desc' => 'Mỗi dòng một ý.' ] ),
+			new Textarea( Meta::GO_MO_TA, 'Đồ gỗ: mô tả', [ 'rows' => 6, 'half' => true, 'desc' => 'Mỗi dòng một ý.' ] ),
 		];
 	}
 
-	/** @return list<string> Mọi tòa đã nhập, để gợi ý (tránh gõ lệch "S1.03" / "S1-03"). */
-	private function towers(): array {
-		$towers = [];
-		foreach ( DesignIndex::all() as $project_towers ) {
-			$towers = array_merge( $towers, array_keys( $project_towers ) );
-		}
+	/** Gán term phong cách theo các dòng ảnh, để cột "Phong cách" và số đếm trong quản trị đúng. */
+	protected function after_save( int $post_id, \WP_Post $post ): void {
+		$rows = get_post_meta( $post_id, Meta::PHONG_CACH_ANH, true );
+		$ids  = array_filter( array_map( 'absint', array_column( is_array( $rows ) ? $rows : [], 'phong_cach' ) ) );
 
-		return \Nha88\Query\TowerSorter::sort( array_values( array_filter( array_map( 'strval', $towers ), 'strlen' ) ) );
+		wp_set_object_terms( $post_id, array_values( array_unique( $ids ) ), Style::TAXONOMY );
 	}
 }

@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'NHA88_VERSION', '1.0.0' );
+define( 'NHA88_VERSION', '1.1.0' );
 define( 'NHA88_DIR', get_template_directory() );
 define( 'NHA88_URI', get_template_directory_uri() );
 

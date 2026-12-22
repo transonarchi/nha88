@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Nha88\Admin\Field;
 
 /**
- * Danh sách lặp (vd. các phòng của thiết kế, gói báo giá). Mỗi dòng gồm các field con.
+ * Danh sách lặp (vd. ảnh theo phong cách, video). Mỗi dòng gồm các field con.
  * $args: fields (list<Field>), add_text (chữ nút thêm), title_field (khoá field con dùng làm tiêu đề dòng).
  * Lưu mảng [ [khoá con => giá trị], ... ], bỏ dòng trống.
  */
@@ -28,7 +28,13 @@ final class Repeater extends Field {
 	/** @param array<string, mixed> $row */
 	private function row_html( string $prefix, array $row ): void {
 		$title_key = (string) ( $this->args['title_field'] ?? '' );
-		$title     = '' !== $title_key && isset( $row[ $title_key ] ) && is_scalar( $row[ $title_key ] ) ? (string) $row[ $title_key ] : '';
+		$title     = '';
+
+		foreach ( $this->fields() as $field ) {
+			if ( $field->key === $title_key ) {
+				$title = $field->label_of( $row[ $title_key ] ?? '' );
+			}
+		}
 		?>
 		<div class="nha88-repeater__row">
 			<div class="nha88-repeater__head">

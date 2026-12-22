@@ -6,17 +6,13 @@ namespace Nha88\Model;
 use Nha88\Content\Meta;
 use Nha88\Content\PostType\Design as DesignType;
 use Nha88\Content\Taxonomy\Style;
-use Nha88\Content\Taxonomy\UnitType;
+use Nha88\Support\Youtube;
 
-/** Mẫu thiết kế: bọc WP_Post, đọc meta một lần, trả giá trị đã có kiểu. */
+/** Loại căn hộ: bọc WP_Post, đọc meta một lần, trả giá trị đã có kiểu. */
 final class Design {
-
-	public const OTHER_TOWER = 'Khác';
 
 	/** @var array<string, mixed> */
 	private array $meta;
-
-	private ?Project $project = null;
 
 	private function __construct( public readonly \WP_Post $post ) {
 		$all        = get_post_meta( $post->ID );
@@ -34,120 +30,128 @@ final class Design {
 	}
 
 	public function title(): string {
-		return get_the_title( $this->post );
-	}
-
-	public function url(): string {
-		return (string) get_permalink( $this->post );
+		return html_entity_decode( get_the_title( $this->post ), ENT_QUOTES, 'UTF-8' );
 	}
 
 	public function project_id(): int {
-		return (int) $this->text( Meta::DU_AN );
+		return $this->number( Meta::DU_AN );
 	}
 
 	public function project(): ?Project {
-		if ( null === $this->project && $this->project_id() ) {
-			$this->project = Project::from( $this->project_id() );
+		return $this->project_id() ? Project::from( $this->project_id() ) : null;
+	}
+
+	/** @return list<StyleImages> Các phong cách có ít nhất một ảnh, theo thứ tự đã nhập. */
+	public function styles(): array {
+		$styles = [];
+
+		foreach ( $this->rows( Meta::PHONG_CACH_ANH ) as $row ) {
+			$term = get_term( absint( $row['phong_cach'] ?? 0 ), Style::TAXONOMY );
+			$ids  = self::ids( $row['anh'] ?? [] );
+
+			if ( $term instanceof \WP_Term && $ids ) {
+				$styles[] = new StyleImages( $term->name, $term->slug, $ids );
+			}
 		}
 
-		return $this->project;
+		return $styles;
 	}
 
-	/** Tên tòa như đã nhập; rỗng nếu chưa nhập. */
-	public function tower(): string {
-		return $this->text( Meta::TOA );
+	/** Mặt bằng hiện trạng. */
+	public function current_plan_id(): int {
+		return $this->number( Meta::HIEN_TRANG );
 	}
 
-	/** Tên tòa để hiển thị: rỗng thì là "Khác". */
-	public function tower_label(): string {
-		return '' !== $this->tower() ? $this->tower() : self::OTHER_TOWER;
-	}
-
-	public function unit_code(): string {
-		return $this->text( Meta::MA_CAN );
-	}
-
-	public function area(): ?float {
-		$area = $this->text( Meta::DIEN_TICH );
-
-		return is_numeric( $area ) ? (float) $area : null;
-	}
-
-	public function area_label(): string {
-		$area = $this->area();
-
-		return null === $area ? '' : rtrim( rtrim( number_format( $area, 1, ',', '.' ), '0' ), ',' ) . ' m²';
-	}
-
-	public function budget(): string {
-		return $this->text( Meta::NGAN_SACH );
-	}
-
-	public function kind(): string {
-		return Meta::LOAI_THUC_TE === $this->text( Meta::LOAI ) ? Meta::LOAI_THUC_TE : Meta::LOAI_MAU;
-	}
-
-	public function is_real(): bool {
-		return Meta::LOAI_THUC_TE === $this->kind();
-	}
-
-	public function kind_label(): string {
-		return $this->is_real() ? 'Ảnh thực tế sau thi công' : 'Phối cảnh 3D';
-	}
-
+	/** Mặt bằng thiết kế. */
 	public function floor_plan_id(): int {
-		return (int) $this->text( Meta::MAT_BANG );
+		return $this->number( Meta::MAT_BANG );
 	}
 
-	public function video_url(): string {
-		return $this->text( Meta::VIDEO );
+	/** @return list<int> */
+	public function render_ids(): array {
+		return self::ids( $this->meta[ Meta::ANH_3D ] ?? [] );
 	}
 
-	/** @return list<Room> Các phòng có ít nhất một ảnh. */
-	public function rooms(): array {
-		$rows  = $this->meta[ Meta::CAC_PHONG ] ?? [];
-		$rooms = array_map( [ Room::class, 'from_array' ], is_array( $rows ) ? array_filter( $rows, 'is_array' ) : [] );
+	/** @return list<Panorama> */
+	public function panoramas(): array {
+		$list = [];
 
-		return array_values( array_filter( $rooms, static fn ( Room $room ): bool => [] !== $room->image_ids ) );
+		foreach ( $this->rows( Meta::ANH_360 ) as $row ) {
+			$image = absint( $row['anh'] ?? 0 );
+
+			if ( $image ) {
+				$list[] = new Panorama( (string) ( $row['ten'] ?? '' ) ?: 'Phòng ' . ( count( $list ) + 1 ), $image );
+			}
+		}
+
+		return $list;
 	}
 
-	/** @return list<int> Toàn bộ ảnh, theo thứ tự phòng. */
-	public function all_image_ids(): array {
-		return array_merge( [], ...array_map( static fn ( Room $room ): array => $room->image_ids, $this->rooms() ) );
+	/** @return list<Video> */
+	public function videos(): array {
+		$list = [];
+
+		foreach ( $this->rows( Meta::VIDEOS ) as $row ) {
+			$id = Youtube::id( (string) ( $row['url'] ?? '' ) );
+
+			if ( '' !== $id ) {
+				$list[] = new Video( (string) ( $row['ten'] ?? '' ), $id );
+			}
+		}
+
+		return $list;
 	}
 
-	/** Ảnh bìa: ảnh đại diện, nếu chưa có thì ảnh đầu tiên của phòng đầu tiên. */
+	/** Dự toán phần thô; null nếu chưa nhập gì. */
+	public function rough_estimate(): ?Estimate {
+		return $this->estimate( Meta::THO_GIA, Meta::THO_MO_TA );
+	}
+
+	/** Dự toán đồ gỗ; null nếu chưa nhập gì. */
+	public function wood_estimate(): ?Estimate {
+		return $this->estimate( Meta::GO_GIA, Meta::GO_MO_TA );
+	}
+
+	/** Ảnh đại diện trong danh sách quản trị: ảnh đầu tiên tìm được. */
 	public function cover_id(): int {
-		$thumb = (int) get_post_thumbnail_id( $this->post );
-
-		return $thumb ?: ( $this->all_image_ids()[0] ?? 0 );
+		return $this->image_ids()[0] ?? 0;
 	}
 
-	public function style(): ?\WP_Term {
-		return $this->first_term( Style::TAXONOMY );
+	/** @return list<int> Mọi ảnh của loại căn, để nạp cache một lần. */
+	public function image_ids(): array {
+		$ids = array_merge(
+			[],
+			...array_map( static fn ( StyleImages $style ): array => $style->image_ids, $this->styles() ),
+			...[ $this->render_ids(), [ $this->floor_plan_id(), $this->current_plan_id() ] ],
+			...[ array_map( static fn ( Panorama $pano ): int => $pano->image_id, $this->panoramas() ) ]
+		);
+
+		return array_values( array_unique( array_filter( $ids ) ) );
 	}
 
-	public function unit_type(): ?\WP_Term {
-		return $this->first_term( UnitType::TAXONOMY );
+	private function estimate( string $price_key, string $text_key ): ?Estimate {
+		$text  = $this->meta[ $text_key ] ?? '';
+		$price = $this->number( $price_key );
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", is_scalar( $text ) ? (string) $text : '' ) ), 'strlen' ) );
+
+		return $price || $lines ? new Estimate( $price, $lines ) : null;
 	}
 
-	public function unit_type_label(): string {
-		return $this->unit_type()?->name ?? '';
+	private function number( string $key ): int {
+		$value = $this->meta[ $key ] ?? 0;
+
+		return is_scalar( $value ) ? absint( $value ) : 0;
 	}
 
-	public function unit_type_slug(): string {
-		return $this->unit_type()?->slug ?? '';
+	/** @return list<array<string, mixed>> */
+	private function rows( string $key ): array {
+		$value = $this->meta[ $key ] ?? [];
+
+		return is_array( $value ) ? array_values( array_filter( $value, 'is_array' ) ) : [];
 	}
 
-	private function first_term( string $taxonomy ): ?\WP_Term {
-		$terms = get_the_terms( $this->post, $taxonomy );
-
-		return is_array( $terms ) && isset( $terms[0] ) ? $terms[0] : null;
-	}
-
-	private function text( string $key ): string {
-		$value = $this->meta[ $key ] ?? '';
-
-		return is_scalar( $value ) ? trim( (string) $value ) : '';
+	/** @return list<int> */
+	private static function ids( mixed $value ): array {
+		return array_values( array_filter( array_map( 'absint', (array) $value ) ) );
 	}
 }

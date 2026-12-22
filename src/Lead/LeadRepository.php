@@ -5,10 +5,11 @@ namespace Nha88\Lead;
 
 /**
  * Lưu yêu cầu tư vấn vào bảng {prefix}nha88_leads. Bảng tự tạo/nâng cấp bằng dbDelta khi đổi SCHEMA_VERSION.
+ * Cột unit, estimate chỉ còn dữ liệu của form cũ (trước bố cục 1.0).
  */
 final class LeadRepository {
 
-	private const SCHEMA_VERSION = '1';
+	private const SCHEMA_VERSION = '2';
 	private const SCHEMA_OPTION  = 'nha88_leads_schema';
 
 	public const MAIL_PENDING = 'pending';
@@ -46,6 +47,7 @@ final class LeadRepository {
 				design_title varchar(255) NOT NULL DEFAULT '',
 				context varchar(255) NOT NULL DEFAULT '',
 				estimate varchar(255) NOT NULL DEFAULT '',
+				note text NULL,
 				page_url text NULL,
 				referrer text NULL,
 				source varchar(100) NOT NULL DEFAULT '',
@@ -94,7 +96,7 @@ final class LeadRepository {
 
 		if ( '' !== $keyword ) {
 			$like     = '%' . $wpdb->esc_like( $keyword ) . '%';
-			$where    = '(phone LIKE %s OR name LIKE %s OR project_name LIKE %s OR unit LIKE %s)';
+			$where    = '(phone LIKE %s OR name LIKE %s OR project_name LIKE %s OR design_title LIKE %s)';
 			$params   = [ $like, $like, $like, $like ];
 		}
 

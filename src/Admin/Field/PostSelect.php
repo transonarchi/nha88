@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Nha88\Admin\Field;
 
-/** Chọn một bài thuộc post type $args['post_type'] (vd. Dự án của một thiết kế). Lưu ID. */
+/** Chọn một bài thuộc post type $args['post_type'] (vd. Dự án của một loại căn hộ). Lưu ID. */
 final class PostSelect extends Select {
 
 	/** @var array<int, string>|null */

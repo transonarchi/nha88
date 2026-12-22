@@ -7,11 +7,11 @@ use Nha88\Contracts\Service;
 
 /**
  * Flush rewrite một lần sau khi kích hoạt theme hoặc khi đổi slug (tăng VERSION),
- * để /du-an/, /thiet-ke/, /phong-cach/ chạy ngay mà không phải vào Đường dẫn tĩnh bấm Lưu.
+ * để /du-an/{slug}/ chạy ngay mà không phải vào Đường dẫn tĩnh bấm Lưu.
  */
 final class Rewrite implements Service {
 
-	private const VERSION = '1';
+	private const VERSION = '2';
 	private const OPTION  = 'nha88_rewrite_version';
 
 	public function register(): void {

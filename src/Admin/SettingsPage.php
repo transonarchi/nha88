@@ -5,12 +5,10 @@ namespace Nha88\Admin;
 
 use Nha88\Admin\Field\Field;
 use Nha88\Admin\Field\Image;
-use Nha88\Admin\Field\Number;
-use Nha88\Admin\Field\Repeater;
 use Nha88\Admin\Field\Text;
 use Nha88\Admin\Field\Textarea;
-use Nha88\Admin\Field\Url;
 use Nha88\Core\Settings;
+use Nha88\Support\MapEmbed;
 
 /**
  * Trang "Nha88 > Cài đặt theme" (Settings API). Mọi tab nằm trong một form, lưu một option nha88_settings.
@@ -37,61 +35,27 @@ final class SettingsPage extends AdminService {
 	/** @return array<string, array{title: string, fields: list<Field>}> */
 	private function tabs(): array {
 		return [
-			'chung'   => [
+			'chung'  => [
 				'title'  => 'Thông tin chung',
 				'fields' => [
-					new Text( 'brand_name', 'Tên thương hiệu' ),
-					new Text( 'brand_tagline', 'Khẩu hiệu dưới logo' ),
-					new Image( 'logo', 'Logo', [ 'desc' => 'Để trống thì hiện tên thương hiệu dạng chữ.' ] ),
-					new Text( 'hotline', 'Hotline', [ 'placeholder' => '0900 000 088' ] ),
-					new Text( 'zalo', 'Số Zalo', [ 'desc' => 'Để trống thì dùng hotline.' ] ),
+					new Text( 'company_name', 'Tên công ty', [ 'desc' => 'Hiện giữa đầu trang và ở chân trang.' ] ),
+					new Text( 'brand_name', 'Tên thương hiệu', [ 'desc' => 'Dùng cho logo chữ khi chưa có ảnh logo, và tiêu đề email báo khách.' ] ),
+					new Textarea( 'company_info', 'Thông tin công ty', [ 'rows' => 5, 'desc' => 'Mỗi dòng một ý: giới thiệu ngắn, địa chỉ, mã số thuế… Dòng đầu cũng là mô tả trang chủ trên Google.' ] ),
+					new Image( 'logo', 'Logo chân trang' ),
+					new Text( 'hotline', 'Số điện thoại', [ 'placeholder' => '0900 000 088' ] ),
+					new Text( 'zalo', 'Số Zalo', [ 'desc' => 'Để trống thì dùng số điện thoại.' ] ),
 					new Text( 'email', 'Email', [ 'sanitize' => static fn ( $raw ): string => sanitize_email( (string) $raw ) ] ),
-					new Text( 'address', 'Địa chỉ văn phòng' ),
-					new Url( 'facebook', 'Facebook' ),
-					new Url( 'youtube', 'YouTube' ),
-					new Textarea( 'footer_about', 'Giới thiệu ở chân trang' ),
+					new Textarea( 'map_embed', 'Bản đồ Google', [ 'desc' => 'Google Maps > Chia sẻ > Nhúng bản đồ > Sao chép HTML, rồi dán vào đây. Theme chỉ giữ lại đường dẫn bản đồ.', 'sanitize' => [ MapEmbed::class, 'url' ] ] ),
 				],
 			],
-			'trangchu' => [
-				'title'  => 'Trang chủ',
+			'form'   => [
+				'title'  => 'Form đăng ký',
 				'fields' => [
-					new Image( 'hero_image', 'Ảnh lớn đầu trang', [ 'desc' => 'Để trống thì lấy ảnh bìa của phương án mới nhất.' ] ),
-					new Text( 'hero_eyebrow', 'Dòng chữ nhỏ trên tiêu đề' ),
-					new Text( 'hero_title', 'Tiêu đề' ),
-					new Textarea( 'hero_lead', 'Mô tả ngắn' ),
-					new Repeater( 'stats', 'Số liệu', [ 'add_text' => 'Thêm số liệu', 'title_field' => 'number', 'fields' => [ new Text( 'number', 'Số', [ 'placeholder' => '1.200+' ] ), new Text( 'label', 'Chú thích', [ 'placeholder' => 'căn hộ đã thi công' ] ) ] ] ),
-					new Repeater( 'steps', 'Quy trình', [ 'add_text' => 'Thêm bước', 'title_field' => 'title', 'fields' => [ new Text( 'title', 'Tên bước' ), new Textarea( 'text', 'Mô tả', [ 'rows' => 2 ] ) ] ] ),
-					new Repeater( 'testimonials', 'Ý kiến khách hàng', [ 'add_text' => 'Thêm ý kiến', 'title_field' => 'name', 'fields' => [ new Text( 'name', 'Tên khách' ), new Text( 'where', 'Căn / dự án' ), new Textarea( 'text', 'Nội dung', [ 'rows' => 3 ] ) ] ] ),
-					new Text( 'cta_title', 'Khối form cuối trang: tiêu đề' ),
-					new Textarea( 'cta_text', 'Khối form: mô tả' ),
-					new Textarea( 'cta_points', 'Khối form: các ý (mỗi dòng một ý)', [ 'rows' => 4 ] ),
-				],
-			],
-			'baogia'  => [
-				'title'  => 'Báo giá',
-				'fields' => [
-					new Repeater( 'packages', 'Các gói', [
-						'add_text'    => 'Thêm gói',
-						'title_field' => 'name',
-						'desc'        => 'Trang Báo giá tính: diện tích × đơn giá thấp nhất – cao nhất. Gói thứ 3 được chọn sẵn.',
-						'fields'      => [
-							new Text( 'name', 'Tên gói' ),
-							new Text( 'note', 'Ghi chú', [ 'placeholder' => 'An Cường, phụ kiện Hafele/Blum…' ] ),
-							new Number( 'min', 'Đơn giá thấp nhất (đ/m²)', [ 'step' => 1000, 'min' => 0 ] ),
-							new Number( 'max', 'Đơn giá cao nhất (đ/m²)', [ 'step' => 1000, 'min' => 0 ] ),
-						],
-					] ),
-					new Textarea( 'quote_note', 'Ghi chú dưới bảng gói' ),
-				],
-			],
-			'form'    => [
-				'title'  => 'Form tư vấn',
-				'fields' => [
-					new Textarea( 'lead_emails', 'Email nhận yêu cầu tư vấn', [ 'desc' => 'Mỗi dòng một email. Để trống thì gửi về email quản trị.', 'sanitize' => [ $this, 'sanitize_emails' ] ] ),
+					new Textarea( 'lead_emails', 'Email nhận đăng ký', [ 'desc' => 'Mỗi dòng một email. Để trống thì gửi về email quản trị.', 'sanitize' => [ $this, 'sanitize_emails' ] ] ),
 					new Text( 'form_success', 'Thông báo gửi thành công' ),
 				],
 			],
-			'machen'  => [
+			'machen' => [
 				'title'  => 'Mã chèn',
 				'fields' => [
 					new Textarea( 'head_code', 'Mã trong <head>', [ 'code' => true, 'rows' => 6, 'desc' => 'Google Analytics, Search Console, Pixel…' ] ),
@@ -143,13 +107,11 @@ final class SettingsPage extends AdminService {
 
 		foreach ( $this->tabs() as $tab ) {
 			foreach ( $tab['fields'] as $field ) {
-				if ( ! array_key_exists( $field->key, $input ) && ! $field instanceof \Nha88\Admin\Field\Toggle ) {
-					// Ô không gửi lên (vd. lưu từ nơi khác, hoặc danh sách lặp đã xoá hết dòng).
-					$clean[ $field->key ] = $field instanceof Repeater ? [] : ( $old[ $field->key ] ?? $field->default() );
-					continue;
+				if ( ! array_key_exists( $field->key, $input ) ) {
+					continue; // Ô không gửi lên (vd. lưu từ nơi khác): giữ giá trị cũ.
 				}
 
-				$clean[ $field->key ] = $field->sanitize( $input[ $field->key ] ?? null );
+				$clean[ $field->key ] = $field->sanitize( $input[ $field->key ] );
 			}
 		}
 
@@ -163,5 +125,4 @@ final class SettingsPage extends AdminService {
 
 		return implode( "\n", array_values( array_filter( array_map( 'sanitize_email', $lines ), 'is_email' ) ) );
 	}
-
 }

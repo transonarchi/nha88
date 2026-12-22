@@ -6,11 +6,11 @@ namespace Nha88\Content\Taxonomy;
 use Nha88\Content\PostType\Design;
 use Nha88\Contracts\Service;
 
-/** Phong cách thiết kế: /phong-cach/{slug}/ (Hiện đại, Japandi, Indochine…). Mô tả dùng ô Mô tả của term. */
+/** Danh mục tên phong cách (Hiện đại, Japandi…) để chọn khi nhập ảnh loại căn hộ. Không có trang công khai. */
 final class Style implements Service {
 
 	public const TAXONOMY = 'phong_cach';
-	public const SLUG     = 'phong-cach';
+	public const DEFAULT  = 'hien-dai'; // phong cách mở sẵn ở trang dự án
 
 	public function register(): void {
 		add_action( 'init', [ $this, 'register_taxonomy' ], 5 );
@@ -32,11 +32,13 @@ final class Style implements Service {
 					'new_item_name' => 'Tên phong cách',
 					'menu_name'     => 'Phong cách',
 				],
-				'public'            => true,
-				'hierarchical'      => true, // hộp chọn dạng checkbox trong trang sửa thiết kế
+				'public'            => false,
+				'show_ui'           => true,
+				'hierarchical'      => true,
+				'meta_box_cb'       => false, // gán tự động theo ô "Ảnh theo phong cách" khi lưu
 				'show_admin_column' => true,
-				'show_in_rest'      => true,
-				'rewrite'           => [ 'slug' => self::SLUG, 'with_front' => false ],
+				'show_in_rest'      => false,
+				'rewrite'           => false,
 			]
 		);
 	}

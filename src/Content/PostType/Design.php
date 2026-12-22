@@ -5,11 +5,10 @@ namespace Nha88\Content\PostType;
 
 use Nha88\Contracts\Service;
 
-/** Mẫu thiết kế (phương án): /thiet-ke/ và /thiet-ke/{slug}/. Mỗi mẫu thuộc một dự án, có ô chữ Tòa. */
+/** Loại căn hộ của một dự án (vd. "Căn 2PN 63 m²"). Không có trang riêng, chỉ hiện trong trang dự án. */
 final class Design implements Service {
 
 	public const TYPE = 'thiet_ke';
-	public const SLUG = 'thiet-ke';
 
 	public function register(): void {
 		add_action( 'init', [ $this, 'register_post_type' ] );
@@ -20,25 +19,24 @@ final class Design implements Service {
 			self::TYPE,
 			[
 				'labels'        => [
-					'name'               => 'Thiết kế',
-					'singular_name'      => 'Thiết kế',
-					'add_new'            => 'Thêm thiết kế',
-					'add_new_item'       => 'Thêm thiết kế mới',
-					'edit_item'          => 'Sửa thiết kế',
-					'new_item'           => 'Thiết kế mới',
-					'view_item'          => 'Xem thiết kế',
-					'search_items'       => 'Tìm thiết kế',
-					'not_found'          => 'Chưa có thiết kế nào',
-					'not_found_in_trash' => 'Không có thiết kế nào trong Thùng rác',
-					'all_items'          => 'Tất cả thiết kế',
-					'menu_name'          => 'Thiết kế',
+					'name'               => 'Loại căn hộ',
+					'singular_name'      => 'Loại căn hộ',
+					'add_new'            => 'Thêm loại căn hộ',
+					'add_new_item'       => 'Thêm loại căn hộ mới',
+					'edit_item'          => 'Sửa loại căn hộ',
+					'new_item'           => 'Loại căn hộ mới',
+					'search_items'       => 'Tìm loại căn hộ',
+					'not_found'          => 'Chưa có loại căn hộ nào',
+					'not_found_in_trash' => 'Không có loại căn hộ nào trong Thùng rác',
+					'all_items'          => 'Tất cả loại căn hộ',
+					'menu_name'          => 'Loại căn hộ',
 				],
-				'public'        => true,
-				'has_archive'   => true,
-				'menu_position' => 6,
+				'public'        => false,
+				'show_ui'       => true,
+				'menu_position'       => 6,
 				'menu_icon'     => 'dashicons-admin-customizer',
-				'rewrite'       => [ 'slug' => self::SLUG, 'with_front' => false ],
-				'supports'      => [ 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' ],
+				'rewrite'       => false,
+				'supports'      => [ 'title', 'page-attributes', 'revisions' ],
 				'show_in_rest'  => true,
 			]
 		);

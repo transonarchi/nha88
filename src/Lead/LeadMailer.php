@@ -9,17 +9,16 @@ use Nha88\Core\Settings;
 final class LeadMailer {
 
 	public static function send( int $lead_id, LeadRequest $lead ): bool {
-		$subject = sprintf( '[%s] Yêu cầu tư vấn: %s%s', Settings::text( 'brand_name' ) ?: get_bloginfo( 'name' ), $lead->phone, '' !== $lead->project_name ? ' – ' . $lead->project_name : '' );
+		$subject = sprintf( '[%s] Đăng ký thi công: %s%s', Settings::text( 'brand_name' ) ?: get_bloginfo( 'name' ), $lead->phone, '' !== $lead->project_name ? ' – ' . $lead->project_name : '' );
 
 		$lines = array_filter(
 			[
 				'Họ tên'     => $lead->name,
 				'Điện thoại' => $lead->phone,
 				'Dự án'      => $lead->project_name,
-				'Tòa / căn'  => $lead->unit,
-				'Thiết kế'   => '' !== $lead->design_title ? $lead->design_title . ' – ' . get_permalink( $lead->design_id ) : '',
+				'Loại căn'   => $lead->design_title,
 				'Quan tâm'   => $lead->context,
-				'Dự toán'    => $lead->estimate,
+				'Nội dung'   => $lead->note,
 				'Trang gửi'  => $lead->page_url,
 				'Nguồn'      => $lead->source,
 				'Thời gian'  => wp_date( 'H:i d/m/Y' ),

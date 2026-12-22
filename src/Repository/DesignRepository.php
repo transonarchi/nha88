@@ -5,135 +5,68 @@ namespace Nha88\Repository;
 
 use Nha88\Content\Meta;
 use Nha88\Content\PostType\Design as DesignType;
-use Nha88\Content\Taxonomy\Style;
 use Nha88\Model\Design;
-use Nha88\Query\TowerSorter;
+use Nha88\Support\Page;
 
-/** Truy vấn mẫu thiết kế. */
+/** Truy vấn loại căn hộ. */
 final class DesignRepository {
 
-	/** @return list<Design> Phương án mẫu mới nhất. */
-	public function latest( int $limit = 8 ): array {
-		return $this->query( [ 'posts_per_page' => $limit, 'meta_query' => [ $this->kind_clause( Meta::LOAI_MAU ) ] ] );
-	}
-
-	/** @return list<Design> Công trình thực tế mới nhất. */
-	public function real_works( int $limit = 3 ): array {
-		return $this->query( [ 'posts_per_page' => $limit, 'meta_query' => [ $this->kind_clause( Meta::LOAI_THUC_TE ) ] ] );
-	}
+	public const PER_PAGE = 5;
 
 	/**
-	 * Mọi thiết kế của một dự án, gom theo tòa (đã sắp tự nhiên, tòa trống ở cuối với khoá "").
+	 * Loại căn hộ của một dự án, theo ô Thứ tự rồi tới thứ tự nhập.
 	 *
-	 * @return array<string, list<Design>>
+	 * @return Page<Design>
 	 */
-	public function by_project_grouped_by_tower( int $project_id ): array {
-		$groups = [];
+	public function for_project( int $project_id, int $page ): Page {
+		$query = $this->query( $project_id, max( 1, $page ) );
 
-		foreach ( $this->query( [ 'meta_query' => [ [ 'key' => Meta::DU_AN, 'value' => $project_id, 'type' => 'NUMERIC' ] ] ] ) as $design ) {
-			$groups[ $design->tower() ][] = $design;
+		// ?trang= lớn hơn số trang đang có: hiện trang cuối.
+		if ( ! $query->posts && $query->max_num_pages > 0 ) {
+			$query = $this->query( $project_id, (int) $query->max_num_pages );
 		}
 
-		uksort( $groups, static fn ( $a, $b ): int => TowerSorter::compare( (string) $a, (string) $b ) );
+		$designs = array_values( array_filter( array_map( [ Design::class, 'from' ], $query->posts ) ) );
+		$images  = array_merge( [], ...array_map( static fn ( Design $design ): array => $design->image_ids(), $designs ) );
 
-		return $groups;
-	}
-
-	/** @return list<Design> Phương án khác cùng dự án và cùng tòa. */
-	public function same_tower( Design $design, int $limit = 4 ): array {
-		if ( ! $design->project_id() ) {
-			return [];
+		// Nạp ảnh của cả trang bằng một truy vấn, không để mỗi ảnh một truy vấn.
+		if ( $images ) {
+			_prime_post_caches( array_values( array_unique( $images ) ), false, true );
 		}
 
-		$tower_clause = '' === $design->tower()
-			? [ 'relation' => 'OR', [ 'key' => Meta::TOA, 'compare' => 'NOT EXISTS' ], [ 'key' => Meta::TOA, 'value' => '' ] ]
-			: [ 'key' => Meta::TOA, 'value' => $design->tower() ];
-
-		return $this->query(
-			[
-				'posts_per_page' => $limit,
-				'post__not_in'   => [ $design->id() ],
-				'meta_query'     => [ [ 'key' => Meta::DU_AN, 'value' => $design->project_id(), 'type' => 'NUMERIC' ], $tower_clause ],
-			]
-		);
+		return new Page( $designs, (int) $query->found_posts, (int) $query->get( 'paged' ), max( 1, (int) $query->max_num_pages ) );
 	}
 
-	/**
-	 * @param list<int> $exclude
-	 * @return list<Design> Cùng phong cách, bỏ các bài trong $exclude.
-	 */
-	public function same_style( Design $design, array $exclude = [], int $limit = 4 ): array {
-		$style = $design->style();
-
-		if ( ! $style ) {
-			return [];
-		}
-
-		return $this->query(
-			[
-				'posts_per_page' => $limit,
-				'post__not_in'   => array_merge( [ $design->id() ], $exclude ),
-				'tax_query'      => [ [ 'taxonomy' => Style::TAXONOMY, 'terms' => $style->term_id ] ],
-			]
-		);
-	}
-
-	/**
-	 * Bọc kết quả của một WP_Query có sẵn (vd. truy vấn chính của trang thư viện).
-	 *
-	 * @param list<\WP_Post|int> $posts
-	 * @return list<Design>
-	 */
-	public function wrap( array $posts ): array {
-		$designs = array_values( array_filter( array_map( [ Design::class, 'from' ], $posts ) ) );
-		self::prime_images( $designs );
-
-		return $designs;
-	}
-
-	/**
-	 * Nạp trước cache ảnh bìa + dự án của cả danh sách: tránh mỗi thẻ một truy vấn.
-	 *
-	 * @param list<Design> $designs
-	 */
-	public static function prime_images( array $designs ): void {
-		$ids = [];
-
-		foreach ( $designs as $design ) {
-			$ids[] = $design->cover_id();
-			$ids[] = $design->project_id();
-		}
-
-		$ids = array_values( array_unique( array_filter( $ids ) ) );
-
-		if ( $ids ) {
-			_prime_post_caches( $ids, false, true );
-		}
-	}
-
-	/** @return array<string, string> */
-	private function kind_clause( string $kind ): array {
-		return [ 'key' => Meta::LOAI, 'value' => $kind ];
-	}
-
-	/**
-	 * @param array<string, mixed> $args
-	 * @return list<Design>
-	 */
-	private function query( array $args ): array {
+	/** Số loại căn hộ của một dự án, gồm cả bản nháp (dùng trong quản trị). */
+	public function count_for_project( int $project_id ): int {
 		$query = new \WP_Query(
-			array_merge(
-				[
-					'post_type'           => DesignType::TYPE,
-					'post_status'         => 'publish',
-					'posts_per_page'      => -1,
-					'no_found_rows'       => true,
-					'ignore_sticky_posts' => true,
-				],
-				$args
-			)
+			[
+				'post_type'      => DesignType::TYPE,
+				'post_status'    => [ 'publish', 'draft', 'pending', 'private', 'future' ],
+				'posts_per_page' => 1,
+				'fields'         => 'ids',
+				'meta_query'     => [ self::project_clause( $project_id ) ],
+			]
 		);
 
-		return $this->wrap( $query->posts );
+		return (int) $query->found_posts;
+	}
+
+	/** @return array<string, string|int> */
+	public static function project_clause( int $project_id ): array {
+		return [ 'key' => Meta::DU_AN, 'value' => $project_id, 'type' => 'NUMERIC' ];
+	}
+
+	private function query( int $project_id, int $page ): \WP_Query {
+		return new \WP_Query(
+			[
+				'post_type'      => DesignType::TYPE,
+				'post_status'    => 'publish',
+				'posts_per_page' => self::PER_PAGE,
+				'paged'          => $page,
+				'orderby'        => [ 'menu_order' => 'ASC', 'date' => 'ASC', 'ID' => 'ASC' ],
+				'meta_query'     => [ self::project_clause( $project_id ) ],
+			]
+		);
 	}
 }

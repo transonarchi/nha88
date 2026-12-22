@@ -3,17 +3,13 @@ declare(strict_types=1);
 
 namespace Nha88\Frontend;
 
-use Nha88\Content\PostType\Design as DesignType;
 use Nha88\Content\PostType\Project as ProjectType;
-use Nha88\Content\Taxonomy\Style;
 use Nha88\Contracts\Service;
 use Nha88\Core\Settings;
-use Nha88\Model\Design;
-use Nha88\Model\Project;
-use Nha88\Query\ArchiveQuery;
+use Nha88\Support\Request;
 
 /**
- * SEO cơ bản: tiêu đề, mô tả, Open Graph, JSON-LD breadcrumb, noindex trang lọc.
+ * SEO cơ bản: tiêu đề, mô tả, Open Graph, JSON-LD breadcrumb, noindex trang kết quả tìm.
  * Nếu cài Yoast SEO / Rank Math thì nhường phần mô tả + Open Graph cho plugin.
  */
 final class Seo implements Service {
@@ -22,6 +18,7 @@ final class Seo implements Service {
 		add_filter( 'document_title_separator', static fn (): string => '|' );
 		add_filter( 'document_title_parts', [ $this, 'title_parts' ] );
 		add_filter( 'wp_robots', [ $this, 'robots' ] );
+		add_filter( 'get_canonical_url', [ $this, 'canonical' ] );
 		add_action( 'wp_head', [ $this, 'head' ], 5 );
 	}
 
@@ -31,42 +28,41 @@ final class Seo implements Service {
 
 	/** @param array<string, string> $parts */
 	public function title_parts( array $parts ): array {
-		if ( is_post_type_archive( DesignType::TYPE ) && ArchiveQuery::filter()?->is_real_works() ) {
-			$parts['title'] = 'Công trình thực tế';
-		} elseif ( is_post_type_archive( DesignType::TYPE ) ) {
-			$parts['title'] = 'Thư viện thiết kế nội thất chung cư';
-		} elseif ( is_post_type_archive( ProjectType::TYPE ) ) {
-			$parts['title'] = 'Dự án chung cư';
-		} elseif ( is_singular( ProjectType::TYPE ) ) {
-			$parts['title'] = single_post_title( '', false ) . ' – Thiết kế nội thất theo tòa';
-		} elseif ( is_singular( DesignType::TYPE ) ) {
-			$project = Design::from( get_queried_object_id() )?->project();
-			if ( $project ) {
-				$parts['title'] = single_post_title( '', false ) . ' – ' . $project->name();
-			}
-		} elseif ( is_tax( Style::TAXONOMY ) ) {
-			$parts['title'] = 'Thiết kế nội thất chung cư phong cách ' . single_term_title( '', false );
+		if ( is_singular( ProjectType::TYPE ) ) {
+			$parts['title'] = single_post_title( '', false ) . ' – Thiết kế nội thất căn hộ';
 		}
 
 		if ( is_front_page() ) {
-			$parts['title']   = Settings::text( 'hero_title' ) ?: get_bloginfo( 'name' );
-			$parts['tagline'] = Settings::text( 'brand_name' );
+			$parts['title']   = Settings::text( 'company_name' ) ?: get_bloginfo( 'name' );
+			$parts['tagline'] = Settings::lines( 'company_info' )[0] ?? get_bloginfo( 'description' );
 			unset( $parts['site'] );
+		}
+
+		if ( self::is_paged_view() ) {
+			$parts['page'] = 'Trang ' . Request::page();
 		}
 
 		return $parts;
 	}
 
-	/** Trang thư viện có lọc: không lập chỉ mục (tránh hàng trăm URL trùng nội dung), vẫn theo link. */
-	public function robots( array $robots ): array {
-		$filter = ArchiveQuery::filter();
+	/** Trang chủ hay trang dự án đang ở trang 2 trở đi. */
+	private static function is_paged_view(): bool {
+		return ( is_front_page() || is_singular( ProjectType::TYPE ) ) && Request::page() > 1;
+	}
 
-		if ( $filter && $filter->is_filtered( is_tax( Style::TAXONOMY ) ) && ! ( $filter->is_real_works() && 1 === count( $filter->params() ) ) ) {
+	/** Kết quả tìm dự án: không lập chỉ mục, vẫn theo link. */
+	public function robots( array $robots ): array {
+		if ( is_front_page() && '' !== Request::keyword() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}
 
 		return $robots;
+	}
+
+	/** Trang 2 trở đi có nội dung riêng nên giữ ?trang= trong canonical. */
+	public function canonical( string $url ): string {
+		return self::is_paged_view() ? add_query_arg( 'trang', Request::page(), $url ) : $url;
 	}
 
 	public function head(): void {
@@ -105,36 +101,25 @@ final class Seo implements Service {
 	private function description(): string {
 		$text = '';
 
-		if ( is_singular() && ! is_front_page() ) {
+		if ( is_singular( ProjectType::TYPE ) ) {
+			$text = sprintf( 'Thiết kế nội thất %s: ảnh theo phong cách, mặt bằng, 3D, 360° và dự toán cho từng loại căn hộ.', single_post_title( '', false ) );
+		} elseif ( is_singular() && ! is_front_page() ) {
 			$post = get_queried_object();
 			$text = $post instanceof \WP_Post ? ( $post->post_excerpt ?: $post->post_content ) : '';
-		} elseif ( is_tax() || is_category() ) {
+		} elseif ( is_category() || is_tag() ) {
 			$text = term_description();
-		} elseif ( is_post_type_archive( ProjectType::TYPE ) ) {
-			$text = 'Chọn dự án bạn đang sở hữu căn hộ để xem các phương án thiết kế nội thất chia theo từng tòa.';
-		} elseif ( is_post_type_archive( DesignType::TYPE ) ) {
-			$text = 'Thư viện phương án thiết kế nội thất chung cư, lọc theo dự án, tòa, phong cách và loại căn.';
 		}
 
 		if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
-			$text = Settings::text( 'hero_lead' ) ?: get_bloginfo( 'description' );
+			$text = Settings::lines( 'company_info' )[0] ?? get_bloginfo( 'description' );
 		}
 
 		return wp_html_excerpt( trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $text ) ) ) ?? '' ), 160, '…' );
 	}
 
 	private function image(): string {
-		$id = 0;
-
-		if ( is_singular( DesignType::TYPE ) ) {
-			$id = Design::from( get_queried_object_id() )?->cover_id() ?? 0;
-		} elseif ( is_singular() ) {
-			$id = (int) get_post_thumbnail_id( get_queried_object_id() );
-		}
-
-		if ( ! $id ) {
-			$id = (int) Settings::get( 'hero_image' );
-		}
+		$id = is_singular() ? (int) get_post_thumbnail_id( get_queried_object_id() ) : 0;
+		$id = $id ?: (int) Settings::get( 'logo' );
 
 		return $id ? (string) wp_get_attachment_image_url( $id, 'large' ) : '';
 	}

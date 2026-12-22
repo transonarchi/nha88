@@ -1,7 +1,6 @@
 <?php
 /**
- * Chi tiết dự án: thiết kế chia tab theo tòa (?toa= chia sẻ được), lọc nhanh loại căn.
- * Server render đủ mọi thẻ, chỉ hiện tòa đang chọn; project.js chuyển tab không tải lại trang.
+ * Trang dự án (một tòa): mỗi loại căn hộ một khối, phân trang bằng ?trang=.
  */
 
 declare(strict_types=1);
@@ -10,9 +9,8 @@ defined( 'ABSPATH' ) || exit;
 
 use Nha88\Frontend\Template;
 use Nha88\Model\Project;
-use Nha88\Query\TowerSorter;
 use Nha88\Repository\DesignRepository;
-use Nha88\Repository\ProjectRepository;
+use Nha88\Support\Request;
 
 $nha88_project = Project::from( get_queried_object_id() );
 
@@ -20,18 +18,23 @@ if ( ! $nha88_project ) {
 	return;
 }
 
-$nha88_groups = ( new DesignRepository() )->by_project_grouped_by_tower( $nha88_project->id() );
-$nha88_towers = array_map( 'strval', array_keys( $nha88_groups ) );
-
-// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-$nha88_param  = isset( $_GET['toa'] ) ? TowerSorter::from_param( sanitize_text_field( wp_unslash( (string) $_GET['toa'] ) ) ) : null;
-$nha88_active = null !== $nha88_param && in_array( $nha88_param, $nha88_towers, true ) ? $nha88_param : ( $nha88_towers[0] ?? '' );
+$nha88_page = ( new DesignRepository() )->for_project( $nha88_project->id(), Request::page() );
 
 get_header();
-
-Template::partial( 'project/hero', [ 'project' => $nha88_project, 'tower_count' => count( $nha88_towers ), 'design_count' => array_sum( array_map( 'count', $nha88_groups ) ) ] );
-Template::partial( 'project/towers', [ 'project' => $nha88_project, 'groups' => $nha88_groups, 'active' => $nha88_active ] );
-Template::partial( 'project/intro', [ 'project' => $nha88_project ] );
-Template::partial( 'project/others', [ 'projects' => ( new ProjectRepository() )->others( $nha88_project->id(), 3 ) ] );
-
+?>
+<div class="container units-page">
+	<h1 class="sr-only"><?php echo esc_html( $nha88_project->name() ); ?></h1>
+	<?php foreach ( $nha88_page->items as $nha88_design ) : ?>
+		<?php Template::partial( 'project/unit', [ 'design' => $nha88_design, 'project' => $nha88_project ] ); ?>
+	<?php endforeach; ?>
+	<?php if ( ! $nha88_page->items ) : ?>
+		<p class="empty"><?php echo esc_html( $nha88_project->name() ); ?>: các loại căn hộ đang được cập nhật.</p>
+	<?php endif; ?>
+	<?php Template::partial( 'layout/pagination', [ 'page' => $nha88_page, 'url' => $nha88_project->url() ] ); ?>
+</div>
+<dialog class="popup popup-video" id="video" aria-label="Xem video">
+	<button class="popup-close" type="button" aria-label="Đóng">×</button>
+	<div class="player"></div>
+</dialog>
+<?php
 get_footer();

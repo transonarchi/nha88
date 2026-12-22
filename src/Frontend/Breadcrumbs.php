@@ -3,12 +3,7 @@ declare(strict_types=1);
 
 namespace Nha88\Frontend;
 
-use Nha88\Content\PostType\Design as DesignType;
 use Nha88\Content\PostType\Project as ProjectType;
-use Nha88\Content\Taxonomy\Style;
-use Nha88\Model\Design;
-use Nha88\Model\Project;
-use Nha88\Query\ArchiveQuery;
 
 /** Đường dẫn breadcrumb của trang hiện tại (dùng cho cả hiển thị và JSON-LD). */
 final class Breadcrumbs {
@@ -16,30 +11,9 @@ final class Breadcrumbs {
 	/** @return list<array{0:string, 1:string}> [nhãn, link]; mục cuối không có link. */
 	public static function items(): array {
 		$items = [ [ 'Trang chủ', home_url( '/' ) ] ];
-		$projects = [ 'Dự án', (string) get_post_type_archive_link( ProjectType::TYPE ) ];
-		$designs  = [ 'Thiết kế', (string) get_post_type_archive_link( DesignType::TYPE ) ];
 
-		if ( is_singular( DesignType::TYPE ) ) {
-			$design  = Design::from( get_queried_object_id() );
-			$project = $design?->project();
-			$items[] = $projects;
-
-			if ( $design && $project ) {
-				$items[] = [ $project->name(), $project->url() ];
-				$items[] = [ 'Tòa ' . $design->tower_label(), $project->url( \Nha88\Query\TowerSorter::to_param( $design->tower() ) ) ];
-			}
-
+		if ( is_singular( ProjectType::TYPE ) ) {
 			$items[] = [ single_post_title( '', false ), '' ];
-		} elseif ( is_singular( ProjectType::TYPE ) ) {
-			$items[] = $projects;
-			$items[] = [ single_post_title( '', false ), '' ];
-		} elseif ( is_post_type_archive( ProjectType::TYPE ) ) {
-			$items[] = [ 'Dự án', '' ];
-		} elseif ( is_post_type_archive( DesignType::TYPE ) ) {
-			$items[] = [ ArchiveQuery::filter()?->is_real_works() ? 'Công trình thực tế' : 'Thiết kế', '' ];
-		} elseif ( is_tax( Style::TAXONOMY ) ) {
-			$items[] = $designs;
-			$items[] = [ single_term_title( '', false ), '' ];
 		} elseif ( is_singular( 'post' ) ) {
 			$blog = (int) get_option( 'page_for_posts' );
 			if ( $blog ) {

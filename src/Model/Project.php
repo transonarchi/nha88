@@ -3,10 +3,9 @@ declare(strict_types=1);
 
 namespace Nha88\Model;
 
-use Nha88\Content\Meta;
 use Nha88\Content\PostType\Project as ProjectType;
 
-/** Dự án chung cư: bọc WP_Post, trả giá trị đã có kiểu. */
+/** Dự án (một tòa): bọc WP_Post, trả giá trị đã có kiểu. */
 final class Project {
 
 	private function __construct( public readonly \WP_Post $post ) {}
@@ -22,44 +21,15 @@ final class Project {
 	}
 
 	public function name(): string {
-		return get_the_title( $this->post );
+		// Bỏ mã HTML (&#8211;…) do WordPress tự đổi, nơi in ra sẽ esc_html lại.
+		return html_entity_decode( get_the_title( $this->post ), ENT_QUOTES, 'UTF-8' );
 	}
 
-	public function slug(): string {
-		return $this->post->post_name;
-	}
-
-	public function url( string $tower = '' ): string {
-		$url = (string) get_permalink( $this->post );
-
-		return '' === $tower ? $url : add_query_arg( 'toa', rawurlencode( $tower ), $url );
-	}
-
-	public function subzone(): string {
-		return $this->meta( Meta::PHAN_KHU );
-	}
-
-	public function address(): string {
-		return $this->meta( Meta::DIA_CHI );
-	}
-
-	public function region(): string {
-		return $this->meta( Meta::KHU_VUC );
-	}
-
-	public function handover(): string {
-		return $this->meta( Meta::BAN_GIAO );
-	}
-
-	public function featured(): bool {
-		return (bool) get_post_meta( $this->post->ID, Meta::NOI_BAT, true );
+	public function url(): string {
+		return (string) get_permalink( $this->post );
 	}
 
 	public function image_id(): int {
 		return (int) get_post_thumbnail_id( $this->post );
-	}
-
-	private function meta( string $key ): string {
-		return (string) get_post_meta( $this->post->ID, $key, true );
 	}
 }

@@ -23,9 +23,22 @@
 | Form | Dùng lại `Lead\*`, gửi kèm ID loại căn hộ |
 | Thư viện JS | Thêm **Pannellum 2.5.7** (`assets/vendor/pannellum/`, MIT), chỉ tải khi bấm 360°. PhotoSwipe nạp ở trang dự án |
 | Bỏ | `archive-thiet_ke.php`, `single-thiet_ke.php`, `taxonomy-phong_cach.php`, `archive-du_an.php`, `page-templates/bao-gia.php` cùng template, JS và class chỉ phục vụ các trang đó; thêm lớp chuyển hướng 301 |
-| Dữ liệu mẫu | Làm lại theo cấu trúc mới. Trước khi đổi trên web thật phải kiểm tra đã có dữ liệu thật chưa |
+| Dữ liệu mẫu | Làm lại theo cấu trúc mới: 16 dự án, 52 loại căn hộ. Trước khi đổi trên web thật phải kiểm tra đã có dữ liệu thật chưa |
 
-Các bước: (1) tài liệu và bản tĩnh, chờ duyệt giao diện; (2) dữ liệu và quản trị; (3) trang chủ, đầu trang, chân trang; (4) trang dự án và popup; (5) dọn trang cũ, chuyển hướng, kiểm tra. Mỗi bước một PR.
+Đã code (22/12/2026), gộp trong một PR vì từng phần riêng lẻ sẽ làm hỏng web nếu deploy giữa chừng. Các file chính:
+
+| Việc | File |
+|---|---|
+| Đọc `?tim=`, `?trang=` | `Support\Request`; kết quả phân trang là `Support\Page` |
+| Tìm dự án không dấu | `Repository\ProjectRepository::search()` so bằng PHP vì MySQL không coi "đ" là "d" |
+| Khối loại căn hộ | `Model\Design` (+ `StyleImages`, `Panorama`, `Video`, `Estimate`), `templates/project/*` |
+| Ô nhập mới | `Admin\Field\TermSelect`, `Admin\Field\Money` |
+| Bản đồ, YouTube | `Support\MapEmbed`, `Support\Youtube` |
+| Chuyển hướng 301 | `Frontend\Redirects` |
+| CSS, JS theo trang | `main.css` chung; `home`, `project` (css + js); `content.css`; `form.js` ở trang dự án và bài viết |
+| Dữ liệu mẫu | `Demo\DemoData` viết tay theo `prototype/assets/js/data.js`, ảnh trong `assets/img/demo/`; bỏ `tools/demo-data.sh` |
+
+Khi deploy bản này lên web đang có dữ liệu mẫu cũ: vào Nha88 > Dữ liệu mẫu, bấm Xoá rồi Nhập lại; điền lại Thông tin công ty và Bản đồ Google trong Cài đặt theme.
 
 ---
 

@@ -15,9 +15,7 @@ while ( have_posts() ) :
 	the_post();
 	Template::partial( 'layout/page-hero', [ 'title' => get_the_title() ] );
 	?>
-	<section class="section" style="padding-top:40px">
-		<div class="container container-narrow prose"><?php the_content(); ?></div>
-	</section>
+	<div class="container container-narrow page-body prose"><?php the_content(); ?></div>
 	<?php
 endwhile;
 

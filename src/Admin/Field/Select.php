@@ -26,6 +26,10 @@ class Select extends Field {
 		return array_key_exists( $raw, $this->choices() ) ? $raw : '';
 	}
 
+	public function label_of( mixed $value ): string {
+		return is_scalar( $value ) ? (string) ( $this->choices()[ $value ] ?? '' ) : '';
+	}
+
 	/** @return array<string|int, string> */
 	protected function choices(): array {
 		return (array) ( $this->args['choices'] ?? [] );

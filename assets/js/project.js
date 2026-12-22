@@ -1,79 +1,127 @@
 /*
- * Chi tiết dự án: chuyển tab tòa + lọc nhanh loại căn mà không tải lại trang.
- * Server đã render mọi thẻ (data-toa, data-bed) và đánh dấu tab đang chọn; tab vẫn là link ?toa= khi chưa có JS.
+ * Trang dự án: đổi nội dung cột phải, slider, so sánh mặt bằng, 360°, video, xem ảnh phóng to.
+ * Cấu hình từ PHP: window.NHA88_PROJECT = { pannellumUrl }.
  */
 (function () {
   'use strict';
-  const N = window.Nha88;
-  const root = N.$('[data-towers]');
-  if (!root) return;
 
-  const tabs = N.$$('.tab', root);
-  const cards = N.$$('.card-design', root);
-  const title = N.$('[data-tower-title]', root);
-  const chipBox = N.$('[data-bed-chips]', root);
-  const notice = N.$('[data-notice-btn]', root);
-  const order = (root.dataset.unitOrder || '').split(',');
-  const projectName = root.dataset.projectName;
-  let tower = (N.$('.tab.active', root) || {}).dataset?.toa || '';
-  let bed = '';
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
+  const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
-  N.setContext({ projectId: root.dataset.projectId, unit: tower });
-
-  const labelOf = (t) => (N.$$('.tab', root).find((x) => x.dataset.toa === t) || {}).dataset?.label || t;
-
-  function renderChips() {
-    const beds = new Map();
-    cards.forEach((c) => {
-      if (c.dataset.toa === tower && c.dataset.bed) {
-        beds.set(c.dataset.bed, N.$('.spec span:nth-child(2)', c)?.textContent || c.dataset.bed);
-      }
-    });
-    const list = [...beds.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
-    chipBox.innerHTML = '';
-    if (list.length < 2) return;
-    [['', 'Tất cả'], ...list.map((b) => [b, beds.get(b)])].forEach(([value, label]) => {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip' + (value === bed ? ' active' : '');
-      chip.dataset.bed = value;
-      chip.textContent = label;
-      chipBox.append(chip);
-    });
+  /* ---------- Slider: cuộn thật của trình duyệt, nút chỉ cuộn giúp ---------- */
+  function bindSlider(root) {
+    const track = $('.track', root);
+    const prev = $('.prev', root);
+    const next = $('.next', root);
+    const update = () => {
+      prev.hidden = track.scrollLeft < 4;
+      next.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 4;
+    };
+    const move = (dir) => track.scrollBy({ left: dir * track.clientWidth, behavior: smooth() });
+    track.addEventListener('scroll', update, { passive: true });
+    prev.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    new ResizeObserver(update).observe(track); // chạy cả khi phần đang ẩn được mở
   }
 
-  function renderGrid() {
-    let n = 0;
-    cards.forEach((c) => {
-      const ok = c.dataset.toa === tower && (!bed || c.dataset.bed === bed);
-      c.hidden = !ok;
-      if (ok) n++;
-    });
-    title.textContent = labelOf(tower) + ' · ' + n + ' phương án';
-    if (notice) notice.dataset.context = projectName + ' – ' + labelOf(tower);
+  /* ---------- So sánh mặt bằng: kéo bất kỳ đâu trên ảnh, hoặc phím mũi tên ---------- */
+  function bindCompare(box) {
+    const range = $('input', box);
+    const set = (value) => { range.value = value; box.style.setProperty('--x', range.value + '%'); };
+    const move = (e) => { const r = box.getBoundingClientRect(); set(((e.clientX - r.left) / r.width) * 100); };
+    range.addEventListener('input', () => set(range.value));
+    box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); move(e); });
+    box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) move(e); });
   }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', (e) => {
-      e.preventDefault();
-      tower = tab.dataset.toa;
-      bed = '';
-      tabs.forEach((t) => {
-        t.classList.toggle('active', t === tab);
-        t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
-      });
-      history.replaceState(null, '', tab.href);
-      N.setContext({ unit: tower });
-      renderChips();
-      renderGrid();
+  /* ---------- 360°: Pannellum chỉ tải khi khách mở lần đầu ---------- */
+  let pannellumReady;
+  function loadPannellum() {
+    pannellumReady = pannellumReady || new Promise((resolve, reject) => {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = NHA88_PROJECT.pannellumUrl + 'pannellum.css';
+      const js = document.createElement('script');
+      js.src = NHA88_PROJECT.pannellumUrl + 'pannellum.js';
+      js.onload = resolve;
+      js.onerror = () => { pannellumReady = null; reject(new Error('pannellum')); };
+      document.head.append(css, js);
     });
-  });
+    return pannellumReady;
+  }
 
-  chipBox.addEventListener('click', (e) => {
-    const chip = e.target.closest('.chip');
-    if (!chip) return;
-    bed = chip.dataset.bed;
-    N.$$('.chip', chipBox).forEach((c) => c.classList.toggle('active', c === chip));
-    renderGrid();
+  /* ---------- Phóng to ảnh, phát video ---------- */
+  function zoom(link) {
+    const links = $$('[data-zoom]', link.closest('[data-panel]'));
+    new PhotoSwipe({
+      dataSource: links.map((a) => ({ src: a.href, width: +a.dataset.width, height: +a.dataset.height, alt: $('img', a) ? $('img', a).alt : '' })),
+      index: links.indexOf(link), bgOpacity: 0.94,
+      closeTitle: 'Đóng', zoomTitle: 'Phóng to', arrowPrevTitle: 'Ảnh trước', arrowNextTitle: 'Ảnh sau', errorMsg: 'Không tải được ảnh',
+    }).init();
+  }
+
+  const video = $('#video');
+  function play(link) {
+    const frame = document.createElement('iframe');
+    frame.src = 'https://www.youtube-nocookie.com/embed/' + link.dataset.video + '?autoplay=1&rel=0';
+    frame.title = link.getAttribute('aria-label');
+    frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    $('.player', video).replaceChildren(frame);
+    video.showModal();
+  }
+  video.addEventListener('click', (e) => { if (e.target === video || e.target.closest('.popup-close')) video.close(); });
+  video.addEventListener('close', () => $('.player', video).replaceChildren()); // đóng popup là tắt tiếng
+
+  /* ---------- Khối loại căn hộ ---------- */
+  $$('[data-unit]').forEach((unit) => {
+    const panels = $$('[data-panel]', unit);
+    const tabs = $$('[data-show]', unit);
+    const rooms = $$('[data-pano]', unit);
+    let viewer = null;
+
+    function closePano() {
+      if (viewer) viewer.destroy();
+      viewer = null;
+    }
+
+    function openPano(room) {
+      const box = $('.pano', unit);
+      closePano();
+      box.textContent = '';
+      rooms.forEach((b) => b.setAttribute('aria-pressed', b === room));
+      loadPannellum().then(() => {
+        // Khách có thể đã đổi phòng hoặc sang phần khác trong lúc tải.
+        if (viewer || box.closest('[hidden]') || room.getAttribute('aria-pressed') !== 'true') return;
+        viewer = pannellum.viewer(box, {
+          type: 'equirectangular', panorama: room.dataset.pano, autoLoad: true, hfov: 100, mouseZoom: false,
+          strings: { loadingLabel: 'Đang tải…', fileAccessError: 'Không tải được ảnh %s.', noPanoramaError: 'Chưa có ảnh 360°.', genericWebGLError: 'Trình duyệt này không xem được ảnh 360°.', textureSizeError: 'Ảnh 360° quá lớn với thiết bị này.' },
+        });
+      }).catch(() => { box.textContent = 'Không tải được ảnh 360°. Vui lòng thử lại.'; });
+    }
+
+    function show(index) {
+      closePano();
+      panels.forEach((p) => { p.hidden = p.dataset.panel !== index; });
+      tabs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === index));
+      const panel = panels.find((p) => !p.hidden);
+      if ($('.pano', panel)) openPano(rooms[0]);
+    }
+
+    $$('.slider', unit).forEach(bindSlider);
+    $$('[data-compare]', unit).forEach(bindCompare);
+    // Loại căn chỉ có ảnh 360°: mở luôn.
+    if (rooms.length && !$('.pano', unit).closest('[hidden]')) openPano(rooms[0]);
+
+    unit.addEventListener('click', (e) => {
+      const el = e.target.closest('button, a');
+      if (!el || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if ('show' in el.dataset) show(el.dataset.show);
+      else if ('pano' in el.dataset) openPano(el);
+      else if ('zoom' in el.dataset) { e.preventDefault(); zoom(el); }
+      else if ('video' in el.dataset) { e.preventDefault(); play(el); }
+    });
   });
 })();

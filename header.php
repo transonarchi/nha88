@@ -1,6 +1,6 @@
 <?php
 /**
- * Đầu trang: header dính, menu, hotline, nút "Nhận tư vấn".
+ * Đầu trang: chỉ có tên công ty ở giữa, không menu.
  */
 
 declare(strict_types=1);

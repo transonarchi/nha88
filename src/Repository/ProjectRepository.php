@@ -3,90 +3,76 @@ declare(strict_types=1);
 
 namespace Nha88\Repository;
 
-use Nha88\Content\Meta;
 use Nha88\Content\PostType\Project as ProjectType;
 use Nha88\Model\Project;
+use Nha88\Support\Page;
 
 /** Truy vấn dự án. Template chỉ nhận Model, không tự chạy WP_Query. */
 final class ProjectRepository {
 
-	/** @return list<Project> */
-	public function all(): array {
-		return $this->query( [] );
-	}
+	public const PER_PAGE = 12;
 
-	/** @return list<Project> */
-	public function featured( int $limit = 4 ): array {
-		$featured = $this->query(
+	/**
+	 * Tìm theo tên trên mọi dự án: không phân biệt dấu, chữ hoa; phải có đủ các từ đã gõ, thứ tự nào cũng được.
+	 * So bằng PHP vì MySQL không coi "đ" là "d".
+	 *
+	 * @return Page<Project>
+	 */
+	public function search( string $keyword, int $page ): Page {
+		$query = new \WP_Query(
 			[
-				'posts_per_page' => $limit,
-				'meta_query'     => [ [ 'key' => Meta::NOI_BAT, 'value' => '1' ] ],
+				'post_type'              => ProjectType::TYPE,
+				'post_status'            => 'publish',
+				'posts_per_page'         => -1,
+				'orderby'                => [ 'menu_order' => 'ASC', 'date' => 'DESC' ],
+				'no_found_rows'          => true,
+				'update_post_meta_cache' => false,
+				'update_post_term_cache' => false,
 			]
 		);
 
-		return $featured ?: $this->query( [ 'posts_per_page' => $limit ] );
-	}
+		$words = array_filter( explode( ' ', self::normalize( $keyword ) ), 'strlen' );
+		$found = array_values(
+			array_filter(
+				array_filter( array_map( [ Project::class, 'from' ], $query->posts ) ),
+				static function ( Project $project ) use ( $words ): bool {
+					$name = self::normalize( $project->name() );
 
-	/** @return list<Project> */
-	public function others( int $exclude_id, int $limit = 3 ): array {
-		return $this->query( [ 'posts_per_page' => $limit, 'post__not_in' => [ $exclude_id ] ] );
-	}
+					foreach ( $words as $word ) {
+						if ( ! str_contains( $name, $word ) ) {
+							return false;
+						}
+					}
 
-	public function find_by_slug( string $slug ): ?Project {
-		$post = get_page_by_path( sanitize_title( $slug ), OBJECT, ProjectType::TYPE );
-
-		return $post instanceof \WP_Post && 'publish' === $post->post_status ? Project::from( $post ) : null;
-	}
-
-	/**
-	 * Các khu vực đang có, theo thứ tự chữ cái.
-	 *
-	 * @param list<Project> $projects
-	 * @return list<string>
-	 */
-	public function regions( array $projects ): array {
-		$regions = array_unique( array_filter( array_map( static fn ( Project $p ): string => $p->region(), $projects ) ) );
-		sort( $regions, SORT_NATURAL | SORT_FLAG_CASE );
-
-		return array_values( $regions );
-	}
-
-	/**
-	 * Dữ liệu cho ô chọn Dự án ▸ Tòa (trang chủ, báo giá), in vào trang dạng JSON.
-	 *
-	 * @return list<array{id:int, name:string, url:string, towers:list<string>}>
-	 */
-	public function finder_data(): array {
-		return array_map(
-			static fn ( Project $p ): array => [
-				'id'     => $p->id(),
-				'name'   => $p->name(),
-				'url'    => $p->url(),
-				'towers' => array_values( array_filter( DesignIndex::towers( $p->id() ), 'strlen' ) ),
-			],
-			$this->all()
-		);
-	}
-
-	/**
-	 * @param array<string, mixed> $args
-	 * @return list<Project>
-	 */
-	private function query( array $args ): array {
-		$query = new \WP_Query(
-			array_merge(
-				[
-					'post_type'           => ProjectType::TYPE,
-					'post_status'         => 'publish',
-					'posts_per_page'      => -1,
-					'orderby'             => [ 'menu_order' => 'ASC', 'date' => 'DESC' ],
-					'no_found_rows'       => true,
-					'ignore_sticky_posts' => true,
-				],
-				$args
+					return true;
+				}
 			)
 		);
 
-		return array_values( array_filter( array_map( [ Project::class, 'from' ], $query->posts ) ) );
+		$total = max( 1, (int) ceil( count( $found ) / self::PER_PAGE ) );
+		$page  = min( max( 1, $page ), $total );
+		$items = array_slice( $found, ( $page - 1 ) * self::PER_PAGE, self::PER_PAGE );
+
+		$this->prime_images( $items );
+
+		return new Page( $items, count( $found ), $page, $total );
+	}
+
+	private static function normalize( string $text ): string {
+		return trim( (string) preg_replace( '/\s+/u', ' ', strtolower( remove_accents( $text ) ) ) );
+	}
+
+	/** @param list<Project> $projects */
+	private function prime_images( array $projects ): void {
+		if ( ! $projects ) {
+			return;
+		}
+
+		update_postmeta_cache( array_map( static fn ( Project $project ): int => $project->id(), $projects ) );
+		$images = array_filter( array_map( static fn ( Project $project ): int => $project->image_id(), $projects ) );
+
+		if ( $images ) {
+			_prime_post_caches( $images, false, true );
+		}
 	}
 }
