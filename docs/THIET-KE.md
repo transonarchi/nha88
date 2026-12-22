@@ -55,7 +55,7 @@ Mỗi loại căn hộ là một khối. Cột trái: tên loại căn, tên d�
 | Nút | Cột phải |
 |---|---|
 | Từng phong cách | Slider cuộn ngang 2 dòng, thấy 3 cột một lúc, có nút trước/sau; bấm ảnh mở popup phóng to. Mặc định Hiện đại, không có thì phong cách đầu tiên |
-| Mặt bằng | So sánh hai ảnh chồng nhau, kéo thanh ở giữa: bên trái hiện trạng, bên phải thiết kế. Hai ảnh phải cùng khung và cùng tỉ lệ |
+| Mặt bằng | So sánh hai ảnh chồng nhau, kéo thanh ở giữa: bên trái hiện trạng, bên phải thiết kế. Khung ảnh rộng hết cột phải. Hai ảnh phải cùng khung và cùng tỉ lệ |
 | 3D | Như ảnh phong cách |
 | 360° | Kéo để xoay, chọn theo phòng |
 | Video | Slider ảnh bìa như ảnh phong cách, bấm mở popup phát |
