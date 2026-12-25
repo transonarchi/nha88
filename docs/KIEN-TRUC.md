@@ -419,59 +419,43 @@ Các câu 2–5 của THIET-KE.md (site riêng hay chung, công khai ngân sách
 
 ---
 
-## 9. Đề xuất: page builder cho trang chủ và trang tĩnh (25/12/2026, CHƯA DUYỆT, chưa code)
+## 9. Page builder Unyson cho trang chủ và trang tĩnh (25/12/2026, CHỜ DUYỆT, chưa code)
 
-Yêu cầu: sếp muốn tự dựng trang bằng page builder của Unyson. Phạm vi anh Sơn chốt tạm: **trang chủ và các trang tĩnh**. `du_an`, `thiet_ke`, Cài đặt theme và form giữ nguyên như đang có. Khi được duyệt, mục này thay phần "không page builder" ở mục 3, câu Q1 ở mục 8 và quy ước trong `CLAUDE.md`.
+Dùng page builder của plugin Unyson, bản anh Sơn đang phát triển tiếp ở [homevietdesign-ai/unyson](https://github.com/homevietdesign-ai/unyson). Phạm vi chốt tạm: **trang chủ và các trang tĩnh**. `du_an`, `thiet_ke`, Cài đặt theme và form giữ nguyên, không chuyển sang Unyson. Khi duyệt, mục này thay phần "không page builder" ở mục 3, câu Q1 ở mục 8 và quy ước trong `CLAUDE.md`.
 
-### 9.1 Kết quả kiểm tra Unyson 2.7.31
-Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`, bản plugin lấy từ GitHub của ThemeFuse.
+### 9.1 Kết quả kiểm tra bản 2.8.4
+Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`.
 
 | Hạng mục | Kết quả |
 |---|---|
-| Kích hoạt, kéo khối, đăng trang, xem ngoài web | Chạy được, không lỗi fatal, không lỗi JS |
-| Cảnh báo PHP 8.5 | Có nhiều `Deprecated` (ghi vào log nếu bật debug). Bản PHP sau có thể thành lỗi thật |
-| Trình soạn thảo khối của WordPress | Khung builder bị giấu trong ngăn "Meta Boxes" đang gập. Tắt trình soạn thảo khối cho Trang thì builder hiện đúng chỗ |
-| Trang chủ | Hiện `front-page.php` không in nội dung trang, nên dựng bằng builder sẽ không thấy gì nếu chưa sửa theme |
-| CSS/JS ngoài web | Trang dùng builder nạp thêm jQuery và khoảng 10 file CSS/JS của Unyson |
-| Khối có sẵn | Kiểu dáng mặc định của Unyson, chưa theo tông tối |
-| **Bảo mật** | WordPress.org **đóng plugin từ 11/10/2023, lý do "Security Issue"**, tới nay chưa mở lại. ThemeFuse có ra 2.7.30 và 2.7.31 sau đó, nhưng chưa có xác nhận là đã vá hết. Không còn cập nhật tự động |
+| Kéo khối, đăng trang, xem ngoài web | Chạy được, không lỗi JS, log không có cảnh báo PHP nào của Unyson |
+| Trình soạn thảo khối của WordPress | Bấm "Unyson Builder" là builder thay chỗ các khối, không cần tắt trình soạn thảo |
+| Bảo mật | WordPress.org đóng bản gốc 2.7.31 từ 11/10/2023 vì lỗi bảo mật. Bản 2.7.32 trong repo này đã sửa XSS, CSRF và thêm kiểm tra quyền, nonce cho ajax (theo changelog và commit `3173dad`; chưa kiểm định bảo mật độc lập) |
+| Cập nhật | Plugin tự cập nhật từ GitHub Releases, không theo WordPress.org |
+| Trang chủ | `front-page.php` hiện không in nội dung trang, phải sửa theme thì builder mới có tác dụng ở trang chủ |
+| Giao diện khối | Đang là kiểu mặc định của Unyson, chưa theo tông tối. Khối Section kéo theo jQuery và 4 file JS cho nền video |
 
-Nguồn: [trang plugin](https://en-gb.wordpress.org/plugins/unyson/advanced/), [trả lời của điều phối viên WordPress.org](https://wordpress.org/support/topic/plugin-updated-while-closed/), [danh sách lỗ hổng của Patchstack](https://patchstack.com/database/wordpress/plugin/unyson/vdp).
+### 9.2 Cách ghép vào theme
+- Unyson cài dạng **plugin**, không chép vào theme. Theme yêu cầu bản từ 2.8.4.
+- Theme chỉ thêm `framework-customizations/` (vị trí Unyson quy định): manifest khai báo `page-builder`, các khối riêng của Nha88 và phần ghi đè. Các file này theo cách đặt tên của Unyson nên không theo PSR-4; phần xử lý vẫn nằm trong `src/`.
+- Thêm service `Nha88\Builder\PageBuilder`: chỉ bật builder cho Trang, ẩn khối không dùng (`fw_ext_shortcodes_disable_shortcodes`), nạp CSS khối.
+- **Trang chủ:** khi đã chọn một Trang làm trang chủ và trang đó dựng bằng builder thì in nội dung trang; còn lại giữ trang chủ hiện tại. `?tim=` và `?trang=` vẫn chạy.
+- **Trang tĩnh:** trang dựng bằng builder in toàn chiều rộng, không bọc trong khung hẹp; trang thường giữ như cũ.
+- **Tắt hoặc gỡ plugin:** web không lỗi, trang chủ tự về bố cục hiện tại.
 
-nha88.com chung tài khoản hosting với homeviet.net và khachhanghomeviet.com: một web bị chiếm thì các web còn lại cũng có thể bị ảnh hưởng.
-
-### 9.2 Hai phương án
-| | A. Khối Nha88 trong trình soạn thảo WordPress (đề xuất) | B. Page builder của Unyson |
+### 9.3 Các khối
+| Nhóm | Khối | Việc cần làm |
 |---|---|---|
-| Cách dùng | Thêm, kéo, sắp xếp khối ngay trên trang, thấy gần đúng kết quả | Kéo khối trong khung ở trang quản trị, sửa qua popup, bấm Xem trước để thấy kết quả |
-| Bảo trì | Có sẵn trong WordPress, được cập nhật liên tục | Đã ngừng, WordPress.org đã đóng |
-| Tốc độ web | Không thêm jQuery | Thêm jQuery và CSS/JS của Unyson ở trang dùng builder |
-| Đổi lại | Sếp cần làm quen giao diện mới | Đúng giao diện sếp đã quen, chấp nhận rủi ro bảo mật |
+| Có sẵn, đổi giao diện theo tông tối | Section, cột, Special Heading, Text Block, Button, Divider, Image, Image Gallery, Image Carousel, Video, Accordion (hỏi đáp), Tabs, Icon Box, Icon List, Testimonials, Counter, Pricing Table | CSS dùng biến màu của theme; bỏ jQuery ở Section nếu không dùng nền video |
+| Khối riêng Nha88 | **Ô tìm và lưới dự án** | Dùng lại `templates/home/projects.php` |
+| | **Banner** | Ảnh nền, tiêu đề, mô tả, nút |
+| | **Nút đặt lịch hẹn** | Mở popup đặt lịch đang có |
+| | **Liên hệ và bản đồ** | Lấy từ Cài đặt theme |
+| Ẩn | Calendar, Table, Team Member, Widget Area, Map, Notification, Icon, Call To Action, Countdown, Progress Bars, Social Icons, Posts Grid | Bật lại được khi cần |
 
-### 9.3 Phần làm chung cho cả hai
-Danh sách khối, đủ dựng trang chủ và trang tĩnh:
+Các khối có JS riêng của Unyson (Tabs, Accordion, Carousel…) vẫn cần jQuery, chỉ ở trang có dùng khối đó. Đây là ngoại lệ với quy ước "không jQuery"; phần theme tự viết vẫn dùng JS thuần.
 
-| Khối | Nội dung nhập |
-|---|---|
-| Khung và cột | Nền, khoảng cách, 1 đến 4 cột |
-| Ô tìm và lưới dự án | Không cần nhập, dùng lại `templates/home/projects.php` |
-| Tiêu đề, Văn bản, Nút | Chữ, cấp tiêu đề, căn lề, link hoặc mở popup đặt lịch |
-| Ảnh, Bộ ảnh, Video YouTube | Chọn ảnh, dán link |
-| Banner | Ảnh nền, tiêu đề, mô tả, nút |
-| Hỏi đáp | Danh sách câu hỏi và trả lời |
-| Bản đồ, Thông tin liên hệ | Lấy từ Cài đặt theme |
-
-- Phần hiển thị nằm ở `templates/block/*`, dùng biến màu có sẵn; mỗi phương án chỉ khác lớp khai báo khối.
-- Trang chủ: khi đã chọn một Trang làm trang chủ và trang đó có nội dung thì `front-page.php` in nội dung trang; chưa có thì giữ trang chủ hiện tại. Lọc `?tim=`, `?trang=` vẫn chạy.
-- Trang tĩnh: `page.php` thêm mẫu "Toàn chiều rộng" để khối banner tràn hết màn hình.
-
-### 9.4 Riêng phương án B
-- Khai báo khối trong `framework-customizations/extensions/shortcodes/shortcodes/` của theme (vị trí Unyson quy định), ẩn các khối mặc định không dùng bằng hook `fw_ext_shortcodes_disable_shortcodes`.
-- Tắt trình soạn thảo khối cho Trang; bài viết không đổi.
-- Gỡ plugin thì web không được lỗi trắng: trang chủ quay về bố cục hiện tại.
-- Giảm rủi ro (không loại bỏ được): giữ Wordfence bật, chỉ bật các extension Page Builder cần, tài khoản biên tập ở mức quyền thấp nhất đủ dùng, sao lưu định kỳ.
-
-### 9.5 Các bước code sau khi duyệt
-1. Trang chủ và mẫu trang toàn chiều rộng, khối khung/cột, tiêu đề, văn bản, nút, lưới dự án.
-2. Các khối còn lại.
-3. Thử trên PHP 8.5, so ảnh chụp 1440px và 390px, thử tắt plugin hoặc khối; chỉ deploy khi anh bảo.
+### 9.4 Các bước code sau khi duyệt
+1. Ghép builder, trang chủ, trang tĩnh, khối lưới dự án, giao diện cho Section, cột, tiêu đề, văn bản, nút.
+2. Banner, nút đặt lịch, liên hệ và bản đồ, giao diện các khối còn lại.
+3. Thử trên PHP 8.5, xem ảnh chụp 1440px và 390px, thử khi tắt plugin. Chỉ deploy khi anh bảo.
