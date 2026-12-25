@@ -1,6 +1,6 @@
 /*
- * Trang chủ: lọc dự án ngay khi gõ và sang trang không tải lại cả trang.
- * Server vẫn là nơi lọc: JS tải /?tim=…&trang=… rồi thay phần kết quả. Không có JS thì form và link chạy bình thường.
+ * Ô tìm và lưới dự án (trang chủ, khối Lưới dự án): lọc dự án ngay khi gõ và sang trang không tải lại cả trang.
+ * Server vẫn là nơi lọc: JS tải ?tim=…&trang=… rồi thay phần kết quả. Không có JS thì form và link chạy bình thường.
  */
 (function () {
   'use strict';
@@ -23,7 +23,7 @@
       results.replaceChildren(...page.querySelector('[data-results]').childNodes);
       count.textContent = page.querySelector('.count').textContent;
       history.replaceState(null, '', url);
-      if (scroll) scrollTo({ top: 0 });
+      if (scroll) scrollTo({ top: form.closest('.b-projects') ? form.getBoundingClientRect().top + scrollY - 20 : 0 });
     } catch (e) {
       if (e.name === 'AbortError') return;
       location.href = url; // mạng hoặc server lỗi: để trình duyệt tự mở trang

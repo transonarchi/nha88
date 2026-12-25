@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Nha88\Core;
 
+use Nha88\Builder\PageBuilder;
 use Nha88\Content\PostType\Project;
 use Nha88\Contracts\Service;
 
@@ -18,25 +19,24 @@ final class Assets implements Service {
 
 	public function enqueue(): void {
 		wp_enqueue_style( 'nha88-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap', [], null );
-		$this->style( 'nha88-main', 'assets/css/main.css', [ 'nha88-fonts' ] );
+		self::style( 'nha88-main', 'assets/css/main.css', [ 'nha88-fonts' ] );
 
-		if ( is_front_page() ) {
-			$this->style( 'nha88-home', 'assets/css/home.css' );
-			$this->script( 'nha88-home', 'assets/js/home.js' );
+		if ( is_front_page() && ! PageBuilder::is_active( get_queried_object_id() ) ) {
+			self::enqueue_projects();
 		} elseif ( is_singular( Project::TYPE ) ) {
 			wp_enqueue_style( 'photoswipe', self::url( 'assets/vendor/photoswipe/photoswipe.css' ), [], '5.4.3' );
 			wp_register_script( 'photoswipe', self::url( 'assets/vendor/photoswipe/photoswipe.umd.min.js' ), [], '5.4.3', [ 'strategy' => 'defer' ] );
-			$this->style( 'nha88-project', 'assets/css/project.css' );
-			$this->script( 'nha88-project', 'assets/js/project.js', [ 'photoswipe' ] );
+			self::style( 'nha88-project', 'assets/css/project.css' );
+			self::script( 'nha88-project', 'assets/js/project.js', [ 'photoswipe' ] );
 			wp_localize_script( 'nha88-project', 'NHA88_PROJECT', [ 'pannellumUrl' => self::url( 'assets/vendor/pannellum/' ) ] );
 		} else {
-			$this->style( 'nha88-content', 'assets/css/content.css' );
+			self::style( 'nha88-content', 'assets/css/content.css' );
 		}
 
-		$this->script( 'nha88-support', 'assets/js/support.js' );
+		self::script( 'nha88-support', 'assets/js/support.js' );
 
 		if ( self::has_form() || Settings::has_booking() ) {
-			$this->script( 'nha88-form', 'assets/js/form.js' );
+			self::script( 'nha88-form', 'assets/js/form.js' );
 			wp_localize_script(
 				'nha88-form',
 				'NHA88',
@@ -48,18 +48,24 @@ final class Assets implements Service {
 		}
 	}
 
+	/** CSS, JS của ô tìm và lưới dự án: trang chủ mặc định và khối Lưới dự án trong builder. */
+	public static function enqueue_projects(): void {
+		self::style( 'nha88-home', 'assets/css/home.css' );
+		self::script( 'nha88-home', 'assets/js/home.js' );
+	}
+
 	/** Trang có nút mở popup đăng ký: trang dự án và bài viết. */
 	public static function has_form(): bool {
 		return is_singular( [ Project::TYPE, 'post' ] );
 	}
 
 	/** @param list<string> $deps */
-	private function style( string $handle, string $path, array $deps = [ 'nha88-main' ] ): void {
+	private static function style( string $handle, string $path, array $deps = [ 'nha88-main' ] ): void {
 		wp_enqueue_style( $handle, self::url( $path ), $deps, self::version( $path ) );
 	}
 
 	/** @param list<string> $deps */
-	private function script( string $handle, string $path, array $deps = [] ): void {
+	private static function script( string $handle, string $path, array $deps = [] ): void {
 		wp_enqueue_script( $handle, self::url( $path ), $deps, self::version( $path ), [ 'strategy' => 'defer', 'in_footer' => true ] );
 	}
 

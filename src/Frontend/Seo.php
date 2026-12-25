@@ -45,14 +45,14 @@ final class Seo implements Service {
 		return $parts;
 	}
 
-	/** Trang chủ hay trang dự án đang ở trang 2 trở đi. */
+	/** Trang chủ, trang tĩnh có khối Lưới dự án hay trang dự án đang ở trang 2 trở đi. */
 	private static function is_paged_view(): bool {
-		return ( is_front_page() || is_singular( ProjectType::TYPE ) ) && Request::page() > 1;
+		return ( is_front_page() || is_page() || is_singular( ProjectType::TYPE ) ) && Request::page() > 1;
 	}
 
 	/** Kết quả tìm dự án: không lập chỉ mục, vẫn theo link. */
 	public function robots( array $robots ): array {
-		if ( is_front_page() && '' !== Request::keyword() ) {
+		if ( ( is_front_page() || is_page() ) && '' !== Request::keyword() ) {
 			$robots['noindex'] = true;
 			$robots['follow']  = true;
 		}

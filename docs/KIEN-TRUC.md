@@ -416,3 +416,47 @@ Lưu ý deploy: `tools/deploy.sh` hiện **không xoá file thừa** trên serve
 | Q4 | Cẩm nang (blog) có cần trong bản đầu? | Có template đơn giản, chưa đưa lên menu |
 
 Các câu 2–5 của THIET-KE.md (site riêng hay chung, công khai ngân sách, dự án đầu tiên, email nhận yêu cầu) vẫn mở; không chặn việc code khung.
+
+---
+
+## 9. Page builder Unyson cho trang chủ và trang tĩnh (đã duyệt và code 25/12/2026, chưa deploy)
+
+Dùng page builder của plugin Unyson, bản anh Sơn đang phát triển tiếp ở [homevietdesign-ai/unyson](https://github.com/homevietdesign-ai/unyson). Phạm vi chốt tạm: **trang chủ và các trang tĩnh**. `du_an`, `thiet_ke`, Cài đặt theme và form giữ nguyên, không chuyển sang Unyson. Mục này thay phần "không page builder" ở mục 3, câu Q1 ở mục 8 và quy ước trong `CLAUDE.md`.
+
+### 9.1 Kết quả kiểm tra bản 2.8.4
+Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Kéo khối, đăng trang, xem ngoài web | Chạy được, không lỗi JS, log không có cảnh báo PHP nào của Unyson |
+| Trình soạn thảo khối của WordPress | Bấm "Unyson Builder" là builder thay chỗ các khối, không cần tắt trình soạn thảo |
+| Bảo mật | WordPress.org đóng bản gốc 2.7.31 từ 11/10/2023 vì lỗi bảo mật. Bản 2.7.32 trong repo này đã sửa XSS, CSRF và thêm kiểm tra quyền, nonce cho ajax (theo changelog và commit `3173dad`; chưa kiểm định bảo mật độc lập) |
+| Cập nhật | Plugin tự cập nhật từ GitHub Releases, không theo WordPress.org |
+| Trang chủ | Trước đây `front-page.php` không in nội dung trang; đã sửa ở mục 9.2 |
+| Giao diện khối | Mặc định của Unyson là tông sáng, khối Section kéo theo jQuery và 4 file JS cho nền video; đã đổi ở mục 9.3 |
+
+### 9.2 Cách ghép vào theme
+- Unyson cài dạng **plugin**, không chép vào theme. Theme yêu cầu bản từ 2.8.4.
+- Theme chỉ thêm `framework-customizations/` (vị trí Unyson quy định): manifest khai báo `page-builder`, các khối riêng của Nha88 và phần ghi đè. Các file này theo cách đặt tên của Unyson nên không theo PSR-4; phần xử lý vẫn nằm trong `src/`.
+- Service `Nha88\Builder\PageBuilder`: cho biết trang có dựng bằng builder không, ẩn khối không dùng (`fw_ext_shortcodes_disable_shortcodes`), nạp `assets/css/builder.css`, nhắc trong quản trị khi Unyson quá cũ hoặc chưa bật Page Builder. Builder chỉ bật cho Trang (mặc định của Unyson).
+- `views/view.php` của khối chỉ gọi `Template::partial( 'block/…' )`; HTML nằm trong `templates/block/`.
+- **Trang chủ:** khi đã chọn một Trang làm trang chủ và trang đó dựng bằng builder thì in nội dung trang; còn lại giữ trang chủ hiện tại. `?tim=` và `?trang=` vẫn chạy.
+- **Trang tĩnh:** trang dựng bằng builder in toàn chiều rộng (`templates/layout/builder-page.php`), không bọc trong khung hẹp; trang thường giữ như cũ. Trang chưa có khối nào là H1 thì tự hiện phần đầu trang với tên trang.
+- **Tắt hoặc gỡ plugin:** web không lỗi, trang chủ tự về bố cục hiện tại, trang tĩnh còn hiện nội dung đã lưu nhưng mất kiểu dáng khối.
+
+### 9.3 Các khối
+| Nhóm | Khối | Việc cần làm |
+|---|---|---|
+| Có sẵn, đổi giao diện theo tông tối | Section, cột, Special Heading, Text Block, Button, Divider, Image, Image Gallery, Image Carousel, Video, Accordion (hỏi đáp), Tabs, Icon Box, Icon List, Testimonials, Counter, Pricing Table | CSS dùng biến màu của theme; Section chỉ nạp jQuery khi có nền video; Accordion và Testimonials viết lại không cần JS; Image tự rộng bằng cột |
+| Khối riêng Nha88 | **Ô tìm và lưới dự án** | Dùng lại `templates/home/projects.php` |
+| | **Banner** | Ảnh nền, tiêu đề, mô tả, nút |
+| | **Nút đặt lịch hẹn** | Mở popup đặt lịch đang có |
+| | **Liên hệ và bản đồ** | Lấy từ Cài đặt theme |
+| Ẩn | Calendar, Table, Team Member, Widget Area, Map, Notification, Icon, Call To Action, Countdown, Progress Bars, Social Icons, Posts Grid | Bật lại được khi cần |
+
+Chỉ còn khối Tabs và Section có nền video cần jQuery, chỉ ở trang có dùng. Đây là ngoại lệ với quy ước "không jQuery"; phần theme tự viết vẫn dùng JS thuần.
+
+### 9.4 Khi đưa lên web
+1. Gộp PR, deploy theme.
+2. Vào menu Unyson, bật **Page Builder** nếu chưa bật (cài plugin sau khi đã kích hoạt theme thì Unyson không tự bật).
+3. Cài đặt > Đọc: chọn một Trang làm trang chủ. Mở trang đó, bấm **Unyson Builder** rồi kéo khối. Các khối của Nha88 nằm ở tab "Nha88". Chưa dựng thì trang chủ vẫn như hiện tại.
