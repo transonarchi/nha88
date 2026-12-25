@@ -17,7 +17,6 @@ final class PageBuilder implements Service {
 	/** Khối của Unyson chưa dùng tới. Bỏ khỏi danh sách này là khối hiện lại trong builder. */
 	private const HIDDEN = [
 		'calendar',
-		'call_to_action',
 		'fw_countdown',
 		'fw_posts_grid',
 		'fw_progress_bars',
@@ -50,9 +49,13 @@ final class PageBuilder implements Service {
 		return is_string( $json ) && ! empty( json_decode( $json, true ) );
 	}
 
-	/** @param list<string> $tags */
+	/**
+	 * Chỉ ẩn trong quản trị: khối đã lỡ dùng trong trang vẫn hiển thị, không in mã thô ra web.
+	 *
+	 * @param list<string> $tags
+	 */
 	public function hide_shortcodes( array $tags ): array {
-		return array_merge( $tags, self::HIDDEN );
+		return is_admin() ? array_merge( $tags, self::HIDDEN ) : $tags;
 	}
 
 	/** jQuery và script nền video của khối Section chỉ nạp khi section có nền video (static.php của theme đã bỏ). */
