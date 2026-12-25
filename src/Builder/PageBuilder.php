@@ -37,11 +37,17 @@ final class PageBuilder implements Service {
 		add_action( 'admin_notices', [ $this, 'admin_notice' ] );
 	}
 
-	/** Trang đang xem hoặc trang $post_id có được dựng bằng builder không. */
+	/** Trang có được dựng bằng builder không. Đã bật builder mà chưa có khối nào thì coi như chưa dựng. */
 	public static function is_active( int $post_id ): bool {
 		$builder = $post_id && function_exists( 'fw_ext' ) ? fw_ext( 'page-builder' ) : null;
 
-		return $builder && $builder->is_builder_post( $post_id );
+		if ( ! $builder || ! $builder->is_builder_post( $post_id ) ) {
+			return false;
+		}
+
+		$json = fw_get_db_post_option( $post_id, 'page-builder/json' );
+
+		return is_string( $json ) && ! empty( json_decode( $json, true ) );
 	}
 
 	/** @param list<string> $tags */

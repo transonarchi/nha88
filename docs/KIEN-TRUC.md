@@ -459,4 +459,4 @@ Chỉ còn khối Tabs và Section có nền video cần jQuery, chỉ ở trang
 ### 9.4 Khi đưa lên web
 1. Gộp PR, deploy theme.
 2. Vào menu Unyson, bật **Page Builder** nếu chưa bật (cài plugin sau khi đã kích hoạt theme thì Unyson không tự bật).
-3. Cài đặt > Đọc: chọn một Trang làm trang chủ. Mở trang đó, bấm **Unyson Builder** rồi kéo khối. Các khối của Nha88 nằm ở tab "Nha88". Chưa dựng thì trang chủ vẫn như hiện tại.
+3. Cài đặt > Đọc: chọn một Trang làm trang chủ. Mở trang đó, bấm **Unyson Builder** rồi kéo khối. Các khối của Nha88 nằm ở tab "Nha88". Chưa dựng, hoặc đã bật builder mà chưa có khối nào, thì trang chủ vẫn như hiện tại.
