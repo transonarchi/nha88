@@ -22,6 +22,7 @@ final class Theme {
 		Content\PostType\Design::class,
 		Content\Taxonomy\Style::class,
 		Content\Upgrade::class,
+		Builder\PageBuilder::class,
 		Lead\LeadController::class,
 		Frontend\Redirects::class,
 		Frontend\Seo::class,
