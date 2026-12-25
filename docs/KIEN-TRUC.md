@@ -416,3 +416,62 @@ Lưu ý deploy: `tools/deploy.sh` hiện **không xoá file thừa** trên serve
 | Q4 | Cẩm nang (blog) có cần trong bản đầu? | Có template đơn giản, chưa đưa lên menu |
 
 Các câu 2–5 của THIET-KE.md (site riêng hay chung, công khai ngân sách, dự án đầu tiên, email nhận yêu cầu) vẫn mở; không chặn việc code khung.
+
+---
+
+## 9. Đề xuất: page builder cho trang chủ và trang tĩnh (25/12/2026, CHƯA DUYỆT, chưa code)
+
+Yêu cầu: sếp muốn tự dựng trang bằng page builder của Unyson. Phạm vi anh Sơn chốt tạm: **trang chủ và các trang tĩnh**. `du_an`, `thiet_ke`, Cài đặt theme và form giữ nguyên như đang có. Khi được duyệt, mục này thay phần "không page builder" ở mục 3, câu Q1 ở mục 8 và quy ước trong `CLAUDE.md`.
+
+### 9.1 Kết quả kiểm tra Unyson 2.7.31
+Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`, bản plugin lấy từ GitHub của ThemeFuse.
+
+| Hạng mục | Kết quả |
+|---|---|
+| Kích hoạt, kéo khối, đăng trang, xem ngoài web | Chạy được, không lỗi fatal, không lỗi JS |
+| Cảnh báo PHP 8.5 | Có nhiều `Deprecated` (ghi vào log nếu bật debug). Bản PHP sau có thể thành lỗi thật |
+| Trình soạn thảo khối của WordPress | Khung builder bị giấu trong ngăn "Meta Boxes" đang gập. Tắt trình soạn thảo khối cho Trang thì builder hiện đúng chỗ |
+| Trang chủ | Hiện `front-page.php` không in nội dung trang, nên dựng bằng builder sẽ không thấy gì nếu chưa sửa theme |
+| CSS/JS ngoài web | Trang dùng builder nạp thêm jQuery và khoảng 10 file CSS/JS của Unyson |
+| Khối có sẵn | Kiểu dáng mặc định của Unyson, chưa theo tông tối |
+| **Bảo mật** | WordPress.org **đóng plugin từ 11/10/2023, lý do "Security Issue"**, tới nay chưa mở lại. ThemeFuse có ra 2.7.30 và 2.7.31 sau đó, nhưng chưa có xác nhận là đã vá hết. Không còn cập nhật tự động |
+
+Nguồn: [trang plugin](https://en-gb.wordpress.org/plugins/unyson/advanced/), [trả lời của điều phối viên WordPress.org](https://wordpress.org/support/topic/plugin-updated-while-closed/), [danh sách lỗ hổng của Patchstack](https://patchstack.com/database/wordpress/plugin/unyson/vdp).
+
+nha88.com chung tài khoản hosting với homeviet.net và khachhanghomeviet.com: một web bị chiếm thì các web còn lại cũng có thể bị ảnh hưởng.
+
+### 9.2 Hai phương án
+| | A. Khối Nha88 trong trình soạn thảo WordPress (đề xuất) | B. Page builder của Unyson |
+|---|---|---|
+| Cách dùng | Thêm, kéo, sắp xếp khối ngay trên trang, thấy gần đúng kết quả | Kéo khối trong khung ở trang quản trị, sửa qua popup, bấm Xem trước để thấy kết quả |
+| Bảo trì | Có sẵn trong WordPress, được cập nhật liên tục | Đã ngừng, WordPress.org đã đóng |
+| Tốc độ web | Không thêm jQuery | Thêm jQuery và CSS/JS của Unyson ở trang dùng builder |
+| Đổi lại | Sếp cần làm quen giao diện mới | Đúng giao diện sếp đã quen, chấp nhận rủi ro bảo mật |
+
+### 9.3 Phần làm chung cho cả hai
+Danh sách khối, đủ dựng trang chủ và trang tĩnh:
+
+| Khối | Nội dung nhập |
+|---|---|
+| Khung và cột | Nền, khoảng cách, 1 đến 4 cột |
+| Ô tìm và lưới dự án | Không cần nhập, dùng lại `templates/home/projects.php` |
+| Tiêu đề, Văn bản, Nút | Chữ, cấp tiêu đề, căn lề, link hoặc mở popup đặt lịch |
+| Ảnh, Bộ ảnh, Video YouTube | Chọn ảnh, dán link |
+| Banner | Ảnh nền, tiêu đề, mô tả, nút |
+| Hỏi đáp | Danh sách câu hỏi và trả lời |
+| Bản đồ, Thông tin liên hệ | Lấy từ Cài đặt theme |
+
+- Phần hiển thị nằm ở `templates/block/*`, dùng biến màu có sẵn; mỗi phương án chỉ khác lớp khai báo khối.
+- Trang chủ: khi đã chọn một Trang làm trang chủ và trang đó có nội dung thì `front-page.php` in nội dung trang; chưa có thì giữ trang chủ hiện tại. Lọc `?tim=`, `?trang=` vẫn chạy.
+- Trang tĩnh: `page.php` thêm mẫu "Toàn chiều rộng" để khối banner tràn hết màn hình.
+
+### 9.4 Riêng phương án B
+- Khai báo khối trong `framework-customizations/extensions/shortcodes/shortcodes/` của theme (vị trí Unyson quy định), ẩn các khối mặc định không dùng bằng hook `fw_ext_shortcodes_disable_shortcodes`.
+- Tắt trình soạn thảo khối cho Trang; bài viết không đổi.
+- Gỡ plugin thì web không được lỗi trắng: trang chủ quay về bố cục hiện tại.
+- Giảm rủi ro (không loại bỏ được): giữ Wordfence bật, chỉ bật các extension Page Builder cần, tài khoản biên tập ở mức quyền thấp nhất đủ dùng, sao lưu định kỳ.
+
+### 9.5 Các bước code sau khi duyệt
+1. Trang chủ và mẫu trang toàn chiều rộng, khối khung/cột, tiêu đề, văn bản, nút, lưới dự án.
+2. Các khối còn lại.
+3. Thử trên PHP 8.5, so ảnh chụp 1440px và 390px, thử tắt plugin hoặc khối; chỉ deploy khi anh bảo.
