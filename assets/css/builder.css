@@ -96,6 +96,11 @@
 .b-banner p { max-width: 40em; margin-top: 12px; }
 .b-banner .btn { margin-top: 24px; }
 
+/* Kêu gọi hành động */
+.b-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: 32px; border-radius: var(--radius); background: var(--surface); }
+.b-cta > div { flex: 1 1 320px; }
+.b-cta p { margin-top: 8px; color: var(--muted); }
+
 /* Đặt lịch, liên hệ, lưới dự án */
 .b-center { text-align: center; }
 .b-contact { display: grid; gap: 28px; }

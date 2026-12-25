@@ -447,12 +447,12 @@ Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`.
 ### 9.3 Các khối
 | Nhóm | Khối | Việc cần làm |
 |---|---|---|
-| Có sẵn, đổi giao diện theo tông tối | Section, cột, Special Heading, Text Block, Button, Divider, Image, Image Gallery, Image Carousel, Video, Accordion (hỏi đáp), Tabs, Icon Box, Icon List, Testimonials, Counter, Pricing Table | CSS dùng biến màu của theme; Section chỉ nạp jQuery khi có nền video; Accordion và Testimonials viết lại không cần JS; Image tự rộng bằng cột |
+| Có sẵn, đổi giao diện theo tông tối | Section, cột, Special Heading, Text Block, Button, Divider, Image, Image Gallery, Image Carousel, Video, Accordion (hỏi đáp), Tabs, Icon Box, Icon List, Testimonials, Counter, Pricing Table, Call To Action | CSS dùng biến màu của theme; Section chỉ nạp jQuery khi có nền video; Accordion và Testimonials viết lại không cần JS; Image tự rộng bằng cột; Call To Action chưa nhập đường dẫn thì nút mở popup đặt lịch |
 | Khối riêng Nha88 | **Ô tìm và lưới dự án** | Dùng lại `templates/home/projects.php` |
 | | **Banner** | Ảnh nền, tiêu đề, mô tả, nút |
 | | **Nút đặt lịch hẹn** | Mở popup đặt lịch đang có |
 | | **Liên hệ và bản đồ** | Lấy từ Cài đặt theme |
-| Ẩn | Calendar, Table, Team Member, Widget Area, Map, Notification, Icon, Call To Action, Countdown, Progress Bars, Social Icons, Posts Grid | Bật lại được khi cần |
+| Ẩn | Calendar, Table, Team Member, Widget Area, Map, Notification, Icon, Countdown, Progress Bars, Social Icons, Posts Grid | Chỉ ẩn trong trang quản trị, trang đã lỡ dùng vẫn hiển thị. Bật lại được khi cần |
 
 Chỉ còn khối Tabs và Section có nền video cần jQuery, chỉ ở trang có dùng. Đây là ngoại lệ với quy ước "không jQuery"; phần theme tự viết vẫn dùng JS thuần.
 
