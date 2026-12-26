@@ -72,7 +72,6 @@ h1, h2, h3, p { margin: 0; }
 .logo span { margin-top: 6px; font-size: 12px; font-weight: 600; letter-spacing: .1em; }
 .logo-img { width: auto; height: auto; max-height: 120px; }
 .map { display: block; width: 100%; height: 150px; border: 0; border-radius: var(--radius); }
-.mobile-bar { display: none; }
 
 /* Nút hỗ trợ góc dưới phải */
 .support { position: fixed; right: 24px; bottom: 24px; z-index: 11; }
@@ -115,11 +114,6 @@ h1, h2, h3, p { margin: 0; }
   .site-header { padding-block: 20px; }
   .footer-grid { grid-template-columns: 1fr; row-gap: 28px; }
   .footer-grid > div { padding: 0; border: 0; }
-  .mobile-bar { position: fixed; inset: auto 0 0; z-index: 10; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--surface); border-top: 1px solid var(--line); }
-  .mobile-bar a { display: grid; place-items: center; min-height: 56px; font-weight: 600; }
-  .mobile-bar .call { background: var(--accent); color: var(--on-accent); }
-  body:has(.mobile-bar) { padding-bottom: 57px; }
   .support { right: 16px; bottom: 16px; }
-  .mobile-bar ~ .support { bottom: 73px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

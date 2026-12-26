@@ -198,7 +198,7 @@ nha88/                              (thư mục theme trên server giữ nguyên
 │       └── Request.php             IP khách (sau proxy/LiteSpeed), UTM, referrer
 │
 ├── templates/                      template part (không chứa truy vấn)
-│   ├── layout/   header-bar.php · footer-main.php · mobile-bar.php · consult-modal.php · lightbox.php · breadcrumbs.php
+│   ├── layout/   header-bar.php · footer-main.php · consult-modal.php · lightbox.php · breadcrumbs.php
 │   ├── card/     project.php · design.php
 │   ├── form/     consult.php       (biến thể: modal | home | compact | quote)
 │   ├── home/     hero-finder.php · featured-projects.php · latest-designs.php · styles.php · process.php · real-works.php · testimonials.php · cta-form.php

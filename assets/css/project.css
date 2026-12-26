@@ -75,6 +75,8 @@
   .side .btn { width: 100%; }
   .view { aspect-ratio: auto; min-height: calc((100vw - 32px) * .74); }
   .track { --gap: 8px; grid-auto-columns: 46%; }
+  /* Ảnh 3D: xếp dọc hết khung, không cuộn ngang */
+  .track.stack { grid-auto-flow: row; grid-template: none / minmax(0, 1fr); overflow: visible; padding-bottom: 0; }
   .arrow { display: none; }
   .view .pano { aspect-ratio: 1; }
   /* Mặt bằng: nhãn nằm trên khung ảnh, nút gạt gọn lại (kéo được ở bất kỳ đâu trên ảnh) */

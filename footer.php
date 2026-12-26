@@ -14,7 +14,6 @@ use Nha88\Frontend\Template;
 </main>
 <?php
 Template::partial( 'layout/site-footer' );
-Template::partial( 'layout/mobile-bar' );
 Template::partial( 'layout/support' );
 
 if ( Assets::has_form() ) {
