@@ -23,7 +23,10 @@
       results.replaceChildren(...page.querySelector('[data-results]').childNodes);
       count.textContent = page.querySelector('.count').textContent;
       history.replaceState(null, '', url);
-      if (scroll) scrollTo({ top: form.closest('.b-projects') ? form.getBoundingClientRect().top + scrollY - 20 : 0 });
+      if (scroll) {
+        if (form.closest('.b-projects')) form.scrollIntoView(); // scroll-padding-top trong main.css chừa chỗ cho đầu trang dính
+        else scrollTo({ top: 0 });
+      }
     } catch (e) {
       if (e.name === 'AbortError') return;
       location.href = url; // mạng hoặc server lỗi: để trình duyệt tự mở trang
