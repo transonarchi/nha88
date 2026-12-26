@@ -23,4 +23,4 @@ foreach ( $args['ids'] as $nha88_id ) {
 	}
 }
 
-Template::partial( 'project/slider', [ 'items' => $nha88_items, 'stack' => true ] );
+Template::partial( 'project/slider', [ 'items' => $nha88_items ] );

@@ -75,6 +75,16 @@
   video.addEventListener('click', (e) => { if (e.target === video || e.target.closest('.popup-close')) video.close(); });
   video.addEventListener('close', () => $('.player', video).replaceChildren()); // đóng popup là tắt tiếng
 
+  /* Điện thoại: video rộng hết khung, thay bằng ảnh bìa nét hơn nếu YouTube có (không có thì trả ảnh xám 120px). */
+  function sharpenCovers(panel) {
+    if (!panel || !matchMedia('(max-width: 640px)').matches) return;
+    $$('[data-video] img[src*="/hqdefault."]', panel).forEach((img) => {
+      const hd = new Image();
+      hd.onload = () => { if (hd.naturalWidth > 480) { img.src = hd.src; img.style.scale = 'none'; } };
+      hd.src = img.src.replace('/hqdefault.', '/maxresdefault.');
+    });
+  }
+
   /* ---------- Khối loại căn hộ ---------- */
   $$('[data-unit]').forEach((unit) => {
     const panels = $$('[data-panel]', unit);
@@ -108,6 +118,7 @@
       closePano();
       panels.forEach((p) => { p.hidden = p.dataset.panel !== index; });
       tabs.forEach((b) => b.setAttribute('aria-pressed', b.dataset.show === index));
+      sharpenCovers($('[data-panel]:not([hidden])', unit));
       const room = $('[data-panel]:not([hidden]) [data-pano]', unit);
       if (room) openPano(room);
     }
@@ -131,6 +142,7 @@
     // Phần mở sẵn là ảnh 360° (chưa có ảnh thiết kế): chạy luôn.
     const firstRoom = $('[data-panel]:not([hidden]) [data-pano]', unit);
     if (firstRoom) openPano(firstRoom);
+    sharpenCovers($('[data-panel]:not([hidden])', unit));
 
     unit.addEventListener('click', (e) => {
       const el = e.target.closest('button, a');
