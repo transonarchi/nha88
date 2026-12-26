@@ -51,8 +51,7 @@ Phương án thiếu trường nào thì nút tương ứng không hiện ở ph
 ### 2.1 Đầu trang và chân trang
 - Đầu trang chỉ có tên công ty ở giữa, bấm về trang chủ. Không menu.
 - Chân trang 4 cột: logo · tên và thông tin công ty · liên hệ · bản đồ Google. Thông tin công ty và thông tin liên hệ nhập bằng ô soạn thảo gọn ở Cài đặt theme > Thông tin chung; liên hệ để trống thì tự hiện email, SĐT.
-- Điện thoại có thanh đáy "Gọi ngay · Chat Zalo".
-- Mọi trang có **nút hỗ trợ** nổi ở góc dưới phải (điện thoại: nằm trên thanh đáy). Bấm vào mở bảng 3 nút: Zalo, Gọi điện, Đặt lịch hẹn. Đặt lịch hẹn mở popup chỉ có ô số điện thoại, gửi về cùng danh sách email và danh sách khách như form đăng ký. Nhãn, số điện thoại và chữ trong popup nhập ở Cài đặt theme > Nút hỗ trợ; để trống nhãn nút nào thì ẩn nút đó.
+- Mọi trang có **nút hỗ trợ** nổi ở góc dưới phải. Bấm vào mở bảng 3 nút: Zalo, Gọi điện, Đặt lịch hẹn. Đặt lịch hẹn mở popup chỉ có ô số điện thoại, gửi về cùng danh sách email và danh sách khách như form đăng ký. Nhãn, số điện thoại và chữ trong popup nhập ở Cài đặt theme > Nút hỗ trợ; để trống nhãn nút nào thì ẩn nút đó.
 
 ### 2.2 Trang chủ
 - Ô tìm: lọc ngay khi gõ, không phân biệt dấu, tìm trên tất cả dự án.
@@ -73,7 +72,7 @@ Nút phong cách xếp theo tên tăng dần. Mặc định phong cách Hiện �
 | Dự toán phần thô, Đồ gỗ | Số tiền và mô tả |
 | Đăng ký thi công | Popup đăng ký, kèm sẵn dự án, loại căn hộ và phong cách |
 
-Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: mỗi nhóm nút thành một hàng vuốt ngang, slider ảnh thấy khoảng 2 cột.
+Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: mỗi nhóm nút thành một hàng vuốt ngang, ảnh 3D xếp dọc từng ảnh rộng hết khung (không slider), slider video thấy khoảng 2 cột.
 
 Khung nội dung (mọi trang): tới 1280px như cũ, màn hình rộng hơn thì chiếm 90% chiều ngang, tối đa 1920px. Bài viết và trang chữ giữ khung hẹp 860px cho dễ đọc.
 

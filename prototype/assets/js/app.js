@@ -38,7 +38,6 @@
       </div>
       <p class="container footer-note">Bản dựng giao diện. Tên tòa, giá và hình ảnh chỉ để minh họa.</p>
     </footer>
-    <div class="mobile-bar"><a href="tel:${tel}">Gọi ngay</a><a href="https://zalo.me/${S.brand.zalo}" target="_blank" rel="noopener">Chat Zalo</a></div>
     <dialog class="popup" id="dang-ky" aria-labelledby="dang-ky-title">
       <button class="popup-close" type="button" aria-label="Đóng">×</button>
       <form novalidate>
@@ -130,15 +129,15 @@
   }
 
   /* Slider cuộn ngang 2 dòng (tối đa 3 mục thì 1 dòng). Cuộn thật của trình duyệt nên vuốt được trên điện thoại. */
-  function slider(items) {
+  function slider(items, stack = false) {
     return `<div class="slider">
-      <div class="track${items.length > 3 ? '' : ' one-row'}" tabindex="0">${items.join('')}</div>
+      <div class="track${items.length > 3 ? '' : ' one-row'}${stack ? ' stack' : ''}" tabindex="0">${items.join('')}</div>
       <button type="button" class="arrow prev" data-dir="-1" aria-label="Ảnh trước" hidden>‹</button>
       <button type="button" class="arrow next" data-dir="1" aria-label="Ảnh sau" hidden>›</button>
     </div>`;
   }
   const gallery = (images, alt) => slider(images.map((src, i) => `
-      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy"></button>`));
+      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy"></button>`), true);
   function bindSlider(root) {
     const track = $('.track', root);
     if (!track) return;
