@@ -129,15 +129,15 @@
   }
 
   /* Slider cuộn ngang 2 dòng (tối đa 3 mục thì 1 dòng). Cuộn thật của trình duyệt nên vuốt được trên điện thoại. */
-  function slider(items, stack = false) {
+  function slider(items) {
     return `<div class="slider">
-      <div class="track${items.length > 3 ? '' : ' one-row'}${stack ? ' stack' : ''}" tabindex="0">${items.join('')}</div>
+      <div class="track${items.length > 3 ? '' : ' one-row'}" tabindex="0">${items.join('')}</div>
       <button type="button" class="arrow prev" data-dir="-1" aria-label="Ảnh trước" hidden>‹</button>
       <button type="button" class="arrow next" data-dir="1" aria-label="Ảnh sau" hidden>›</button>
     </div>`;
   }
   const gallery = (images, alt) => slider(images.map((src, i) => `
-      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy"></button>`), true);
+      <button type="button" data-zoom="${i}" aria-label="Phóng to ảnh ${i + 1}"><img src="${src}" alt="${esc(alt)} ${i + 1}" width="1200" height="900" loading="lazy"></button>`));
   function bindSlider(root) {
     const track = $('.track', root);
     if (!track) return;

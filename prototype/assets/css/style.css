@@ -160,10 +160,13 @@ h2, h3, p { margin: 0; }
   .side h2 { font-size: 26px; }
   .pills { margin-inline: -16px; padding-inline: 16px; }
   .side .btn { width: 100%; }
-  .view { aspect-ratio: auto; min-height: calc((100vw - 32px) * .74); }
-  .track { --gap: 8px; grid-auto-columns: 46%; }
-  /* Ảnh 3D: xếp dọc hết khung, không cuộn ngang */
-  .track.stack { grid-auto-flow: row; grid-template: none / minmax(0, 1fr); overflow: visible; padding-bottom: 0; }
+  .view { aspect-ratio: auto; min-height: calc((100vw - 32px) * .57); }
+  /* Ảnh 3D, video: xếp dọc hết khung, không cuộn ngang */
+  .track { --gap: 8px; grid-auto-flow: row; grid-template: none / minmax(0, 1fr); overflow: visible; padding-bottom: 0; }
+  /* Video: đúng khung 16:9 nên không cắt hai bên; popup để nút đóng phía trên, không che nút của YouTube */
+  .track [data-video] img { aspect-ratio: 16 / 9; }
+  .popup-video { padding-top: 48px; }
+  .popup-video .popup-close { top: 2px; right: 2px; background: none; }
   .arrow { display: none; }
   .view .pano { aspect-ratio: 1; }
   /* Mặt bằng: nhãn nằm trên khung ảnh, nút gạt gọn lại (kéo được ở bất kỳ đâu trên ảnh) */
