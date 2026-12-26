@@ -19,15 +19,17 @@ $nha88_button = (array) ( $args['button'] ?? [] );
 ?>
 <div class="b-banner">
 	<?php echo wp_get_attachment_image( $nha88_image, Setup::IMG_WIDE, false, [ 'class' => 'b-banner-img', 'alt' => '', 'sizes' => '100vw' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-	<div class="container b-banner-body">
-		<?php if ( '' !== $nha88_title ) : ?>
-			<?php printf( '<%1$s class="b-banner-title">%2$s</%1$s>', esc_html( $nha88_tag ), esc_html( $nha88_title ) ); ?>
-		<?php endif; ?>
-		<?php if ( '' !== $nha88_text ) : ?>
-			<p><?php echo nl2br( esc_html( $nha88_text ) ); ?></p>
-		<?php endif; ?>
-		<?php if ( ! empty( $nha88_button['url'] ) && ! empty( $nha88_button['text'] ) ) : ?>
-			<a class="btn" href="<?php echo esc_url( $nha88_button['url'] ); ?>"<?php echo '_blank' === ( $nha88_button['target'] ?? '' ) ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $nha88_button['text'] ); ?></a>
-		<?php endif; ?>
+	<div class="b-banner-body">
+		<div class="fw-container">
+			<?php if ( '' !== $nha88_title ) : ?>
+				<?php printf( '<%1$s class="b-banner-title">%2$s</%1$s>', esc_html( $nha88_tag ), esc_html( $nha88_title ) ); ?>
+			<?php endif; ?>
+			<?php if ( '' !== $nha88_text ) : ?>
+				<p><?php echo nl2br( esc_html( $nha88_text ) ); ?></p>
+			<?php endif; ?>
+			<?php if ( ! empty( $nha88_button['url'] ) && ! empty( $nha88_button['text'] ) ) : ?>
+				<a class="btn" href="<?php echo esc_url( $nha88_button['url'] ); ?>"<?php echo '_blank' === ( $nha88_button['target'] ?? '' ) ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $nha88_button['text'] ); ?></a>
+			<?php endif; ?>
+		</div>
 	</div>
 </div>

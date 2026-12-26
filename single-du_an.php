@@ -22,7 +22,7 @@ $nha88_page = ( new DesignRepository() )->for_project( $nha88_project->id(), Req
 
 get_header();
 ?>
-<div class="container units-page">
+<div class="fw-container units-page">
 	<h1 class="sr-only"><?php echo esc_html( $nha88_project->name() ); ?></h1>
 	<?php foreach ( $nha88_page->items as $nha88_design ) : ?>
 		<?php Template::partial( 'project/unit', [ 'design' => $nha88_design, 'project' => $nha88_project ] ); ?>

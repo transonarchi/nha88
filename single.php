@@ -15,7 +15,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	?>
-	<article class="container container-narrow page-body">
+	<article class="fw-container fw-container-narrow page-body">
 		<?php Breadcrumbs::print(); ?>
 		<h1 class="entry-title"><?php the_title(); ?></h1>
 		<p class="muted entry-meta"><?php echo esc_html( get_the_date() ); ?></p>

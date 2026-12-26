@@ -12,7 +12,7 @@ use Nha88\Core\Assets;
  */
 final class PageBuilder implements Service {
 
-	private const MIN_VERSION = '2.8.4';
+	private const MIN_VERSION = '2.8.8';
 
 	/** Khối của Unyson chưa dùng tới. Bỏ khỏi danh sách này là khối hiện lại trong builder. */
 	private const HIDDEN = [

@@ -39,7 +39,7 @@ foreach ( $nha88_variants as $nha88_i => $nha88_variant ) {
 	);
 }
 ?>
-<section class="unit" data-unit>
+<section class="unit fw-with-sidebar fw-sidebar-left" data-unit>
 	<div class="side">
 		<h2><?php echo esc_html( $nha88_name ); ?></h2>
 		<p class="of"><?php echo esc_html( $nha88_project ); ?></p>

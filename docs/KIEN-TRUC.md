@@ -436,7 +436,7 @@ Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`.
 | Giao diện khối | Mặc định của Unyson là tông sáng, khối Section kéo theo jQuery và 4 file JS cho nền video; đã đổi ở mục 9.3 |
 
 ### 9.2 Cách ghép vào theme
-- Unyson cài dạng **plugin**, không chép vào theme. Theme yêu cầu bản từ 2.8.4.
+- Unyson cài dạng **plugin**, không chép vào theme. Theme yêu cầu bản từ 2.8.8 (có khung CSS cho theme, mục 9.5).
 - Theme chỉ thêm `framework-customizations/` (vị trí Unyson quy định): manifest khai báo `page-builder`, các khối riêng của Nha88 và phần ghi đè. Các file này theo cách đặt tên của Unyson nên không theo PSR-4; phần xử lý vẫn nằm trong `src/`.
 - Service `Nha88\Builder\PageBuilder`: cho biết trang có dựng bằng builder không, ẩn khối không dùng (`fw_ext_shortcodes_disable_shortcodes`), nạp `assets/css/builder.css`, nhắc trong quản trị khi Unyson quá cũ hoặc chưa bật Page Builder. Builder chỉ bật cho Trang (mặc định của Unyson).
 - `views/view.php` của khối chỉ gọi `Template::partial( 'block/…' )`; HTML nằm trong `templates/block/`.
@@ -460,3 +460,12 @@ Chỉ còn khối Tabs và Section có nền video cần jQuery, chỉ ở trang
 1. Gộp PR, deploy theme.
 2. Vào menu Unyson, bật **Page Builder** nếu chưa bật (cài plugin sau khi đã kích hoạt theme thì Unyson không tự bật).
 3. Cài đặt > Đọc: chọn một Trang làm trang chủ. Mở trang đó, bấm **Unyson Builder** rồi kéo khối. Các khối của Nha88 nằm ở tab "Nha88". Chưa dựng, hoặc đã bật builder mà chưa có khối nào, thì trang chủ vẫn như hiện tại.
+
+### 9.5 Khung CSS theo Unyson (26/12/2026)
+Khung, lưới và mốc màn hình của cả theme lấy từ `layout.css` của Unyson 2.8.8 (`add_theme_support( 'unyson-layout' )`, xem `docs/layout.md` trong repo Unyson). Theme không tự viết container hay lưới cột nữa.
+
+- **Class dùng trong template:** `fw-container` (thêm `fw-container-narrow` cho bài viết, trang chữ), `fw-grid` + `fw-grid-{mốc}-{số cột}` hoặc `fw-span-{mốc}-{1..12}`, `fw-with-sidebar`.
+- **Mốc màn hình:** xs 576, sm 768, md 992, lg 1200, xl 1400. Dưới 768px là điện thoại. CSS và JS của theme dùng đúng các mốc này (`max-width: 767.98px`, `991.98px`).
+- **Đổi kích thước một chỗ:** biến `--fw-*` ở `:root` trong `main.css`, page builder ăn theo. Theme chỉ đặt `--fw-container-width` (90% màn hình, từ 1280 tới 1920px) và `--fw-container-narrow` (860px); khe cột 30px, lề hai bên 15px theo mặc định của Unyson.
+- **Tắt plugin hoặc plugin cũ hơn 2.8.8:** `Core\Assets` nạp bản chép nguyên `assets/vendor/unyson/layout.css`. Khi Unyson đổi file này thì chép lại, không sửa tay.
+- **Khi đưa lên web:** cập nhật plugin Unyson lên 2.8.8 **trước**, rồi mới deploy theme. Với bản cũ, trang dựng bằng builder bị thu về khung 1170px.

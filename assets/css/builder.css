@@ -1,14 +1,12 @@
 /*
  * Trang dựng bằng page builder Unyson: đổi các khối có sẵn sang tông tối, thêm khối riêng của Nha88 (b-*).
+ * Độ rộng khung, khe giữa các cột theo biến --fw-* (main.css) và tuỳ chọn của từng Section, không ghi đè ở đây.
  * Bọc trong #main .fw-page-builder-content để thắng CSS mặc định của Unyson.
  */
-.fw-page-builder-content { overflow-x: clip; }
+.fw-page-builder-content { --fw-row-gap: 24px; overflow-x: clip; }
 #main .fw-page-builder-content .fw-main-row { padding-block: 56px; background-position: center; background-size: cover; }
-#main .fw-page-builder-content .fw-container { width: 100%; max-width: clamp(1280px, 90vw, 1920px); padding-inline: 20px; }
-#main .fw-page-builder-content .fw-container-fluid { padding-inline: 20px; }
-#main .fw-page-builder-content .fw-row { margin-inline: -14px; }
-#main .fw-page-builder-content .fw-row + .fw-row { margin-top: 24px; }
-#main .fw-page-builder-content [class*="fw-col-"] { padding-inline: 14px; }
+.fw-gutter-none { --fw-row-gap: 0px; }
+#main .fw-page-builder-content .fw-row + .fw-row { margin-top: var(--fw-row-gap); }
 #main .fw-page-builder-content [class*="fw-col-"] > * + * { margin-top: 20px; }
 
 /* Chữ */
@@ -87,11 +85,11 @@
 
 /* Banner: tràn hết chiều rộng khi nằm trong cột 1/1 */
 .b-banner { position: relative; display: grid; align-items: end; min-height: clamp(320px, 46vw, 640px); overflow: hidden; border-radius: var(--radius); background: var(--surface); }
-#main .fw-page-builder-content [class="fw-col-xs-12"] > .b-banner { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
+#main .fw-page-builder-content :is(.fw-container, .fw-container-fluid) > .fw-row > .fw-col-xs-12:not([class*="fw-col-sm-"]) > .b-banner { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
 #main .fw-page-builder-content .fw-main-row:first-child:has(.fw-row:first-child .b-banner) { padding-top: 0; }
 .b-banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .b-banner-img + .b-banner-body { background: linear-gradient(transparent, rgba(0, 0, 0, .82) 45%); }
-.b-banner-body { position: relative; max-width: none; padding: 96px max(20px, (100% - clamp(1280px, 90vw, 1920px)) / 2 + 20px) 40px; }
+.b-banner-body { position: relative; padding-block: 96px 40px; }
 #main .fw-page-builder-content .b-banner-title { max-width: 20em; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.2; text-wrap: balance; }
 .b-banner p { max-width: 40em; margin-top: 12px; }
 .b-banner .btn { margin-top: 24px; }
@@ -103,16 +101,13 @@
 
 /* Đặt lịch, liên hệ, lưới dự án */
 .b-center { text-align: center; }
-.b-contact { display: grid; gap: 28px; }
 .b-contact h2 { margin-bottom: 12px; }
 .b-contact p { overflow-wrap: anywhere; }
 .b-contact a:hover { color: var(--accent-text); }
 .b-contact .map { height: 340px; }
 .b-projects { font-size: 16px; line-height: 1.6; }
 
-@media (min-width: 768px) { .b-contact.has-map { grid-template-columns: 1fr 1.4fr; } }
-@media (max-width: 767px) {
+@media (max-width: 767.98px) {
   #main .fw-page-builder-content .fw-main-row { padding-block: 36px; }
-  #main .fw-page-builder-content .fw-row > [class*="fw-col-"] + [class*="fw-col-"] { margin-top: 24px; }
+  #main .fw-page-builder-content .fw-row:not(.fw-layout-grid) > [class*="fw-col-"] + [class*="fw-col-"] { margin-top: var(--fw-row-gap); }
 }
-@media (max-width: 640px) { #main .fw-page-builder-content :is(.fw-container, .fw-container-fluid) { padding-inline: 16px; } }

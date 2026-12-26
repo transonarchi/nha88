@@ -39,7 +39,7 @@ $nha88_size = wp_get_attachment_image_src( (int) end( $nha88_plans ), Setup::IMG
 				'class'     => $nha88_pair && 'Hiện trạng' === $nha88_label ? 'before' : '',
 				'loading'   => 'lazy',
 				'draggable' => 'false',
-				'sizes'     => '(max-width: 1000px) 100vw, (max-width: 1420px) 900px, 70vw',
+				'sizes'     => '(max-width: 991px) 100vw, (max-width: 1420px) 900px, 70vw',
 			]
 		);
 	}

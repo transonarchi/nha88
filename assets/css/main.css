@@ -1,6 +1,8 @@
 /*
  * Theme Nha88: phần chung mọi trang (nút, ô nhập, đầu trang, chân trang, phân trang, popup).
  * Chuyển từ prototype/assets/css/style.css. Tông tối, đổi màu tại :root.
+ * Khung, lưới, mốc màn hình (fw-*) lấy từ layout.css của Unyson, không viết lại ở đây; đổi kích thước bằng biến --fw-*.
+ * Mốc: dưới 768px là điện thoại, 992px máy tính nhỏ, 1200px máy tính.
  * Trang chủ: home.css · trang dự án: project.css · bài viết, trang thường: content.css
  */
 :root {
@@ -17,9 +19,12 @@
   --radius: 8px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Lora", Georgia, serif;
+  /* Khung của Unyson, page builder cũng dùng các biến này; biến không khai báo thì theo mặc định của Unyson */
+  --fw-container-width: clamp(1280px, 90vw, 1920px);
+  --fw-container-narrow: 860px;
   color-scheme: dark;
 }
-*, *::before, *::after { box-sizing: border-box; min-width: 0; }
+*, *::before, *::after { min-width: 0; }
 body { margin: 0; font: 16px/1.6 var(--font); color: var(--ink); background: var(--bg); }
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -28,7 +33,6 @@ button { cursor: pointer; }
 h1, h2, h3, p { margin: 0; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 [hidden] { display: none !important; }
-.container { width: 100%; max-width: clamp(1280px, 90vw, 1920px); margin: 0 auto; padding-inline: 20px; }
 .empty { padding: 60px 20px; text-align: center; color: var(--muted); }
 .muted { color: var(--muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -58,10 +62,6 @@ h1, h2, h3, p { margin: 0; }
 
 /* Chân trang */
 .site-footer { background: var(--dark); border-top: 1px solid var(--line); padding: 48px 0; font-size: 15px; color: #c9c2b8; }
-.footer-grid { display: grid; grid-template-columns: .7fr 1.3fr 1.2fr 1.2fr; row-gap: 32px; }
-.footer-grid > div { padding-inline: 28px; border-left: 1px solid var(--line); }
-.footer-grid > div:first-child { padding-left: 0; border: 0; }
-.footer-grid > div:last-child { padding-right: 0; }
 .site-footer h2 { margin-bottom: 12px; font-size: 16px; font-weight: 600; color: #fff; }
 .site-footer p { margin-bottom: 6px; overflow-wrap: anywhere; }
 .site-footer :is(ul, ol) { margin: 0 0 6px; padding-left: 20px; }
@@ -104,16 +104,15 @@ h1, h2, h3, p { margin: 0; }
 .input[aria-invalid="true"] { border-color: #ff9c8a; }
 .hp-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 
-@media (max-width: 1100px) {
-  .footer-grid { grid-template-columns: 1fr 1fr; }
-  .footer-grid > div:nth-child(odd) { padding-left: 0; border: 0; }
-  .footer-grid > div:nth-child(even) { padding-right: 0; }
+/* Đường kẻ giữa các cột chân trang: 2 cột từ 768px, 4 cột từ 1200px */
+@media (min-width: 768px) {
+  .footer-grid > :nth-child(even) { padding-left: var(--fw-gutter); border-left: 1px solid var(--line); }
 }
-@media (max-width: 640px) {
-  .container { padding-inline: 16px; }
+@media (min-width: 1200px) {
+  .footer-grid > * + * { padding-left: var(--fw-gutter); border-left: 1px solid var(--line); }
+}
+@media (max-width: 767.98px) {
   .site-header { padding-block: 20px; }
-  .footer-grid { grid-template-columns: 1fr; row-gap: 28px; }
-  .footer-grid > div { padding: 0; border: 0; }
   .support { right: 16px; bottom: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

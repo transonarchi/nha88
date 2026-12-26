@@ -22,7 +22,7 @@ while ( have_posts() ) :
 
 	Template::partial( 'layout/page-hero', [ 'title' => get_the_title() ] );
 	?>
-	<div class="container container-narrow page-body prose"><?php the_content(); ?></div>
+	<div class="fw-container fw-container-narrow page-body prose"><?php the_content(); ?></div>
 	<?php
 endwhile;
 

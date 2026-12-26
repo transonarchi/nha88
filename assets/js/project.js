@@ -77,7 +77,7 @@
 
   /* Điện thoại: video rộng hết khung, thay bằng ảnh bìa nét hơn nếu YouTube có (không có thì trả ảnh xám 120px). */
   function sharpenCovers(panel) {
-    if (!panel || !matchMedia('(max-width: 640px)').matches) return;
+    if (!panel || !matchMedia('(max-width: 767.98px)').matches) return;
     $$('[data-video] img[src*="/hqdefault."]', panel).forEach((img) => {
       const hd = new Image();
       hd.onload = () => { if (hd.naturalWidth > 480) { img.src = hd.src; img.style.scale = 'none'; } };
