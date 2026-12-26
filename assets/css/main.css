@@ -24,6 +24,7 @@
   --fw-container-narrow: 860px;
   color-scheme: dark;
 }
+html { scroll-padding-top: calc(120px + var(--wp-admin--admin-bar--height, 0px)); } /* chừa chỗ cho đầu trang dính khi nhảy tới neo hoặc Tab tới ô nhập */
 *, *::before, *::after { min-width: 0; }
 body { margin: 0; font: 16px/1.6 var(--font); color: var(--ink); background: var(--bg); }
 img { display: block; max-width: 100%; }
@@ -39,8 +40,8 @@ h1, h2, h3, p { margin: 0; }
 
 .skip-link:focus { position: fixed; left: 12px; top: 12px; z-index: 20; width: auto; height: auto; clip-path: none; padding: 10px 16px; background: var(--accent); color: var(--on-accent); border-radius: var(--radius); }
 
-/* Đầu trang */
-.site-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+/* Đầu trang: dính trên cùng khi cuộn, nằm dưới nút hỗ trợ và popup; đăng nhập quản trị thì nằm dưới thanh quản trị */
+.site-header { position: sticky; top: var(--wp-admin--admin-bar--height, 0px); z-index: 10; padding: 30px 20px; text-align: center; background: var(--bg); border-bottom: 1px solid var(--line); }
 .site-header a { font: 600 clamp(22px, 3.4vw, 34px)/1.2 var(--font-display); letter-spacing: .06em; }
 
 /* Ô nhập, nút */
@@ -115,4 +116,6 @@ h1, h2, h3, p { margin: 0; }
   .site-header { padding-block: 20px; }
   .support { right: 16px; bottom: 16px; }
 }
+/* Từ 600px trở xuống thanh quản trị cuộn theo trang */
+@media (max-width: 600px) { .site-header { top: 0; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -29,7 +29,7 @@ h2, h3, p { margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* Đầu trang */
-.site-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid var(--line); }
+.site-header { position: sticky; top: 0; z-index: 10; padding: 30px 20px; text-align: center; background: var(--bg); border-bottom: 1px solid var(--line); }
 .site-header a { font: 600 clamp(22px, 3.4vw, 34px)/1.2 var(--font-display); letter-spacing: .06em; }
 
 /* Ô nhập, nút */
