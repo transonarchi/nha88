@@ -29,6 +29,7 @@ final class Setup implements Service {
 		add_theme_support( 'title-tag' );
 		add_theme_support( 'post-thumbnails' );
 		add_theme_support( 'responsive-embeds' );
+		add_theme_support( 'unyson-layout' ); // khung CSS của Unyson, xem Assets::layout()
 		add_theme_support( 'html5', [ 'search-form', 'gallery', 'caption', 'style', 'script' ] );
 
 		add_image_size( self::IMG_CARD, 800, 600, true );

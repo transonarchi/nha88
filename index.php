@@ -24,9 +24,9 @@ get_header();
 
 Template::partial( 'layout/page-hero', [ 'title' => $nha88_title, 'desc' => is_archive() ? wp_strip_all_tags( get_the_archive_description() ) : '' ] );
 ?>
-<div class="container page-body">
+<div class="fw-container page-body">
 	<?php if ( have_posts() ) : ?>
-		<div class="posts">
+		<div class="posts fw-grid fw-grid-1 fw-grid-sm-2 fw-grid-md-3 fw-grid-xl-4">
 			<?php
 			while ( have_posts() ) :
 				the_post();

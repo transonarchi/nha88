@@ -12,7 +12,7 @@ use Nha88\Frontend\Breadcrumbs;
 defined( 'ABSPATH' ) || exit;
 ?>
 <section class="page-hero">
-	<div class="container">
+	<div class="fw-container">
 		<?php Breadcrumbs::print(); ?>
 		<h1><?php echo esc_html( $args['title'] ); ?></h1>
 		<?php if ( ! empty( $args['desc'] ) ) : ?>

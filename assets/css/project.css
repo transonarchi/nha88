@@ -1,6 +1,7 @@
 /* Trang dự án: mỗi loại căn hộ một khối, cột trái nút, cột phải nội dung */
 .units-page { padding-block: 0 72px; }
-.unit { display: grid; grid-template-columns: clamp(300px, 18vw, 360px) 1fr; gap: clamp(40px, 3vw, 56px); padding: 48px 0; border-bottom: 1px solid var(--line); }
+.unit { --fw-sidebar-width: clamp(300px, 18vw, 360px); padding: 48px 0; border-bottom: 1px solid var(--line); }
+.unit.fw-sidebar-left > * { grid-area: auto; } /* cột nút đứng trước trong HTML để lên trên ở điện thoại */
 .side h2 { font: 500 30px/1.25 var(--font-display); }
 .of { margin-top: 4px; color: var(--accent-text); }
 .side h3 { margin-top: 20px; color: var(--muted); font-size: 14px; font-weight: 500; }
@@ -56,24 +57,23 @@
 
 .pswp { --pswp-bg: #0a0908; --pswp-placeholder-bg: #1a1a1a; }
 
-/* Từ máy tính bảng trở lên đã có nút trước/sau: ẩn thanh cuộn, vẫn vuốt và cuộn ngang được */
-@media (min-width: 641px) {
+/* Từ máy tính bảng (768px) trở lên đã có nút trước/sau: ẩn thanh cuộn, vẫn vuốt và cuộn ngang được */
+@media (min-width: 768px) {
   .track { scrollbar-width: none; padding-bottom: 0; }
   .arrow { top: calc(50% - 24px); }
 }
-@media (max-width: 1000px) {
-  .unit { grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 36px 0; }
-  .pills { flex-wrap: nowrap; overflow-x: auto; margin: 8px -20px 0; padding: 2px 20px; scrollbar-width: none; }
+@media (max-width: 991.98px) {
+  .unit { gap: 20px; padding: 36px 0; }
+  .pills { flex-wrap: nowrap; overflow-x: auto; margin: 8px calc(-1 * var(--fw-container-inset)) 0; padding: 2px var(--fw-container-inset); scrollbar-width: none; }
   .side h3 { margin-top: 14px; }
   .side .btn { margin-top: 18px; }
   .pills .pill { flex: none; }
   .side .btn { width: auto; }
 }
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
   .side h2 { font-size: 26px; }
-  .pills { margin-inline: -16px; padding-inline: 16px; }
   .side .btn { width: 100%; }
-  .view { aspect-ratio: auto; min-height: calc((100vw - 32px) * .57); }
+  .view { aspect-ratio: auto; min-height: calc((100vw - 2 * var(--fw-container-inset)) * .57); }
   /* Ảnh 3D, video: xếp dọc hết khung, không cuộn ngang */
   .track { --gap: 8px; grid-auto-flow: row; grid-template: none / minmax(0, 1fr); overflow: visible; padding-bottom: 0; }
   /* Video: đúng khung 16:9 nên không cắt hai bên; popup để nút đóng phía trên, không che nút của YouTube */

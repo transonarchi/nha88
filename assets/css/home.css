@@ -2,15 +2,13 @@
 .home { padding-block: 40px 72px; }
 .search { max-width: 640px; margin: 0 auto; }
 .count { margin: 12px 0 28px; text-align: center; font-size: 14px; }
-.projects { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px 28px; }
 .project .ph { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
 .project img { width: 100%; height: 100%; object-fit: cover; }
 .project .name { display: block; margin-top: 12px; font-size: 18px; font-weight: 600; text-align: center; }
 .project:hover .name { color: var(--accent-text); }
 [data-results][aria-busy="true"] { opacity: .6; }
 
-@media (max-width: 640px) {
+@media (max-width: 767.98px) {
   .home { padding-block: 24px 48px; }
-  .projects { grid-template-columns: 1fr 1fr; gap: 22px 12px; }
   .project .name { margin-top: 8px; font-size: 15px; line-height: 1.35; }
 }

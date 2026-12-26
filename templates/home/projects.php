@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 $nha88_url = ( $args['url'] ?? '' ) ?: home_url( '/' );
 ?>
-<div class="<?php echo empty( $args['block'] ) ? 'container home' : 'b-projects'; ?>">
+<div class="<?php echo empty( $args['block'] ) ? 'fw-container home' : 'b-projects'; ?>">
 	<?php if ( empty( $args['block'] ) ) : ?>
 		<h1 class="sr-only"><?php echo esc_html( Settings::text( 'company_name' ) ?: get_bloginfo( 'name' ) ); ?></h1>
 	<?php endif; ?>
@@ -27,7 +27,7 @@ $nha88_url = ( $args['url'] ?? '' ) ?: home_url( '/' );
 	<p class="muted count" aria-live="polite"><?php echo esc_html( $args['page']->found . ' dự án' . ( '' !== $args['keyword'] ? ' phù hợp' : '' ) ); ?></p>
 	<div data-results>
 		<?php if ( $args['page']->items ) : ?>
-			<div class="projects">
+			<div class="projects fw-grid fw-grid-2 fw-grid-sm-3">
 				<?php foreach ( $args['page']->items as $nha88_project ) : ?>
 					<?php Template::partial( 'card/project', [ 'project' => $nha88_project ] ); ?>
 				<?php endforeach; ?>

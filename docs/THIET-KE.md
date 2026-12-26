@@ -74,7 +74,7 @@ Nút phong cách xếp theo tên tăng dần. Mặc định phong cách Hiện �
 
 Trang không có tiêu đề tên dự án lớn; tên nằm trong từng khối, `h1` chỉ dành cho máy đọc và Google. Điện thoại: mỗi nhóm nút thành một hàng vuốt ngang, ảnh 3D và video xếp dọc 1 cột, rộng hết khung (không slider).
 
-Khung nội dung (mọi trang): tới 1280px như cũ, màn hình rộng hơn thì chiếm 90% chiều ngang, tối đa 1920px. Bài viết và trang chữ giữ khung hẹp 860px cho dễ đọc.
+Khung nội dung (mọi trang): tới 1280px như cũ, màn hình rộng hơn thì chiếm 90% chiều ngang, tối đa 1920px. Bài viết và trang chữ giữ khung hẹp 860px cho dễ đọc. Khung, lưới và mốc màn hình theo Unyson, xem mục 9.5 của `docs/KIEN-TRUC.md`.
 
 ## 3. Đường dẫn cũ
 | Cũ | Chuyển hướng 301 về |

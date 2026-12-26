@@ -16,7 +16,7 @@ $nha88_items = [];
 
 foreach ( $args['ids'] as $nha88_id ) {
 	$nha88_alt   = $args['alt'] . ' ' . ( count( $nha88_items ) + 1 );
-	$nha88_image = wp_get_attachment_image( $nha88_id, Setup::IMG_CARD, false, [ 'alt' => $nha88_alt, 'loading' => 'lazy', 'sizes' => '(max-width: 640px) 100vw, (max-width: 1420px) 290px, 23vw' ] );
+	$nha88_image = wp_get_attachment_image( $nha88_id, Setup::IMG_CARD, false, [ 'alt' => $nha88_alt, 'loading' => 'lazy', 'sizes' => '(max-width: 767px) 100vw, (max-width: 1420px) 290px, 23vw' ] );
 
 	if ( '' !== $nha88_image ) {
 		$nha88_items[] = sprintf( '<a %s aria-label="%s">%s</a>', Template::zoom_attrs( $nha88_id ), esc_attr( 'Phóng to ảnh ' . $nha88_alt ), $nha88_image );

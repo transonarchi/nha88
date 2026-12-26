@@ -18,8 +18,9 @@ final class Assets implements Service {
 	}
 
 	public function enqueue(): void {
+		self::layout();
 		wp_enqueue_style( 'nha88-fonts', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600&display=swap', [], null );
-		self::style( 'nha88-main', 'assets/css/main.css', [ 'nha88-fonts' ] );
+		self::style( 'nha88-main', 'assets/css/main.css', [ 'nha88-fonts', 'fw-layout' ] );
 
 		if ( is_front_page() && ! PageBuilder::is_active( get_queried_object_id() ) ) {
 			self::enqueue_projects();
@@ -45,6 +46,16 @@ final class Assets implements Service {
 					'errorText' => 'Chưa gửi được, anh/chị vui lòng thử lại hoặc gọi điện cho chúng tôi.',
 				]
 			);
+		}
+	}
+
+	/**
+	 * Khung, lưới, mốc màn hình (fw-*). Unyson từ 2.8.8 tự nạp theo add_theme_support( 'unyson-layout' );
+	 * tắt plugin hoặc plugin cũ hơn thì dùng bản chép nguyên trong theme.
+	 */
+	private static function layout(): void {
+		if ( ! wp_style_is( 'fw-layout', 'registered' ) ) {
+			wp_enqueue_style( 'fw-layout', self::url( 'assets/vendor/unyson/layout.css' ), [], '2.8.8' );
 		}
 	}
 
