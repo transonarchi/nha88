@@ -312,7 +312,7 @@ POST /wp-json/nha88/v1/leads
 
 LeadController::create()
   → SpamGuard::is_bot()          ô honeypot có giá trị → trả "thành công" giả, không lưu
-  → SpamGuard::rate_limited(ip)  tối đa 5 lần/giờ/IP (transient)
+  → SpamGuard::rate_limited(ip)  tối đa 20 lần/giờ/IP, đếm lại mỗi giờ (transient)
   → LeadRequest::from()          SĐT VN hợp lệ, cắt độ dài, tên dự án/thiết kế server tự lấy theo ID
   → SpamGuard::is_duplicate()    cùng SĐT + cùng ngữ cảnh trong 5 phút → không lưu thêm
   → LeadRepository::insert()     lưu bảng nha88_leads (IP, UTM, referrer, user agent, trạng thái mail)
@@ -369,7 +369,7 @@ Ngay lần code đầu, theme có sẵn bộ dữ liệu mẫu để site trông
 Cách làm:
 - `src/Demo/DemoData.php` (dữ liệu, dạng mảng PHP chuyển từ `data.js`), `src/Demo/Importer.php` (tạo term → dự án → thiết kế → cài đặt → trang/menu; tải ảnh bằng `media_sideload_image`), `src/Demo/DemoCommand.php`.
 - Chạy bằng **WP-CLI**: `wp nha88 demo import` / `wp nha88 demo remove`; và một nút **"Nhập dữ liệu mẫu"** trong Cài đặt theme (cho hosting không dùng WP-CLI), chạy theo từng đợt nhỏ để không quá thời gian chờ của PHP.
-- Mọi bài, term, ảnh tạo ra đều gắn meta `_nha88_demo = 1`. Nhập lại không tạo trùng (tìm theo slug). Xoá dữ liệu mẫu chỉ xoá những gì có dấu này, **không đụng dữ liệu thật** anh nhập sau.
+- Mọi bài, term, ảnh tạo ra đều gắn meta `_nha88_demo = 1`. Nhập lại chỉ thêm mục còn thiếu (tìm theo slug), không sửa bài đã có. Xoá dữ liệu mẫu chỉ xoá những gì có dấu này mà chưa ai sửa và nội dung thật không dùng, **không đụng dữ liệu thật** anh nhập sau.
 - Ảnh mẫu là ảnh Unsplash (được dùng miễn phí), chỉ để minh họa; tên dự án/tòa là dữ liệu tham khảo như ghi chú trong `data.js`. Khi có dự án thật thì bấm xoá dữ liệu mẫu.
 - Nhập dữ liệu mẫu lên nha88.com thật chỉ làm khi anh bảo (cùng lúc với deploy).
 

@@ -22,8 +22,13 @@ final class DesignRepository {
 		$query = $this->query( $project_id, max( 1, $page ) );
 
 		// ?trang= lớn hơn số trang đang có: hiện trang cuối.
-		if ( ! $query->posts && $query->max_num_pages > 0 ) {
-			$query = $this->query( $project_id, (int) $query->max_num_pages );
+		// WP_Query không đếm tổng số khi trang rỗng nên phải hỏi lại từ trang 1.
+		if ( ! $query->posts && $page > 1 ) {
+			$query = $this->query( $project_id, 1 );
+
+			if ( $query->max_num_pages > 1 ) {
+				$query = $this->query( $project_id, (int) $query->max_num_pages );
+			}
 		}
 
 		$designs = array_values( array_filter( array_map( [ Design::class, 'from' ], $query->posts ) ) );

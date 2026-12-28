@@ -32,6 +32,7 @@ final class Theme {
 		Admin\MetaBox\DesignMetaBox::class,
 		Admin\Columns::class,
 		Admin\DesignValidator::class,
+		Admin\StyleGuard::class,
 		Admin\LeadsPage::class,
 		Admin\DemoPage::class,
 		Demo\DemoCommand::class,

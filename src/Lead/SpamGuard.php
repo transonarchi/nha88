@@ -6,7 +6,8 @@ namespace Nha88\Lead;
 /** Honeypot, giới hạn số lần gửi theo IP, chống gửi trùng. */
 final class SpamGuard {
 
-	public const RATE_LIMIT_MAX    = 5;
+	/** Nhiều khách chung một IP (wifi tòa nhà, 4G) nên để rộng; đếm lại từ đầu mỗi giờ. */
+	public const RATE_LIMIT_MAX    = 20;
 	public const RATE_LIMIT_WINDOW = HOUR_IN_SECONDS;
 	public const DUPLICATE_WINDOW  = 5 * MINUTE_IN_SECONDS;
 
@@ -38,7 +39,7 @@ final class SpamGuard {
 	}
 
 	private static function rate_key( string $ip ): string {
-		return 'nha88_lead_rate_' . md5( $ip );
+		return 'nha88_lead_rate_' . md5( $ip ) . '_' . intdiv( time(), self::RATE_LIMIT_WINDOW );
 	}
 
 	private static function dup_key( LeadRequest $lead ): string {

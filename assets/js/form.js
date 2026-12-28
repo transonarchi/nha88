@@ -54,7 +54,14 @@
       sending.textContent = on ? 'Đang gửi thông tin, vui lòng chờ trong giây lát.' : '';
     }
 
-    popup.addEventListener('click', (e) => { if (e.target === popup || e.target.closest('.popup-close')) popup.close(); });
+    /* Chỉ đóng khi cả lúc nhấn và lúc thả đều ở ngoài khung: bôi đen chữ kéo lố ra ngoài hoặc bấm vào lề thì giữ nguyên. */
+    function isOutside(e) {
+      const box = popup.getBoundingClientRect();
+      return e.target === popup && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+    }
+    let pressedOutside = false;
+    popup.addEventListener('pointerdown', (e) => { pressedOutside = isOutside(e); });
+    popup.addEventListener('click', (e) => { if (e.target.closest('.popup-close') || (pressedOutside && isOutside(e))) popup.close(); });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

@@ -10,6 +10,9 @@ final class LeadsPage extends AdminService {
 
 	public const SLUG = 'nha88-leads';
 
+	/** Danh sách có số điện thoại khách: chỉ quản trị viên xem và xuất. */
+	private const CAPABILITY = 'manage_options';
+
 	public function register(): void {
 		add_action( 'admin_menu', [ $this, 'menu' ] );
 		add_action( 'admin_post_nha88_leads_export', [ $this, 'export' ] );
@@ -17,11 +20,11 @@ final class LeadsPage extends AdminService {
 	}
 
 	public function menu(): void {
-		add_submenu_page( SettingsPage::SLUG, 'Yêu cầu tư vấn', 'Yêu cầu tư vấn', 'edit_posts', self::SLUG, [ $this, 'render' ] );
+		add_submenu_page( SettingsPage::SLUG, 'Yêu cầu tư vấn', 'Yêu cầu tư vấn', self::CAPABILITY, self::SLUG, [ $this, 'render' ] );
 	}
 
 	public function render(): void {
-		if ( ! current_user_can( 'edit_posts' ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
 
@@ -43,7 +46,7 @@ final class LeadsPage extends AdminService {
 	}
 
 	public function export(): void {
-		if ( ! current_user_can( 'edit_posts' ) || ! check_admin_referer( 'nha88_leads_export' ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) || ! check_admin_referer( 'nha88_leads_export' ) ) {
 			wp_die( 'Không có quyền.' );
 		}
 

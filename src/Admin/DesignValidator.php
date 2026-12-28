@@ -5,6 +5,7 @@ namespace Nha88\Admin;
 
 use Nha88\Content\Meta;
 use Nha88\Content\PostType\Design;
+use Nha88\Content\Taxonomy\Style;
 
 /** Nhắc khi loại căn hộ chưa chọn dự án, hoặc có tab chưa chọn phong cách (không hiện được trên web). */
 final class DesignValidator extends AdminService {
@@ -33,8 +34,8 @@ final class DesignValidator extends AdminService {
 		$rows = get_post_meta( $post->ID, Meta::PHUONG_AN, true );
 
 		foreach ( is_array( $rows ) ? $rows : [] as $row ) {
-			if ( empty( $row['phong_cach'] ) ) {
-				echo '<div class="notice notice-warning"><p><b>Có tab chưa chọn Phong cách</b> (hoặc chọn trùng tab khác) nên dữ liệu trong tab đó chưa hiện trên web.</p></div>';
+			if ( ! term_exists( absint( $row['phong_cach'] ?? 0 ), Style::TAXONOMY ) ) {
+				echo '<div class="notice notice-warning"><p><b>Có tab chưa chọn Phong cách</b> (hoặc chọn trùng tab khác, hoặc phong cách đã bị xoá) nên dữ liệu trong tab đó chưa hiện trên web.</p></div>';
 				break;
 			}
 		}
