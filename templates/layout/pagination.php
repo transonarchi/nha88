@@ -18,7 +18,7 @@ $nha88_options = [
 ];
 
 if ( isset( $args['page'] ) ) {
-	$nha88_url      = add_query_arg( array_map( 'rawurlencode', array_filter( $args['query'] ?? [], 'strlen' ) ), $args['url'] ?? home_url( '/' ) );
+	$nha88_url      = add_query_arg( array_map( 'rawurlencode', array_filter( $args['query'] ?? [], static fn ( string $text ): bool => '' !== $text ) ), $args['url'] ?? home_url( '/' ) );
 	$nha88_options += [
 		'base'     => $nha88_url . '%_%',
 		'format'   => ( str_contains( $nha88_url, '?' ) ? '&' : '?' ) . 'trang=%#%',

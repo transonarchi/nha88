@@ -1,0 +1,38 @@
+name: Kiểm tra code
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  cu-phap:
+    name: Cú pháp PHP ${{ matrix.php }} và JS
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.5']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: git ls-files -z '*.php' | xargs -0 -n1 php -d error_reporting=-1 -d display_errors=1 -l
+      - run: git ls-files -z 'assets/js/*.js' | xargs -0 -n1 node --check
+
+  phan-tich:
+    name: PHPStan và quy tắc bảo mật WordPress
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+      - run: composer install --working-dir=tools/ci --no-interaction --no-progress
+      - run: tools/ci/vendor/bin/phpstan analyse -c tools/ci/phpstan.neon --no-progress --memory-limit=1G
+      - run: tools/ci/vendor/bin/phpcs --standard=tools/ci/phpcs.xml -s

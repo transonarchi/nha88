@@ -25,14 +25,6 @@ final class Template {
 		} )( $file, $args );
 	}
 
-	/** @param array<string, mixed> $args */
-	public static function render( string $name, array $args = [] ): string {
-		ob_start();
-		self::partial( $name, $args );
-
-		return (string) ob_get_clean();
-	}
-
 	/** Thuộc tính cho link mở ảnh lớn bằng PhotoSwipe (href, kích thước), đã escape. */
 	public static function zoom_attrs( int $image_id ): string {
 		[ $url, $width, $height ] = wp_get_attachment_image_src( $image_id, Setup::IMG_WIDE ) ?: [ '', 0, 0 ];

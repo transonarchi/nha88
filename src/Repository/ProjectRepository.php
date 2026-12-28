@@ -31,7 +31,7 @@ final class ProjectRepository {
 			]
 		);
 
-		$words = array_filter( explode( ' ', self::normalize( $keyword ) ), 'strlen' );
+		$words = array_filter( explode( ' ', self::normalize( $keyword ) ), static fn ( string $text ): bool => '' !== $text );
 		$found = array_values(
 			array_filter(
 				array_filter( array_map( [ Project::class, 'from' ], $query->posts ) ),

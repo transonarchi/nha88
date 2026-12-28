@@ -66,7 +66,7 @@ final class LeadRequest {
 			project_name: $project?->name() ?? '',
 			design_id: $design?->id() ?? 0,
 			design_title: $design?->title() ?? '',
-			style_name: $design?->variant( absint( $raw( 'style_id' ) ) )?->name ?? '',
+			style_name: $design?->variant( absint( $raw( 'style_id' ) ) )->name ?? '',
 			context: $is_booking ? 'Đặt lịch hẹn' : $text( 'context', 200 ),
 			note: mb_substr( sanitize_textarea_field( $raw( 'note' ) ), 0, 2000 ),
 			page_url: $page_url,

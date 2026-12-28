@@ -15,7 +15,7 @@ final class Rewrite implements Service {
 	private const OPTION  = 'nha88_rewrite_version';
 
 	public function register(): void {
-		add_action( 'after_switch_theme', static fn () => delete_option( self::OPTION ) );
+		add_action( 'after_switch_theme', static function (): void { delete_option( self::OPTION ); } );
 		add_action( 'init', [ $this, 'maybe_flush' ], 99 );
 	}
 

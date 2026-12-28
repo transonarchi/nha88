@@ -16,7 +16,7 @@ final class Meta implements Service {
 	public const DU_AN      = '_nha88_du_an';
 	public const HIEN_TRANG = '_nha88_hien_trang'; // ID ảnh, dùng chung cho mọi phong cách
 	/**
-	 * Phương án, mỗi phong cách một dòng: [ {phong_cach: ID term, anh: [ID ảnh], mat_bang: ID ảnh, anh_3d: [ID ảnh],
+	 * Phương án, mỗi phong cách một dòng: [ {phong_cach: ID term, mat_bang: ID ảnh, anh_3d: [ID ảnh],
 	 * anh_360: [ {ten, anh: ID ảnh} ], videos: [ {ten, url} ], tho_gia, tho_mo_ta, go_gia, go_mo_ta} ]
 	 */
 	public const PHUONG_AN  = '_nha88_phuong_an';

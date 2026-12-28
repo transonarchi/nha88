@@ -1,6 +1,6 @@
 <?php
 /**
- * Chân trang, thanh liên hệ trên điện thoại, nút hỗ trợ; popup đăng ký ở trang có nút mở form.
+ * Chân trang, nút hỗ trợ; popup đăng ký ở trang có nút mở form.
  */
 
 declare(strict_types=1);

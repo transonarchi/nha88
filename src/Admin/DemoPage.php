@@ -65,9 +65,10 @@ final class DemoPage extends AdminService {
 
 	/** Chạy một bước rồi tự chuyển sang bước sau (form tự gửi), tới khi xong. */
 	public function import(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'nha88_demo_import' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Không có quyền.' );
 		}
+		check_admin_referer( 'nha88_demo_import' );
 
 		$importer = new Importer();
 		$step     = isset( $_POST['step'] ) ? absint( $_POST['step'] ) : 0;
@@ -103,9 +104,10 @@ final class DemoPage extends AdminService {
 	}
 
 	public function remove(): void {
-		if ( ! current_user_can( 'manage_options' ) || ! check_admin_referer( 'nha88_demo_remove' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( 'Không có quyền.' );
 		}
+		check_admin_referer( 'nha88_demo_remove' );
 
 		$result = ( new Importer() )->remove();
 		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&done=remove&removed=' . $result['removed'] . '&kept=' . $result['kept'] ) );

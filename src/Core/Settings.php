@@ -68,13 +68,6 @@ final class Settings {
 		return is_scalar( $value ) ? (string) $value : '';
 	}
 
-	/** @return list<array<string, mixed>> */
-	public static function rows( string $key ): array {
-		$value = self::get( $key );
-
-		return is_array( $value ) ? array_values( array_filter( $value, 'is_array' ) ) : [];
-	}
-
 	/** @return list<string> Các dòng không rỗng của một ô nhiều dòng. */
 	public static function lines( string $key ): array {
 		return array_values( array_filter( array_map( 'trim', explode( "\n", self::text( $key ) ) ) ) );

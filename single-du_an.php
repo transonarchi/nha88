@@ -24,8 +24,8 @@ get_header();
 ?>
 <div class="fw-container units-page">
 	<h1 class="sr-only"><?php echo esc_html( $nha88_project->name() ); ?></h1>
-	<?php foreach ( $nha88_page->items as $nha88_design ) : ?>
-		<?php Template::partial( 'project/unit', [ 'design' => $nha88_design, 'project' => $nha88_project ] ); ?>
+	<?php foreach ( $nha88_page->items as $nha88_index => $nha88_design ) : ?>
+		<?php Template::partial( 'project/unit', [ 'design' => $nha88_design, 'project' => $nha88_project, 'first' => 0 === $nha88_index ] ); ?>
 	<?php endforeach; ?>
 	<?php if ( ! $nha88_page->items ) : ?>
 		<p class="empty"><?php echo esc_html( $nha88_project->name() ); ?>: các loại căn hộ đang được cập nhật.</p>

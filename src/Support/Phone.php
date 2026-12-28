@@ -16,4 +16,9 @@ final class Phone {
 
 		return preg_match( '/^0[1-9]\d{8,9}$/', $digits ) ? $digits : '';
 	}
+
+	/** Dạng dễ đọc 0912 345 678. Có dấu cách nên Excel coi là chữ, không bỏ số 0 đầu. */
+	public static function readable( string $phone ): string {
+		return (string) preg_replace( '/^(\d{4})(\d{3})(\d+)$/', '$1 $2 $3', $phone );
+	}
 }

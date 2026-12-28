@@ -1,9 +1,9 @@
 <?php
 /**
  * Khối một loại căn hộ. Cột trái: hàng nút Phong cách và hàng nút Xem; cột phải: nội dung đang chọn.
- * Mọi nội dung có sẵn trong HTML; ảnh ở phần đang ẩn chỉ tải khi mở (loading="lazy").
+ * Mọi nội dung có sẵn trong HTML; ảnh ở phần đang ẩn chỉ tải khi mở (loading="lazy"). Riêng ảnh 3D đầu tiên của trang tải ngay.
  *
- * @var array{design: Nha88\Model\Design, project: Nha88\Model\Project} $args
+ * @var array{design: Nha88\Model\Design, project: Nha88\Model\Project, first?: bool} $args first = khối đầu trang, ảnh đầu tải ngay
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ foreach ( $nha88_variants as $nha88_i => $nha88_variant ) {
 	$nha88_parts[ $nha88_i ] = array_values(
 		array_filter(
 			[
-				$nha88_variant->render_ids ? [ '3D', 'gallery', [ 'ids' => $nha88_variant->render_ids, 'alt' => $nha88_alt ] ] : null,
+				$nha88_variant->render_ids ? [ '3D', 'gallery', [ 'ids' => $nha88_variant->render_ids, 'alt' => $nha88_alt, 'eager' => ! empty( $args['first'] ) && $nha88_i === $nha88_open ] ] : null,
 				$nha88_variant->plan_id ? [ 'Mặt bằng', 'plan', [ 'before' => $nha88_design->current_plan_id(), 'after' => $nha88_variant->plan_id, 'name' => $nha88_alt ] ] : null,
 				$nha88_variant->panoramas ? [ '360°', 'panorama', [ 'rooms' => $nha88_variant->panoramas ] ] : null,
 				$nha88_variant->videos ? [ 'Video', 'videos', [ 'videos' => $nha88_variant->videos ] ] : null,
@@ -59,7 +59,7 @@ foreach ( $nha88_variants as $nha88_i => $nha88_variant ) {
 				</div>
 			<?php endforeach; ?>
 		<?php endif; ?>
-		<button type="button" class="btn" data-open-form data-design="<?php echo esc_attr( (string) $nha88_design->id() ); ?>" data-unit-name="<?php echo esc_attr( $nha88_name ); ?>" data-style="<?php echo esc_attr( (string) ( $nha88_current?->style_id ?? '' ) ); ?>" data-style-name="<?php echo esc_attr( $nha88_current?->name ?? '' ); ?>" data-project-name="<?php echo esc_attr( $nha88_project ); ?>">Đăng ký thi công</button>
+		<button type="button" class="btn" data-open-form data-design="<?php echo esc_attr( (string) $nha88_design->id() ); ?>" data-unit-name="<?php echo esc_attr( $nha88_name ); ?>" data-style="<?php echo esc_attr( (string) ( $nha88_current->style_id ?? '' ) ); ?>" data-style-name="<?php echo esc_attr( $nha88_current->name ?? '' ); ?>" data-project-name="<?php echo esc_attr( $nha88_project ); ?>">Đăng ký thi công</button>
 	</div>
 	<div class="view">
 		<?php foreach ( $nha88_parts as $nha88_i => $nha88_list ) : ?>

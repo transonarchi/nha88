@@ -101,7 +101,7 @@ final class LeadRepository {
 			$params   = array_fill( 0, 5, $like );
 		}
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- tên bảng cố định, điều kiện đã prepare.
+		// phpcs:disable WordPress.DB.PreparedSQL, WordPress.DB.PreparedSQLPlaceholders -- tên bảng cố định, điều kiện đã prepare.
 		$total = (int) $wpdb->get_var( $params ? $wpdb->prepare( "SELECT COUNT(*) FROM {$table} WHERE {$where}", $params ) : "SELECT COUNT(*) FROM {$table}" );
 		$sql   = "SELECT * FROM {$table} WHERE {$where} ORDER BY id DESC LIMIT %d OFFSET %d";
 		$rows  = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $params, [ $per_page, max( 0, ( $page - 1 ) * $per_page ) ] ) ), ARRAY_A );

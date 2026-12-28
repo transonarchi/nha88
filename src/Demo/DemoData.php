@@ -122,19 +122,19 @@ final class DemoData {
 		$variants = [];
 
 		foreach ( $styles as $style => $parts ) {
-			$has   = array_flip( explode( ' ', $parts ) );
+			$has   = explode( ' ', $parts );
 			$price = static fn ( int $millions ): int => (int) round( $millions * self::PRICE[ $style ] / 100 ) * 1000000;
 
 			$variants[ $style ] = [
-				'plan'       => isset( $has['mb'] ) ? self::plan_image( $plan, $style ) : '',
+				'plan'       => in_array( 'mb', $has, true ) ? self::plan_image( $plan, $style ) : '',
 				'renders'    => self::style_images( $style ),
-				'panoramas'  => isset( $has['360'] ) ? array_map( static fn ( string $file ): string => $file . '.jpg', self::PANORAMAS ) : [],
+				'panoramas'  => in_array( '360', $has, true ) ? array_map( static fn ( string $file ): string => $file . '.jpg', self::PANORAMAS ) : [],
 				// Video thử của YouTube, chỉ để xem cách phát.
-				'videos'     => isset( $has['video'] ) ? [ 'Video mẫu' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE' ] : [],
-				'rough'      => isset( $has['tho'] ) ? $price( $rough ) : 0,
-				'rough_text' => isset( $has['tho'] ) ? self::ROUGH_TEXT[ $style ] : '',
-				'wood'       => isset( $has['go'] ) ? $price( $wood ) : 0,
-				'wood_text'  => isset( $has['go'] ) ? self::WOOD_TEXT[ $style ] : '',
+				'videos'     => in_array( 'video', $has, true ) ? [ 'Video mẫu' => 'https://www.youtube.com/watch?v=M7lc1UVf-VE' ] : [],
+				'rough'      => in_array( 'tho', $has, true ) ? $price( $rough ) : 0,
+				'rough_text' => in_array( 'tho', $has, true ) ? self::ROUGH_TEXT[ $style ] : '',
+				'wood'       => in_array( 'go', $has, true ) ? $price( $wood ) : 0,
+				'wood_text'  => in_array( 'go', $has, true ) ? self::WOOD_TEXT[ $style ] : '',
 			];
 		}
 
