@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 
 $nha88_url = ( $args['url'] ?? '' ) ?: home_url( '/' );
 ?>
-<div class="<?php echo empty( $args['block'] ) ? 'fw-container home' : 'b-projects'; ?>">
+<div class="<?php echo empty( $args['block'] ) ? 'fw-container home-projects' : 'b-projects'; ?>">
 	<?php if ( empty( $args['block'] ) ) : ?>
 		<h1 class="sr-only"><?php echo esc_html( Settings::text( 'company_name' ) ?: get_bloginfo( 'name' ) ); ?></h1>
 	<?php endif; ?>

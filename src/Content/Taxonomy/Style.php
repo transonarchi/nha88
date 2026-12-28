@@ -16,6 +16,13 @@ final class Style implements Service {
 		add_action( 'init', [ $this, 'register_taxonomy' ], 5 );
 	}
 
+	/** Có loại căn hộ nào (kể cả bản nháp, trong Thùng rác) đang dùng phong cách này không. */
+	public static function is_used( int $term_id ): bool {
+		$ids = get_objects_in_term( $term_id, self::TAXONOMY );
+
+		return is_array( $ids ) && [] !== $ids;
+	}
+
 	public function register_taxonomy(): void {
 		register_taxonomy(
 			self::TAXONOMY,

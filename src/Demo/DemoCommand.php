@@ -9,7 +9,7 @@ use Nha88\Contracts\Service;
 /**
  * WP-CLI:
  *   wp nha88 demo import   nhập dữ liệu mẫu giống bản dựng tĩnh
- *   wp nha88 demo remove   xoá dữ liệu mẫu (chỉ những gì có dấu _nha88_demo)
+ *   wp nha88 demo remove   xoá dữ liệu mẫu (giữ lại mục đã sửa hoặc đang dùng)
  */
 final class DemoCommand implements Service, Conditional {
 
@@ -50,6 +50,8 @@ final class DemoCommand implements Service, Conditional {
 	 * @param array<string, string> $assoc
 	 */
 	public function remove( array $args = [], array $assoc = [] ): void {
-		\WP_CLI::success( sprintf( 'Đã xoá %d mục dữ liệu mẫu.', ( new Importer() )->remove() ) );
+		$result = ( new Importer() )->remove();
+
+		\WP_CLI::success( sprintf( 'Đã xoá %d mục dữ liệu mẫu, giữ lại %d mục đã sửa hoặc đang dùng.', $result['removed'], $result['kept'] ) );
 	}
 }

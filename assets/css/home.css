@@ -1,5 +1,5 @@
-/* Ô tìm và lưới dự án: trang chủ, khối Lưới dự án */
-.home { padding-block: 40px 72px; }
+/* Ô tìm và lưới dự án: trang chủ, khối Lưới dự án. Không dùng class .home: WordPress gắn class này vào <body> của trang chủ. */
+.home-projects { padding-block: 40px 72px; }
 .search { max-width: 640px; margin: 0 auto; }
 .count { margin: 12px 0 28px; text-align: center; font-size: 14px; }
 .project .ph { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--surface); }
@@ -9,6 +9,6 @@
 [data-results][aria-busy="true"] { opacity: .6; }
 
 @media (max-width: 767.98px) {
-  .home { padding-block: 24px 48px; }
+  .home-projects { padding-block: 24px 48px; }
   .project .name { margin-top: 8px; font-size: 15px; line-height: 1.35; }
 }

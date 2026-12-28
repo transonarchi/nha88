@@ -27,6 +27,7 @@ final class DemoPage extends AdminService {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- chỉ đọc để hiện thông báo.
 		$done    = isset( $_GET['done'] ) ? sanitize_key( (string) $_GET['done'] ) : '';
 		$removed = isset( $_GET['removed'] ) ? absint( $_GET['removed'] ) : 0;
+		$kept    = isset( $_GET['kept'] ) ? absint( $_GET['kept'] ) : 0;
 		// phpcs:enable
 		?>
 		<div class="wrap">
@@ -34,13 +35,13 @@ final class DemoPage extends AdminService {
 			<?php if ( 'import' === $done ) : ?>
 				<div class="notice notice-success"><p>Đã nhập dữ liệu mẫu. <a href="<?php echo esc_url( home_url( '/' ) ); ?>" target="_blank">Xem trang chủ →</a></p></div>
 			<?php elseif ( 'remove' === $done ) : ?>
-				<div class="notice notice-success"><p>Đã xoá <?php echo esc_html( (string) $removed ); ?> mục dữ liệu mẫu.</p></div>
+				<div class="notice notice-success"><p>Đã xoá <?php echo esc_html( (string) $removed ); ?> mục dữ liệu mẫu.<?php echo $kept ? esc_html( sprintf( ' Giữ lại %d mục anh đã sửa hoặc đang dùng.', $kept ) ) : ''; ?></p></div>
 			<?php endif; ?>
 
 			<div class="card" style="max-width:720px">
 				<h2>Nhập dữ liệu giống bản dựng tĩnh</h2>
 				<p>Tạo 16 dự án, mỗi dự án 3 đến 7 loại căn hộ đủ 3D, mặt bằng, 360°, video, dự toán. 51 ảnh mẫu được chép vào Thư viện Media, mất khoảng 1–3 phút.</p>
-				<p>Cài đặt anh đã nhập sẽ <b>không bị ghi đè</b>; chỉ điền những ô còn trống. Nhập lại nhiều lần không tạo trùng.</p>
+				<p>Cài đặt anh đã nhập sẽ <b>không bị ghi đè</b>; chỉ điền những ô còn trống. Nhập lại chỉ thêm mục còn thiếu, <b>không sửa</b> dự án, loại căn hộ, trang đã có.</p>
 				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 					<?php wp_nonce_field( 'nha88_demo_import' ); ?>
 					<input type="hidden" name="action" value="nha88_demo_import">
@@ -51,8 +52,8 @@ final class DemoPage extends AdminService {
 
 			<div class="card" style="max-width:720px">
 				<h2>Xoá dữ liệu mẫu</h2>
-				<p>Xoá mọi bài, ảnh và phong cách do dữ liệu mẫu tạo ra. Dữ liệu anh tự nhập <b>không bị xoá</b>.</p>
-				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Xoá toàn bộ dữ liệu mẫu?');">
+				<p>Xoá bài, ảnh và phong cách do dữ liệu mẫu tạo ra. Dữ liệu anh tự nhập, mục mẫu anh đã sửa, ảnh và phong cách đang dùng ở nội dung thật <b>không bị xoá</b>.</p>
+				<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Xoá dữ liệu mẫu chưa sửa?');">
 					<?php wp_nonce_field( 'nha88_demo_remove' ); ?>
 					<input type="hidden" name="action" value="nha88_demo_remove">
 					<?php submit_button( 'Xoá dữ liệu mẫu', 'delete', 'submit', false, Importer::is_imported() ? [] : [ 'disabled' => 'disabled' ] ); ?>
@@ -106,8 +107,8 @@ final class DemoPage extends AdminService {
 			wp_die( 'Không có quyền.' );
 		}
 
-		$removed = ( new Importer() )->remove();
-		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&done=remove&removed=' . $removed ) );
+		$result = ( new Importer() )->remove();
+		wp_safe_redirect( admin_url( 'admin.php?page=' . self::SLUG . '&done=remove&removed=' . $result['removed'] . '&kept=' . $result['kept'] ) );
 		exit;
 	}
 }
