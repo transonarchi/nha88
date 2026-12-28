@@ -31,9 +31,18 @@ final class PageBuilder implements Service {
 
 	public function register(): void {
 		add_filter( 'fw_ext_shortcodes_disable_shortcodes', [ $this, 'hide_shortcodes' ] );
+		add_filter( 'fw_use_sessions', [ $this, 'use_sessions' ] );
 		add_filter( 'fw_shortcode_render_view', [ $this, 'section_video' ], 10, 3 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue' ] );
 		add_action( 'admin_notices', [ $this, 'admin_notice' ] );
+	}
+
+	/**
+	 * Unyson mở phiên PHP ở mọi trang để giữ thông báo, làm trang bị gắn no-store và không lưu cache được.
+	 * Ngoài web theme không dùng thông báo này nên chỉ mở trong quản trị.
+	 */
+	public function use_sessions( mixed $use ): bool {
+		return $use && is_admin();
 	}
 
 	/** Trang có được dựng bằng builder không. Đã bật builder mà chưa có khối nào thì coi như chưa dựng. */

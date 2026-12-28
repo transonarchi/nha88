@@ -131,6 +131,7 @@ Chạy thử với WordPress 6.9, PHP 8.5.14 và theme trên `main`.
 - Unyson cài dạng **plugin**, không chép vào theme. Theme yêu cầu bản từ 2.8.8 (có khung CSS cho theme, mục 9.5).
 - Theme chỉ thêm `framework-customizations/` (vị trí Unyson quy định): manifest khai báo `page-builder`, các khối riêng của Nha88 và phần ghi đè. Các file này theo cách đặt tên của Unyson nên không theo PSR-4; phần xử lý vẫn nằm trong `src/`.
 - Service `Nha88\Builder\PageBuilder`: cho biết trang có dựng bằng builder không, ẩn khối không dùng (`fw_ext_shortcodes_disable_shortcodes`), nạp `assets/css/builder.css`, nhắc trong quản trị khi Unyson quá cũ hoặc chưa bật Page Builder. Builder chỉ bật cho Trang (mặc định của Unyson).
+- Unyson chỉ mở phiên PHP (`session_start`) trong quản trị: theme trả `false` cho filter `fw_use_sessions` ở ngoài web để trang lưu cache được. Vì vậy ngoài web không dùng form của Unyson (`FW_Form`), form của theme không cần phiên.
 - `views/view.php` của khối chỉ gọi `Template::partial( 'block/…' )`; HTML nằm trong `templates/block/`.
 - **Trang chủ:** khi đã chọn một Trang làm trang chủ và trang đó dựng bằng builder thì in nội dung trang; còn lại giữ trang chủ hiện tại. `?tim=` và `?trang=` vẫn chạy.
 - **Trang tĩnh:** trang dựng bằng builder in toàn chiều rộng (`templates/layout/builder-page.php`), không bọc trong khung hẹp; trang thường giữ như cũ. Trang chưa có khối nào là H1 thì tự hiện phần đầu trang với tên trang.
