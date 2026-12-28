@@ -22,9 +22,9 @@ final class LeadMailer {
 				'Nội dung'   => $lead->note,
 				'Trang gửi'  => $lead->page_url,
 				'Nguồn'      => $lead->source,
-				'Thời gian'  => wp_date( 'H:i d/m/Y' ),
+				'Thời gian'  => (string) wp_date( 'H:i d/m/Y' ),
 			],
-			'strlen'
+			static fn ( string $text ): bool => '' !== $text
 		);
 
 		$body = '';

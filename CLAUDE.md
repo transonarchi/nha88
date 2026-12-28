@@ -11,10 +11,10 @@ Website giới thiệu dịch vụ thiết kế nội thất chung cư (nha88.co
 
 ## Tài liệu
 - `docs/THIET-KE.md`: mô hình nội dung, bố cục từng trang, màu sắc.
-- `docs/KIEN-TRUC.md`: kiến trúc code, cấu trúc thư mục, các class, giữ/bỏ từ theme cũ, kế hoạch code.
+- `docs/KIEN-TRUC.md`: kiến trúc code, cấu trúc thư mục, dữ liệu, form, kiểm tra tự động.
 - `prototype/`: bản dựng HTML tĩnh, là chuẩn giao diện. Xem thử: trong `prototype/` chạy `python -m http.server 8088 --bind 127.0.0.1`.
 
-Theme theo bố cục 1.0 đã code xong; mục 0 của `docs/KIEN-TRUC.md` mô tả bản đang có.
+Theme theo bố cục 1.0 đã code xong; `docs/KIEN-TRUC.md` mô tả bản đang có.
 
 ## Quy ước code
 - Theme Name **Nha88**, text domain `nha88`, namespace PHP **`Nha88\`**, autoload **PSR-4** `Nha88\` → `src/` (autoloader tự viết, không cần Composer trên server).

@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Nha88\Admin;
 
 use Nha88\Lead\LeadRepository;
+use Nha88\Support\Phone;
 
 /** Trang "Nha88 > Yêu cầu tư vấn": danh sách, tìm, xoá, xuất CSV. */
 final class LeadsPage extends AdminService {
@@ -46,9 +47,10 @@ final class LeadsPage extends AdminService {
 	}
 
 	public function export(): void {
-		if ( ! current_user_can( self::CAPABILITY ) || ! check_admin_referer( 'nha88_leads_export' ) ) {
+		if ( ! current_user_can( self::CAPABILITY ) ) {
 			wp_die( 'Không có quyền.' );
 		}
+		check_admin_referer( 'nha88_leads_export' );
 
 		nocache_headers();
 		header( 'Content-Type: text/csv; charset=utf-8' );
@@ -67,7 +69,7 @@ final class LeadsPage extends AdminService {
 						$row['id'],
 						get_date_from_gmt( (string) $row['created_at'], 'd/m/Y H:i' ),
 						$row['name'],
-						$row['phone'],
+						Phone::readable( (string) $row['phone'] ),
 						$row['project_name'],
 						$row['unit'],
 						$row['design_title'],

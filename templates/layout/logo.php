@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 $nha88_logo  = (int) Settings::get( 'logo' );
 $nha88_brand = Settings::text( 'brand_name' ) ?: get_bloginfo( 'name' );
-$nha88_words = array_filter( explode( ' ', $nha88_brand ), 'strlen' );
+$nha88_words = array_filter( explode( ' ', $nha88_brand ), static fn ( string $text ): bool => '' !== $text );
 ?>
 <?php if ( $nha88_logo ) : ?>
 	<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo wp_get_attachment_image( $nha88_logo, 'medium', false, [ 'alt' => $nha88_brand, 'class' => 'logo-img' ] ); ?></a>

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ruleset name="Nha88">
+	<description>Quy tắc bảo mật của WordPress: escape dữ liệu ra, làm sạch dữ liệu vào, nonce, SQL.</description>
+	<file>../..</file>
+	<arg name="extensions" value="php"/>
+	<exclude-pattern>*/prototype/*</exclude-pattern>
+	<exclude-pattern>*/tools/*</exclude-pattern>
+	<rule ref="WordPress.Security.EscapeOutput"/>
+	<rule ref="WordPress.Security.NonceVerification"/>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+	<rule ref="WordPress.DB.PreparedSQL"/>
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders"/>
+</ruleset>

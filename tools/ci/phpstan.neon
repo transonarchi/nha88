@@ -1,0 +1,20 @@
+includes:
+  - vendor/szepeviktor/phpstan-wordpress/extension.neon
+parameters:
+  level: 5
+  phpVersion:
+    min: 80100
+    max: 80599
+  paths:
+    - ../../src
+    - ../../templates
+    - ../../404.php
+    - ../../footer.php
+    - ../../front-page.php
+    - ../../header.php
+    - ../../index.php
+    - ../../page.php
+    - ../../single.php
+    - ../../single-du_an.php
+  scanFiles:
+    - stubs.php

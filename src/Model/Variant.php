@@ -102,7 +102,7 @@ final class Variant {
 	/** Null nếu chưa nhập gì. */
 	private static function estimate( mixed $price, mixed $text ): ?Estimate {
 		$price = is_scalar( $price ) ? absint( $price ) : 0;
-		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", is_scalar( $text ) ? (string) $text : '' ) ), 'strlen' ) );
+		$lines = array_values( array_filter( array_map( 'trim', explode( "\n", is_scalar( $text ) ? (string) $text : '' ) ), static fn ( string $text ): bool => '' !== $text ) );
 
 		return $price || $lines ? new Estimate( $price, $lines ) : null;
 	}
